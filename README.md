@@ -15,6 +15,7 @@ This repository is a **portfolio demo**. It is a cleaned copy of a platform I bu
 ## Contents
 
 - [What it does](#what-it-does)
+- [Screens: desktop and phone](#screens-desktop-and-phone)
 - [Architecture](#architecture)
 - [Engineering highlights](#engineering-highlights)
 - [CI/CD](#cicd)
@@ -36,6 +37,26 @@ This repository is a **portfolio demo**. It is a cleaned copy of a platform I bu
 - **Books**: a PDF reader with page and scroll modes that remembers your position.
 - **Three roles** (admin, teacher, student) with permissions enforced by the API, and an interface in English, Armenian and Russian.
 - **Installable on phones and tablets**, with layouts checked at phone and iPad sizes.
+
+## Screens: desktop and phone
+
+One responsive app: a sidebar on desktop, a bottom tab bar on phones. Captured from the running demo with the demo accounts.
+
+**Desktop**
+
+| Student: question bank | Student: practice tests |
+| --- | --- |
+| ![Question bank on desktop](docs/screenshots/desktop-student-question-bank.png) | ![Practice tests on desktop](docs/screenshots/desktop-student-practice-tests.png) |
+| **Student: books** | **Admin: people** |
+| ![Books on desktop](docs/screenshots/desktop-student-books.png) | ![People on desktop](docs/screenshots/desktop-admin-people.png) |
+| **Admin: finance** | **Teacher: attendance** |
+| ![Finance on desktop](docs/screenshots/desktop-admin-finance.png) | ![Attendance on desktop](docs/screenshots/desktop-teacher-attendance.png) |
+
+**Phone**
+
+| Question bank | Practice tests | Books | People | Attendance |
+| --- | --- | --- | --- | --- |
+| <img src="docs/screenshots/mobile-student-question-bank.png" width="170" alt="Question bank on a phone"> | <img src="docs/screenshots/mobile-student-practice-tests.png" width="170" alt="Practice tests on a phone"> | <img src="docs/screenshots/mobile-student-books.png" width="170" alt="Books on a phone"> | <img src="docs/screenshots/mobile-admin-people.png" width="170" alt="People on a phone"> | <img src="docs/screenshots/mobile-teacher-attendance.png" width="170" alt="Attendance on a phone"> |
 
 ## Architecture
 

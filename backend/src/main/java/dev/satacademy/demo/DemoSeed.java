@@ -210,9 +210,24 @@ public class DemoSeed {
           Date.valueOf(LocalDate.now().plusDays(1)),
           "Complete advanced algebra questions 1–20.",
           "Alex Morgan");
-      seedFile("SAT Algebra Practice Pack.pdf", "sat-algebra-practice.pdf", "application/pdf");
-      seedFile("Essay Planning Guide.pdf", "essay-planning-guide.pdf", "application/pdf");
+      seedBook(
+          "algebra-practice-pack.pdf",
+          "Algebra Practice Pack",
+          "Key ideas, worked patterns and habits for SAT algebra.",
+          "lilit@student.test",
+          "aram@student.test",
+          "david@student.test");
+      seedBook(
+          "study-planning-guide.pdf",
+          "Study Planning Guide",
+          "A calm eight-week plan for your digital SAT preparation.",
+          "lilit@student.test",
+          "david@student.test");
       seedTestBank();
+      // David is the inactive student: he cannot sign in, but his history stays visible to staff.
+      db.update(
+          "update users set status='INACTIVE',deactivated_at=current_timestamp where email=?",
+          "david@student.test");
     };
   }
 
@@ -220,16 +235,32 @@ public class DemoSeed {
     content.seed();
   }
 
-  private void seedFile(String display, String stored, String type) throws IOException {
-    Path path = Uploads.DIR.resolve(stored);
-    if (Files.exists(path))
+  /** Copies a bundled demo PDF into the uploads folder, adds it as a book and shares it. */
+  private void seedBook(String resource, String title, String description, String... emails)
+      throws IOException {
+    Path dir = Uploads.DIR.resolve("books");
+    Files.createDirectories(dir);
+    String stored = java.util.UUID.randomUUID() + ".pdf";
+    try (var in = getClass().getResourceAsStream("/demo-content/books/" + resource)) {
+      if (in == null) return;
+      Files.copy(in, dir.resolve(stored));
+    }
+    db.update(
+        "insert into books(title,description,original_name,stored_name,size_bytes,uploaded_by) values(?,?,?,?,?,?)",
+        title,
+        description,
+        resource,
+        stored,
+        Files.size(dir.resolve(stored)),
+        "Alex Morgan");
+    Long book = db.queryForObject("select max(id) from books", Long.class);
+    Long admin =
+        db.queryForObject("select id from users where email=?", Long.class, "admin@demo.test");
+    for (String email : emails) {
+      Long user = db.queryForObject("select id from users where email=?", Long.class, email);
       db.update(
-          "insert into files(original_name,stored_name,content_type,size_bytes,uploader) values(?,?,?,?,?)",
-          display,
-          stored,
-          type,
-          Files.size(path),
-          "Alex Morgan");
+          "insert into book_shares(book_id,user_id,shared_by) values(?,?,?)", book, user, admin);
+    }
   }
 
   private long addStudent(String email, String password, String name, String group, int count) {

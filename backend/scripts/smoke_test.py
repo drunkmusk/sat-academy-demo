@@ -37,6 +37,8 @@ def login(email, password):
 
 admin, teacher, student = login("admin@demo.test", "Admin123!"), login("teacher@demo.test", "Teacher123!"), login("lilit@student.test", "Student123!")
 
+st, bk, _ = student.call("GET", "/books")
+check("student has shared demo books", st == 200 and isinstance(bk, list) and len(bk) >= 2)
 for who, c in (("admin", admin), ("teacher", teacher), ("student", student)):
     check(who + " bootstrap", c.call("GET", "/bootstrap")[0] == 200)
     check(who + " question banks", c.call("GET", "/qb/banks")[0] == 200)
