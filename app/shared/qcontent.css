@@ -1,0 +1,20 @@
+.qc-text{font-size:1.0625rem;line-height:1.6;overflow-wrap:anywhere}.qc-text p{margin:0 0 0.875rem}
+.qc-m{font-size:1.06em;white-space:nowrap}.qc-m .katex{font-size:1em}
+.qc-display{text-align:center;margin:0.75rem 0;overflow-x:auto;padding:0.25rem 0}
+.qc-figwrap{margin:0.5rem 0 1rem;overflow-x:auto}.qc-fig{display:block;max-width:100%;height:auto;margin:0 auto}.qc-fig text{fill:#1e1e1e}
+.qc-draw{vertical-align:middle}
+.qc-choice{display:grid;gap:0.25rem;min-width:0;font-size:1.0625rem;line-height:1.5}.qc-orow{display:block}
+.qc-rationale p:last-child{margin-bottom:0}
+.qc-skel{display:grid;gap:0.75rem}.qc-skel i{display:block;height:1.25rem;border-radius:0.5rem;background:linear-gradient(90deg,#efece2,#f8f6ef,#efece2);background-size:200% 100%;animation:qcsk 1.2s infinite}.qc-skel i:nth-child(2){width:70%}.qc-skel i:nth-child(3){width:45%}
+@keyframes qcsk{to{background-position:-200% 0}}
+.qc-review-opts{display:grid;gap:0.5rem;margin:0.5rem 0 1rem}.qc-review-opts>div{display:flex;gap:0.75rem;align-items:baseline;padding:0.5rem 0.75rem;border:1px solid var(--line);border-radius:0.75rem;background:#fff}.qc-review-opts b{width:1.25rem;flex:none;color:var(--muted)}
+
+.qc-verdict{display:flex;flex-wrap:wrap;align-items:center;gap:1.5rem;margin:1rem 0;padding:0.875rem 1.125rem;border-radius:0.875rem;border:1.5px solid var(--line);background:#fff}
+.qc-verdict small{display:block;font-size:0.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.qc-verdict b{font-size:1.25rem}
+.qc-verdict>span{margin-left:auto;padding:0.25rem 0.75rem;border-radius:2rem;font-weight:800;font-size:0.8125rem}
+.qc-verdict.right{border-color:#9bd3b0;background:#eef8f1}.qc-verdict.right>span{background:#d7f0e0;color:#17653a}
+.qc-verdict.wrong{border-color:#e2a9a1;background:#fdf3f1}.qc-verdict.wrong>span{background:#f9d9d5;color:#a4332b}
+.qc-verdict.blank{background:#f7f5ee}.qc-verdict.blank>span{background:#ece8d9;color:#6b6757}
+.qc-review-opts>div{position:relative}.qc-review-opts .is-key{border-color:#3b9d63!important;background:#eef8f1}.qc-review-opts .is-mine-wrong{border-color:#d0766b!important;background:#fdf3f1}
+.qc-tag{margin-left:auto;padding:0.125rem 0.625rem;border-radius:2rem;background:#fff;border:1px solid currentColor;font-style:normal;font-weight:800;font-size:0.75rem;white-space:nowrap}
+.qc-review-opts .is-key .qc-tag{color:#17653a}.qc-review-opts .is-mine-wrong .qc-tag{color:#a4332b}

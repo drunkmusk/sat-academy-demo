@@ -1,0 +1,59 @@
+[
+  {
+    "externalId": "sample-001",
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Easy",
+    "correct": "C",
+    "stem": [
+      { "p": [ { "t": "If " }, { "m": "2x+6=20" }, { "t": ", what is the value of " }, { "m": "x" }, { "t": "?" } ] }
+    ],
+    "options": {
+      "A": [ { "runs": [ { "m": "5" } ] } ],
+      "B": [ { "runs": [ { "m": "6" } ] } ],
+      "C": [ { "runs": [ { "m": "7" } ] } ],
+      "D": [ { "runs": [ { "m": "13" } ] } ]
+    },
+    "rationale": [
+      [ { "t": "Choice C is correct. Subtracting " }, { "m": "6" }, { "t": " from both sides gives " }, { "m": "2x=14" }, { "t": ", and dividing by " }, { "m": "2" }, { "t": " gives " }, { "m": "x=7" }, { "t": "." } ],
+      [ { "t": "Choices A, B and D may result from calculation errors." } ]
+    ]
+  },
+  {
+    "externalId": "sample-002",
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Percentages",
+    "difficulty": "Medium",
+    "correct": "0.4, 2/5",
+    "stem": [
+      { "p": [ { "t": "A jar has 10 marbles, and 4 of them are red. What fraction of the marbles is red? Enter it as a fraction or a decimal." } ] }
+    ],
+    "options": {},
+    "rationale": [
+      [ { "t": "The fraction is " }, { "m": "\\frac{4}{10}=\\frac{2}{5}" }, { "t": ", which is " }, { "m": "0.4" }, { "t": " as a decimal." } ]
+    ]
+  },
+  {
+    "externalId": "sample-003",
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Lines, angles, and triangles",
+    "difficulty": "Hard",
+    "correct": "B",
+    "stem": [
+      { "p": [ { "t": "In the figure, the two angles shown make a straight line. What is the value of " }, { "m": "x" }, { "t": "?" } ] },
+      { "fig": { "w": 120, "h": 50, "svg": "<path d=\"M5 40H115M60 40L100 8\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.2\"/><text x=\"22\" y=\"35\" font-size=\"10\" font-family=\"serif\" font-style=\"italic\">x</text><text x=\"78\" y=\"36\" font-size=\"10\" font-family=\"serif\">40</text>" } }
+    ],
+    "options": {
+      "A": [ { "runs": [ { "m": "40" } ] } ],
+      "B": [ { "runs": [ { "m": "140" } ] } ],
+      "C": [ { "runs": [ { "m": "50" } ] } ],
+      "D": [ { "runs": [ { "m": "180" } ] } ]
+    },
+    "rationale": [
+      [ { "t": "Angles on a straight line add up to " }, { "m": "180" }, { "t": " degrees, so " }, { "m": "x=180-40=140" }, { "t": "." } ]
+    ]
+  }
+]

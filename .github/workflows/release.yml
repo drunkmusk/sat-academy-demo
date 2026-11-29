@@ -1,0 +1,75 @@
+name: Deploy application
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: production-application
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Require successful CI and security checks for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for workflow in ci.yml security.yml; do
+            outcome=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs" \
+              -f head_sha="$GITHUB_SHA" -f event=push --jq '.workflow_runs[0].conclusion // "pending"')
+            if [ "$outcome" != success ]; then
+              echo "$workflow must succeed for this revision before promotion."
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - name: Stamp the verified commit into both build artifacts
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > release-sha.txt
+          printf '%s\n' "$GITHUB_SHA" > backend/src/main/resources/release-sha.txt
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: { node-version: 22 }
+      - run: npm install --global @railway/cli@5.74.0
+      - name: Deploy the Java service
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
+          RAILWAY_API_SERVICE: ${{ vars.RAILWAY_API_SERVICE }}
+        run: |
+          : "${RAILWAY_TOKEN:?missing}" "${RAILWAY_PROJECT_ID:?missing}" "${RAILWAY_API_SERVICE:?missing}"
+          railway up --ci --project "$RAILWAY_PROJECT_ID" \
+            --environment production --service "$RAILWAY_API_SERVICE" --message "$GITHUB_SHA"
+      - name: Deploy the frontend service
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ vars.RAILWAY_PROJECT_ID }}
+          RAILWAY_FRONTEND_SERVICE: ${{ vars.RAILWAY_FRONTEND_SERVICE }}
+        run: |
+          : "${RAILWAY_TOKEN:?missing}" "${RAILWAY_PROJECT_ID:?missing}" "${RAILWAY_FRONTEND_SERVICE:?missing}"
+          railway up --ci --project "$RAILWAY_PROJECT_ID" \
+            --environment production --service "$RAILWAY_FRONTEND_SERVICE" --message "$GITHUB_SHA"
+      - name: Verify the deployed revision and API
+        env:
+          SAT_PUBLIC_ORIGIN: ${{ vars.SAT_PUBLIC_ORIGIN }}
+        run: |
+          : "${SAT_PUBLIC_ORIGIN:?missing}"
+          for i in $(seq 1 40); do
+            if curl --fail --silent --max-time 10 "$SAT_PUBLIC_ORIGIN/health/ready" |
+               jq -e --arg rev "$GITHUB_SHA" '.revision == $rev and .apiRevision == $rev' >/dev/null &&
+               curl --fail --silent --max-time 10 -A "Mozilla/5.0 ReleaseCheck" \
+                 "$SAT_PUBLIC_ORIGIN/api/auth/session" | jq -e '.signedIn == false' >/dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Public frontend or API did not become healthy."
+          exit 1

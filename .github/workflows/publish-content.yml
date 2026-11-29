@@ -1,0 +1,51 @@
+name: Publish content
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: Relative path to an approved release JSON in content/releases
+        required: true
+        type: string
+      publish:
+        description: Commit the release after validation
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-content
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - name: Check and optionally publish the approved package
+        env:
+          MANIFEST: ${{ inputs.manifest }}
+          PUBLISH: ${{ inputs.publish }}
+          SAT_PUBLIC_ORIGIN: ${{ vars.SAT_PUBLIC_ORIGIN }}
+          SAT_CONTENT_RELEASE_KEY: ${{ secrets.SAT_CONTENT_RELEASE_KEY }}
+        run: |
+          case "$MANIFEST" in
+            content/releases/*.json) ;;
+            *) echo "Select a JSON manifest under content/releases."; exit 1 ;;
+          esac
+          resolved=$(realpath "$MANIFEST")
+          case "$resolved" in
+            "$GITHUB_WORKSPACE"/content/releases/*.json) ;;
+            *) echo "The manifest must stay inside content/releases."; exit 1 ;;
+          esac
+          git ls-files --error-unmatch -- "$MANIFEST" >/dev/null
+          if [ "$PUBLISH" = true ]; then
+            python3 backend/scripts/publish_content.py "$resolved" --publish
+          else
+            python3 backend/scripts/publish_content.py "$resolved"
+          fi

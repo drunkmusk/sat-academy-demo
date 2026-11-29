@@ -1,0 +1,137 @@
+/* ===== Design tokens: SAT Academy Demo =====
+   Two palettes can be compared with data-theme on <html>:
+   "chalk" (brand: chalkboard green, cream paper, amber pencil) and "blue" (classic trust blue). */
+:root,[data-theme="chalk"]{
+  --font-sans:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --bg:#f6f3ea;--bg-soft:#faf8f2;--white:#fff;--ink:#1e2a26;--muted:#6b756f;--line:#e6e1d3;
+  --blue:#2d4a40;--navy:#1f2f29;--lav:#e6eee9;--accent:#d8992b;--accent-soft:#fbf0d8;--accent-ink:#8a5a07;
+  --green:#2c7a58;--amber:#9a6a12;--danger:#b3402f;
+  --shadow-sm:0 1px 2px rgba(31,47,41,.05),0 4px 14px rgba(31,47,41,.04);--shadow-md:0 2px 4px rgba(31,47,41,.05),0 14px 34px rgba(31,47,41,.08);
+  --radius:14px;
+}
+[data-theme="blue"]{
+  --bg:#f4f6fb;--bg-soft:#f8faff;--ink:#14213d;--muted:#66728c;--line:#e2e7f1;
+  --blue:#2150d8;--navy:#14213d;--lav:#e8eeff;--accent:#e9a23b;--accent-soft:#fdf1db;--accent-ink:#8a5a07;
+  --shadow-sm:0 1px 2px rgba(20,33,61,.05),0 4px 14px rgba(20,33,61,.04);--shadow-md:0 2px 4px rgba(20,33,61,.05),0 14px 34px rgba(20,33,61,.09);
+}
+
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font-sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+h1,h2,h3{letter-spacing:-.015em}
+.page-title h1,.public h1,.public h2,.login-card h1,.hello h1{font-family:var(--font-serif);font-weight:600;letter-spacing:-.02em}
+.page-title h1{font-size:2rem;line-height:1.15}.page-title p{color:var(--muted);margin:0.5rem 0 0;max-width:60ch;line-height:1.5}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* surfaces */
+.panel,.stat-card,.test-pile,.bk-card{border-radius:var(--radius);box-shadow:var(--shadow-sm);background:#fff}
+.panel{border-color:var(--line)}
+.modal-back{background:rgba(25,34,31,.55)}
+.editor,.login-card,.archive-dialog,.delete-chat-dialog{border-radius:1.125rem;box-shadow:var(--shadow-md)}
+
+/* buttons */
+.primary{background:var(--blue);color:#fff;box-shadow:none;border-radius:0.625rem;font-weight:650;transition:background .15s,transform .05s}
+.primary:hover:not(:disabled){background:color-mix(in srgb,var(--blue) 88%,#000)}.primary:active:not(:disabled){transform:translateY(1px)}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{border-radius:0.625rem;color:var(--ink);font-weight:600}.secondary:hover{background:var(--bg-soft)}
+.tp-open,.bk-actions .primary{background:var(--blue)}
+
+/* inputs */
+input,select,textarea{border-color:var(--line)}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)}
+
+/* sidebar */
+.sidebar{background:var(--bg-soft);border-right:1px solid var(--line)}
+.nav-item{border-radius:0.625rem;font-weight:600;color:var(--muted);transition:background .12s,color .12s}.nav-item:hover{background:#fff;color:var(--ink)}
+.nav-item.active{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm);border:1px solid var(--line)}
+.nav-item span{width:1.25rem;text-align:center;opacity:.8}
+.nav-label{color:var(--muted);letter-spacing:.14em}
+.topbar{background:rgba(250,248,242,.9);border-bottom:1px solid var(--line)}
+.profile-mini{background:#fff}
+.avatar.blue{background:var(--lav);color:var(--blue)}
+.progress i,.tp-bar i{background:var(--blue)}
+.status.active{background:var(--lav);color:var(--blue)}
+.tp-pill.completed{background:#e3f1e9;color:var(--green)}.tp-pill.in_progress{background:var(--accent-soft);color:var(--accent-ink)}
+
+/* mobile tab bar */
+.mobile-nav button.active{background:var(--lav);color:var(--blue)}
+
+/* logo */
+.logo{display:inline-flex;align-items:center;line-height:0}.logo img{display:block}.logo-sq{display:none!important}
+.logo.on-dark{padding:0.625rem 0.875rem;border-radius:0.75rem;background:#f5efe3}
+
+/* never scroll sideways: wide content scrolls inside its own container */
+html,body{overflow-x:hidden;overflow-x:clip;max-width:100vw} /* clip: the page can never be pushed sideways, not even by focusing a field */.workspace,.stu-main,.page{min-width:0;max-width:100%}
+
+/* ===== Installed app and iPad Pro (11" 834x1210, 13" 1032x1376, both orientations) ===== */
+html{-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}                    /* no rubber-band behind the app when installed */
+button,a,select,summary,label,[role=button],[role=tab],input[type=checkbox],input[type=radio]{touch-action:manipulation} /* no double-tap zoom delay */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.page{padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))}
+.ct-compose{padding-bottom:calc(0.625rem + env(safe-area-inset-bottom))}
+.at-undo,.toast{bottom:calc(1.625rem + env(safe-area-inset-bottom))}
+.ct-toasts{top:calc(0.875rem + env(safe-area-inset-top))}
+
+/* iPad portrait and small landscape: the rail keeps short labels under its icons, because there is no hover to explain a bare icon */
+@media(min-width:761px) and (max-width:900px){
+  .app-shell{grid-template-columns:5.75rem 1fr}.sidebar{padding:1.125rem 0.375rem}
+  .sidebar .nav-item,.sidebar .nav-item.active,.sidebar .nav-item:not(.active){font-size:0.6562rem!important;flex-direction:column;gap:0.1875rem;padding:0.5rem 2px!important;text-align:center;line-height:1.15;height:auto!important;min-height:3.625rem;justify-content:center}
+  .sidebar .nav-item span{font-size:1.25rem!important}.sidebar .nav-label{display:none}
+}
+@media(max-width:1000px) and (min-width:701px){.ct{grid-template-columns:18.75rem 1fr}.ov-head h1,.at-head h1{font-size:1.875rem}}
+
+@media(pointer:coarse){
+  /* iOS zooms into any field under 16px when it is tapped */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:1rem!important}
+  /* comfortable finger targets (44px) for the controls people tap most */
+  .primary,.secondary,.ghost,.text-danger,.ac-link,.ac-x,.modal-x,.nav-item,.stu-nav button,.qb-tabs button,.ov-seg button,.at-seg button,.ct-icon,.ct-attachmenu button,.ct-mact button,.pm-menu button,.pm-trigger,.bb-btn,.bk-actions button,.hm-row,.ac-pick,.ac-teacher button,.pay-row .act button,.ct-sgroups button,.pay-langs button{min-height:2.75rem}
+  .ac-x,.modal-x{min-width:2.75rem}.ac-link{padding:0.6875rem 0.5rem}
+  .ct-mre button{min-width:2.625rem;min-height:2.625rem;font-size:1.5rem}
+  .ct-send{width:3rem;height:3rem}.ct-icon{min-width:2.75rem;height:2.75rem}
+  .ov-w .ctl button{width:2.5rem;height:2.5rem}.ov-w .ctl .ov-open{height:2.5rem}
+  .at-row .seg button{min-height:2.875rem}.at-days .d{min-height:3.875rem}
+  .ct-reacts button{min-height:2rem;padding:0.1875rem 0.625rem}
+  .ac-modal input,.ac-modal select{min-height:2.875rem}
+  .bb-choice,.qp-choice{min-height:3.25rem}
+}
+/* nothing important should exist only on hover */
+@media(hover:none){.ov-w .ctl{opacity:1!important}.ov-k.link:hover,.at-days .d:hover,.pay-chip:hover{transform:none}.ov-k.link::after{opacity:.6;transform:none}}
+
+/* install hint */
+.ih-bar{position:fixed;z-index:65;left:50%;transform:translateX(-50%);bottom:calc(1.125rem + env(safe-area-inset-bottom));width:min(38.75rem,calc(100vw - 1.75rem));display:flex;gap:0.875rem;align-items:center;background:#fff;border:1px solid var(--line);border-radius:1.125rem;box-shadow:0 14px 40px rgba(31,47,41,.28);padding:0.75rem 0.75rem 0.75rem 0.875rem;animation:ihUp .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes ihUp{from{opacity:0;transform:translate(-50%,1rem)}to{opacity:1;transform:translate(-50%,0)}}
+.ih-bar img{border-radius:0.625rem;flex:none}.ih-bar div{flex:1;min-width:0}.ih-bar b{display:block;font-size:0.9375rem}.ih-bar small{display:block;color:var(--muted);font-size:0.8125rem;line-height:1.35}
+.ih-how{border:0;background:var(--blue);color:#fff;border-radius:6.1875rem;padding:0 1rem;height:2.75rem;font-weight:650;white-space:nowrap}.ih-x{border:0;background:none;font-size:1.625rem;color:var(--muted);width:2.75rem;height:2.75rem}
+@media(max-width:560px){.ih-bar{flex-wrap:wrap;bottom:calc(5rem + env(safe-area-inset-bottom));row-gap:0.5rem}.ih-bar div{flex:1 1 calc(100% - 7rem)}.ih-how{flex:1 1 auto}}
+.ih-steps{list-style:none;margin:0 0 0.625rem;padding:0;display:grid;gap:0.75rem}.ih-steps li{display:flex;gap:0.875rem;align-items:flex-start}.ih-steps span{width:1.875rem;height:1.875rem;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}.ih-steps p{margin:0.1875rem 0 0;font-size:0.9375rem;line-height:1.45}.ih-steps i{font-style:normal;font-size:1.0625rem}
+@media(pointer:coarse){
+  input[type=checkbox],input[type=radio]{width:1.5rem;height:1.5rem}
+  .qb-skill{min-height:3.375rem}.qb-skill-name{min-height:3rem;padding-top:0.625rem;padding-bottom:0.625rem}.qb-domain{min-height:3.5rem}
+  .pay-chip,.bk-chip,.bk-actions button{min-height:2.375rem}
+  .ac-av{flex:none}
+}
+
+/* iPad: answer choices are wide images with the math at the left; show them larger than on a phone so A to D are easy to read */
+@media(min-width:701px) and (max-width:1100px){
+  .bb-choice-body img,.qp-choice-main .bb-choice-body img{width:58.75rem!important;max-width:none!important;max-height:none!important}
+  .bb-choice-main,.qp-choice-main{min-height:4rem}
+}
+
+/* answer symbol keys: only on touch screens, where the number pad can lack - . / */
+.ak-row{display:none}
+@media(pointer:coarse),(hover:none){.ak-row{display:flex;gap:0.5rem;margin-top:2px}.ak-key{flex:1;height:3rem;border:1px solid var(--line);background:#fff;border-radius:0.75rem;font-size:1.25rem;font-weight:700;color:var(--blue)}.ak-key:active{background:var(--bg-soft)}.ak-key:disabled{opacity:.4}}
+
+/* ---- Fluid sizing: every size is in rem, and rem follows the screen ----
+   Phones and iPad portrait (up to ~1100px wide) keep 16px, which is also the smallest size iOS will not auto-zoom in form fields.
+   From there the whole interface grows smoothly: iPad Pro 13" landscape (1376) ~17px, MacBook 14" (1512) ~17.5px, wide monitors stop at 18px. */
+html{font-size:16px;font-size:clamp(16px,calc(16px + (100vw - 1100px) * 0.0036),18px)}
+/* the app uses the VISIBLE height (dvh), not the browser's largest height: that made the sidebar taller than an iPad screen */
+.app-shell{min-height:100vh;min-height:100dvh}
+.sidebar{height:100vh;height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:calc(1.625rem + env(safe-area-inset-top));padding-bottom:calc(1.125rem + env(safe-area-inset-bottom))}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar nav{min-height:0}
+.sidebar-bottom{margin-top:auto;flex:none}
+
+/* One content width for every workspace page, so titles line up from tab to tab. The dashboard (home) is wider on purpose. */
+.page:not(.ov-page){max-width:70rem}

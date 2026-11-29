@@ -1,0 +1,19 @@
+name: Repository backup
+# A full copy of the repository (all branches and tags) as one file, kept 90 days. If the repository or account were ever lost,
+# `git clone repo.bundle` restores everything. For stronger protection also copy it to storage outside GitHub (see docs/GITHUB_SETUP.md).
+on:
+  schedule: [{ cron: "30 2 * * *" }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
+      - run: git bundle create repo.bundle --all && git bundle verify repo.bundle
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: repo-bundle-${{ github.run_id }}
+          path: repo.bundle
+          retention-days: 90

@@ -1,0 +1,10 @@
+create index if not exists ix_room_messages_room_id on room_messages(room_id,id);
+create index if not exists ix_room_members_user_room on room_members(user_id,room_id);
+create index if not exists ix_qb_attempts_user_question on qb_attempts(user_id,question_id,id);
+create index if not exists ix_pt_attempts_user_test on pt_attempts(user_id,test_id,status);
+create index if not exists ix_pt_module_attempts_attempt_module on pt_module_attempts(attempt_id,module_id,id);
+create index if not exists ix_otp_user_purpose on otp_codes(user_id,purpose,id);
+alter table outbox add column if not exists delivery_id varchar(36);
+alter table outbox add column if not exists attempts int default 0 not null;
+alter table outbox add column if not exists next_attempt_at timestamp;
+create index if not exists ix_outbox_delivery on outbox(status,next_attempt_at,id);

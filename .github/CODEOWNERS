@@ -1,0 +1,8 @@
+# Every change needs the owner's review once more people join. Sensitive areas are listed explicitly.
+*                                   @drunkmusk
+/.github/                           @drunkmusk
+/scripts/                           @drunkmusk
+/backend/src/main/java/dev/satacademy/demo/LocalApi.java            @drunkmusk
+/backend/src/main/java/dev/satacademy/demo/CardVault.java           @drunkmusk
+/backend/src/main/java/dev/satacademy/demo/SecurityHardening.java   @drunkmusk
+/backend/src/main/resources/                                      @drunkmusk

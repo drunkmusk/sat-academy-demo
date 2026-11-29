@@ -1,0 +1,114 @@
+[
+ {
+  "name": "Demo Practice Test 1",
+  "description": "A short sample test with the real structure: two Reading and Writing modules and two Math modules of original questions.",
+  "modules": [
+   {
+    "section": "READING_WRITING",
+    "name": "Reading and Writing, Module 1",
+    "durationSeconds": 600,
+    "breakAfterSeconds": 0,
+    "externalIds": [
+     "demo-rw-wic2-t1r1",
+     "demo-rw-inf1-t1r1",
+     "demo-rw-conv2-t1r1"
+    ]
+   },
+   {
+    "section": "READING_WRITING",
+    "name": "Reading and Writing, Module 2",
+    "durationSeconds": 600,
+    "breakAfterSeconds": 300,
+    "externalIds": [
+     "demo-rw-conv4-t1r2",
+     "demo-rw-tr2-t1r2",
+     "demo-rw-syn1-t1r2"
+    ]
+   },
+   {
+    "section": "MATH",
+    "name": "Math, Module 1",
+    "durationSeconds": 900,
+    "breakAfterSeconds": 0,
+    "externalIds": [
+     "demo-t1m1-01",
+     "demo-t1m1-02",
+     "demo-t1m1-03",
+     "demo-t1m1-04",
+     "demo-t1m1-05",
+     "demo-t1m1-06"
+    ]
+   },
+   {
+    "section": "MATH",
+    "name": "Math, Module 2",
+    "durationSeconds": 900,
+    "breakAfterSeconds": 0,
+    "externalIds": [
+     "demo-t1m2-01",
+     "demo-t1m2-02",
+     "demo-t1m2-03",
+     "demo-t1m2-04",
+     "demo-t1m2-05",
+     "demo-t1m2-06"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Demo Practice Test 2",
+  "description": "A second short sample test. Questions are original and the answers are computed by the generator script.",
+  "modules": [
+   {
+    "section": "READING_WRITING",
+    "name": "Reading and Writing, Module 1",
+    "durationSeconds": 600,
+    "breakAfterSeconds": 0,
+    "externalIds": [
+     "demo-rw-conv5-t2r1",
+     "demo-rw-conv6-t2r1",
+     "demo-rw-inf2-t2r1"
+    ]
+   },
+   {
+    "section": "READING_WRITING",
+    "name": "Reading and Writing, Module 2",
+    "durationSeconds": 600,
+    "breakAfterSeconds": 300,
+    "externalIds": [
+     "demo-rw-tr3-t2r2",
+     "demo-rw-wic4-t2r2",
+     "demo-rw-wic6-t2r2"
+    ]
+   },
+   {
+    "section": "MATH",
+    "name": "Math, Module 1",
+    "durationSeconds": 900,
+    "breakAfterSeconds": 0,
+    "externalIds": [
+     "demo-t2m1-01",
+     "demo-t2m1-02",
+     "demo-t2m1-03",
+     "demo-t2m1-04",
+     "demo-t2m1-05",
+     "demo-t2m1-06"
+    ]
+   },
+   {
+    "section": "MATH",
+    "name": "Math, Module 2",
+    "durationSeconds": 900,
+    "breakAfterSeconds": 0,
+    "externalIds": [
+     "demo-t2m2-01",
+     "demo-t2m2-02",
+     "demo-t2m2-03",
+     "demo-t2m2-04",
+     "demo-t2m2-05",
+     "demo-t2m2-06"
+    ]
+   }
+  ]
+ }
+]

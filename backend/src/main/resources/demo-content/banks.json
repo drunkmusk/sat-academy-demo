@@ -1,0 +1,7676 @@
+[
+ {
+  "name": "Core Practice Bank",
+  "description": "Original SAT-style math questions across the four content domains, written for this demo.",
+  "hidden": false,
+  "questions": [
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Easy",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "If "
+       },
+       {
+        "m": "4x - 5 = -13"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "-2"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "2"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "-8"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "-1"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Add "
+      },
+      {
+       "m": "5"
+      },
+      {
+       "t": " on both sides: "
+      },
+      {
+       "m": "4x = -8"
+      },
+      {
+       "t": ". Then divide by "
+      },
+      {
+       "m": "4"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "x = -2"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-01-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Easy",
+    "correct": "18",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In the equation "
+       },
+       {
+        "m": "\\frac{x}{2} + 2 = 11"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Subtract "
+      },
+      {
+       "m": "2"
+      },
+      {
+       "t": " to get "
+      },
+      {
+       "m": "\\frac{x}{2} = 9"
+      },
+      {
+       "t": ", then multiply both sides by "
+      },
+      {
+       "m": "2"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "x = 18"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-02-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Systems of two linear equations in two variables",
+    "difficulty": "Easy",
+    "correct": "9",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The system of equations below has the solution "
+       },
+       {
+        "m": "(x, y)"
+       },
+       {
+        "t": "."
+       }
+      ]
+     },
+     {
+      "d": [
+       {
+        "m": "3x + 2y = 21"
+       }
+      ]
+     },
+     {
+      "d": [
+       {
+        "m": "2x + 2y = 18"
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "What is the value of "
+       },
+       {
+        "m": "x + y"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Solving the system gives "
+      },
+      {
+       "m": "x = 3"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "y = 6"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "x + y = 9"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-03-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear functions",
+    "difficulty": "Easy",
+    "correct": "-5",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A line in the "
+       },
+       {
+        "m": "xy"
+       },
+       {
+        "t": "-plane passes through the points "
+       },
+       {
+        "m": "(-5, -6)"
+       },
+       {
+        "t": " and "
+       },
+       {
+        "m": "(-4, -11)"
+       },
+       {
+        "t": ". What is the slope of the line?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Slope is rise over run: "
+      },
+      {
+       "m": "\\frac{-11 - (-6)}{-4 - (-5)} = -5"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-04-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Easy",
+    "correct": "7",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A gym charges a one-time sign-up fee of $30 plus $18 for each month of membership. After how many months will a member have paid a total of $156?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The total is "
+      },
+      {
+       "m": "30 + 18m"
+      },
+      {
+       "t": ". Setting it equal to "
+      },
+      {
+       "m": "156"
+      },
+      {
+       "t": " gives "
+      },
+      {
+       "m": "18m = 126"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "m = 7"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-05-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear inequalities in one or two variables",
+    "difficulty": "Easy",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the least integer value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": " that satisfies the inequality "
+       },
+       {
+        "m": "6x - 5 > 22"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "6"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "5"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "4"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "7"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Add "
+      },
+      {
+       "m": "5"
+      },
+      {
+       "t": " and divide by "
+      },
+      {
+       "m": "6"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "x > \\frac{9}{2}"
+      },
+      {
+       "t": ". The least integer greater than that is "
+      },
+      {
+       "m": "5"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-06-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear functions",
+    "difficulty": "Easy",
+    "correct": "3",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The graph of the line "
+       },
+       {
+        "m": "y = 3x - 9"
+       },
+       {
+        "t": " crosses the "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "-axis at the point "
+       },
+       {
+        "m": "(h, 0)"
+       },
+       {
+        "t": ". What is the value of "
+       },
+       {
+        "m": "h"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "On the "
+      },
+      {
+       "m": "x"
+      },
+      {
+       "t": "-axis "
+      },
+      {
+       "m": "y = 0"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "3x - 9 = 0"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "x = 3"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-07-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear equations in one variable",
+    "difficulty": "Easy",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the larger solution to the equation "
+       },
+       {
+        "m": "x^2 - x - 42 = 0"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "-7"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "-6"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "7"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "-42"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Factor: "
+      },
+      {
+       "m": "(x - 7)(x + 6) = 0"
+      },
+      {
+       "t": ". The solutions are "
+      },
+      {
+       "m": "7"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "-6"
+      },
+      {
+       "t": ", and the larger one is "
+      },
+      {
+       "m": "7"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-08-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Easy",
+    "correct": "56",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The function "
+       },
+       {
+        "m": "f"
+       },
+       {
+        "t": " is defined by "
+       },
+       {
+        "m": "f(x) = 3x^2 + 4x - 8"
+       },
+       {
+        "t": ". What is the value of "
+       },
+       {
+        "m": "f(4)"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Substitute "
+      },
+      {
+       "m": "x = 4"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "3(4)^2 + (4)(4) + (-8) = 56"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-09-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Equivalent expressions",
+    "difficulty": "Easy",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "If "
+       },
+       {
+        "m": "5^{x + 3} = 5^{10}"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "13"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "10"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "7"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "9"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The bases match, so the exponents are equal: "
+      },
+      {
+       "m": "x + 3 = 10"
+      },
+      {
+       "t": ", giving "
+      },
+      {
+       "m": "x = 7"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-10-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Easy",
+    "correct": "160",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A culture of bacteria starts with 20 cells and doubles in number every 4 hours. How many cells will the culture contain after 12 hours?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "In 12 hours there are 3 doublings, so the count is "
+      },
+      {
+       "m": "20 \\cdot 2^{3} = 160"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-11-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Easy",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the minimum value of the function "
+       },
+       {
+        "m": "f(x) = (x - 1)^2 + 8"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "8"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "9"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "1"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "-8"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "A squared term is never negative, so the least value of "
+      },
+      {
+       "m": "f"
+      },
+      {
+       "t": " occurs when it is zero, at "
+      },
+      {
+       "m": "x = 1"
+      },
+      {
+       "t": ". The minimum value is "
+      },
+      {
+       "m": "8"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-12-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Equivalent expressions",
+    "difficulty": "Easy",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Which expression is equivalent to "
+       },
+       {
+        "m": "(x + 6)(x + 1)"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 6x + 7"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 7x + 6"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 5x + 6"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 7x - 6"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Multiply each term: "
+      },
+      {
+       "m": "x \\cdot x + 6x + x + 6"
+      },
+      {
+       "t": ". Combining like terms gives "
+      },
+      {
+       "m": "x^2 + 7x + 6"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-13-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Percentages",
+    "difficulty": "Easy",
+    "correct": "42",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A jacket regularly costs $60. During a sale its price is reduced by 30%. What is the sale price of the jacket, in dollars?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The sale price is "
+      },
+      {
+       "m": "60 \\times (1 - 0.30) = 42"
+      },
+      {
+       "t": " dollars."
+      }
+     ]
+    ],
+    "externalId": "demo-core-14-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Percentages",
+    "difficulty": "Easy",
+    "correct": "10",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The number of students in a club increased from 50 to 55. By what percent did the membership increase?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Percent increase is "
+      },
+      {
+       "m": "\\frac{55 - 50}{50} \\times 100 = 10"
+      },
+      {
+       "t": ", so the membership grew by 10%."
+      }
+     ]
+    ],
+    "externalId": "demo-core-15-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Ratios, rates, proportional relationships, and units",
+    "difficulty": "Easy",
+    "correct": "48",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In a robotics club the ratio of beginners to experienced members is 5 to 6. If the club has 88 members in all, how many members are experienced?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The 11 parts total "
+      },
+      {
+       "m": "5 + 6 = 11"
+      },
+      {
+       "t": ", so one part is "
+      },
+      {
+       "m": "88 \\div 11 = 8"
+      },
+      {
+       "t": " members. Experienced members: "
+      },
+      {
+       "m": "6 \\times 8 = 48"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-16-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "One-variable data: distributions and measures of center and spread",
+    "difficulty": "Easy",
+    "correct": "87",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Four of the five scores on a quiz are 71, 89, 59, 79. If the mean of all five scores is 77, what is the fifth score?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The five scores must total "
+      },
+      {
+       "m": "5 \\times 77 = 385"
+      },
+      {
+       "t": ". The four known scores total 298, so the fifth is "
+      },
+      {
+       "m": "87"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-17-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "One-variable data: distributions and measures of center and spread",
+    "difficulty": "Easy",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Seven delivery times, in minutes, are listed: 22, 25, 37, 3, 18, 15, 39. What is the median delivery time?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "18"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "23"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "22"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "25"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Order the values: 3, 15, 18, 22, 25, 37, 39. The middle (fourth) value is "
+      },
+      {
+       "m": "22"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-18-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Ratios, rates, proportional relationships, and units",
+    "difficulty": "Easy",
+    "correct": "420",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A train travels 210 miles in 2 hours at a constant speed. At this rate, how many miles will it travel in 4 hours?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The speed is "
+      },
+      {
+       "m": "210 \\div 2 = 105"
+      },
+      {
+       "t": " miles per hour, so in 4 hours it travels "
+      },
+      {
+       "m": "105 \\times 4 = 420"
+      },
+      {
+       "t": " miles."
+      }
+     ]
+    ],
+    "externalId": "demo-core-19-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Probability and conditional probability",
+    "difficulty": "Easy",
+    "correct": "D",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A bag contains 3 red marbles, 8 blue marbles, and 5 green marbles. One marble is chosen at random. What is the probability that it is blue?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{8}{11}"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{3}{16}"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{8}{15}"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{1}{2}"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "There are 16 marbles in all and 8 of them are blue, so the probability is "
+      },
+      {
+       "m": "\\frac{8}{16}"
+      },
+      {
+       "t": ", which simplifies to "
+      },
+      {
+       "m": "\\frac{1}{2}"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-20-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Area and volume",
+    "difficulty": "Easy",
+    "correct": "D",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A circular garden has a diameter of 16 meters. What is the area of the garden, in square meters?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "256\\pi"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "128\\pi"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "16\\pi"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "64\\pi"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The radius is "
+      },
+      {
+       "m": "8"
+      },
+      {
+       "t": " meters, so the area is "
+      },
+      {
+       "m": "\\pi r^2 = 64\\pi"
+      },
+      {
+       "t": " square meters."
+      }
+     ]
+    ],
+    "externalId": "demo-core-21-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Right triangles and trigonometry",
+    "difficulty": "Easy",
+    "correct": "17",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In right triangle ABC shown, the legs have lengths 8 and 15. What is the length of the hypotenuse?"
+       }
+      ]
+     },
+     {
+      "fig": {
+       "svg": "<polygon points=\"30,15 30,120 170,120\" fill=\"#eef3ef\" stroke=\"#2d4a40\" stroke-width=\"2\"/><rect x=\"30\" y=\"106\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"#2d4a40\" stroke-width=\"1.5\"/><text x=\"12\" y=\"72\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">8</text><text x=\"92\" y=\"140\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">15</text><text x=\"112\" y=\"62\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">?</text><text x=\"176\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">A</text><text x=\"24\" y=\"11\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">B</text><text x=\"12\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">C</text>",
+       "w": 200,
+       "h": 150
+      }
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "By the Pythagorean theorem the hypotenuse is "
+      },
+      {
+       "m": "\\sqrt{8^2 + 15^2} = \\sqrt{289} = 17"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-22-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Lines, angles, and triangles",
+    "difficulty": "Easy",
+    "correct": "73",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In triangle "
+       },
+       {
+        "m": "ABC"
+       },
+       {
+        "t": ", the measure of angle "
+       },
+       {
+        "m": "A"
+       },
+       {
+        "t": " is 33° and the measure of angle "
+       },
+       {
+        "m": "B"
+       },
+       {
+        "t": " is 74°. What is the measure, in degrees, of angle "
+       },
+       {
+        "m": "C"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The angles of a triangle add to 180°, so angle "
+      },
+      {
+       "m": "C"
+      },
+      {
+       "t": " is "
+      },
+      {
+       "m": "180 - 33 - 74 = 73"
+      },
+      {
+       "t": " degrees."
+      }
+     ]
+    ],
+    "externalId": "demo-core-23-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Lines, angles, and triangles",
+    "difficulty": "Easy",
+    "correct": "28",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Triangle "
+       },
+       {
+        "m": "DEF"
+       },
+       {
+        "t": " is similar to triangle "
+       },
+       {
+        "m": "ABC"
+       },
+       {
+        "t": ". Side "
+       },
+       {
+        "m": "AB"
+       },
+       {
+        "t": " has length 5 and side "
+       },
+       {
+        "m": "DE"
+       },
+       {
+        "t": " has length 20. If side "
+       },
+       {
+        "m": "BC"
+       },
+       {
+        "t": " has length 7, what is the length of side "
+       },
+       {
+        "m": "EF"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The scale factor is "
+      },
+      {
+       "m": "20 \\div 5 = 4"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "EF = 4 \\times 7 = 28"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-24-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Right triangles and trigonometry",
+    "difficulty": "Easy",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In the right triangle shown, the side opposite angle "
+       },
+       {
+        "m": "A"
+       },
+       {
+        "t": " has length 3 and the hypotenuse has length 5. What is the value of "
+       },
+       {
+        "m": "\\sin A"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     },
+     {
+      "fig": {
+       "svg": "<polygon points=\"30,15 30,120 170,120\" fill=\"#eef3ef\" stroke=\"#2d4a40\" stroke-width=\"2\"/><rect x=\"30\" y=\"106\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"#2d4a40\" stroke-width=\"1.5\"/><text x=\"12\" y=\"72\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">3</text><text x=\"92\" y=\"140\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">?</text><text x=\"112\" y=\"62\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">5</text><text x=\"176\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">A</text><text x=\"24\" y=\"11\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">B</text><text x=\"12\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">C</text>",
+       "w": 200,
+       "h": 150
+      }
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{3}{5}"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{4}{5}"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{5}{3}"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{3}{4}"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "m": "\\sin A"
+      },
+      {
+       "t": " is the opposite side over the hypotenuse: "
+      },
+      {
+       "m": "\\frac{3}{5}"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-25-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Area and volume",
+    "difficulty": "Easy",
+    "correct": "80",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A rectangle has a perimeter of 36 centimeters. Its length is 2 centimeters more than its width. What is the area of the rectangle, in square centimeters?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Half the perimeter is "
+      },
+      {
+       "m": "18 = w + (w + 2)"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "w = 8"
+      },
+      {
+       "t": " and the length is "
+      },
+      {
+       "m": "10"
+      },
+      {
+       "t": ". The area is "
+      },
+      {
+       "m": "8 \\times 10 = 80"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-26-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Medium",
+    "correct": "D",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "If "
+       },
+       {
+        "m": "8x + 3 = -77"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "10"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "-80"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "-9"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "-10"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Subtract "
+      },
+      {
+       "m": "3"
+      },
+      {
+       "t": " on both sides: "
+      },
+      {
+       "m": "8x = -80"
+      },
+      {
+       "t": ". Then divide by "
+      },
+      {
+       "m": "8"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "x = -10"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-01-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Medium",
+    "correct": "24",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In the equation "
+       },
+       {
+        "m": "\\frac{x}{4} + 5 = 11"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Subtract "
+      },
+      {
+       "m": "5"
+      },
+      {
+       "t": " to get "
+      },
+      {
+       "m": "\\frac{x}{4} = 6"
+      },
+      {
+       "t": ", then multiply both sides by "
+      },
+      {
+       "m": "4"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "x = 24"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-02-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Systems of two linear equations in two variables",
+    "difficulty": "Medium",
+    "correct": "12",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The system of equations below has the solution "
+       },
+       {
+        "m": "(x, y)"
+       },
+       {
+        "t": "."
+       }
+      ]
+     },
+     {
+      "d": [
+       {
+        "m": "4x + 2y = 34"
+       }
+      ]
+     },
+     {
+      "d": [
+       {
+        "m": "x + 3y = 26"
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "What is the value of "
+       },
+       {
+        "m": "x + y"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Solving the system gives "
+      },
+      {
+       "m": "x = 5"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "y = 7"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "x + y = 12"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-03-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear functions",
+    "difficulty": "Medium",
+    "correct": "-1/4, -0.25",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A line in the "
+       },
+       {
+        "m": "xy"
+       },
+       {
+        "t": "-plane passes through the points "
+       },
+       {
+        "m": "(3, 3)"
+       },
+       {
+        "t": " and "
+       },
+       {
+        "m": "(7, 2)"
+       },
+       {
+        "t": ". What is the slope of the line?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Slope is rise over run: "
+      },
+      {
+       "m": "\\frac{2 - 3}{7 - 3} = -\\frac{1}{4}"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-04-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Medium",
+    "correct": "9",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A gym charges a one-time sign-up fee of $25 plus $21 for each month of membership. After how many months will a member have paid a total of $214?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The total is "
+      },
+      {
+       "m": "25 + 21m"
+      },
+      {
+       "t": ". Setting it equal to "
+      },
+      {
+       "m": "214"
+      },
+      {
+       "t": " gives "
+      },
+      {
+       "m": "21m = 189"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "m = 9"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-05-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear inequalities in one or two variables",
+    "difficulty": "Medium",
+    "correct": "D",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the least integer value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": " that satisfies the inequality "
+       },
+       {
+        "m": "2x + 2 > 50"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "27"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "24"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "26"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "25"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Subtract "
+      },
+      {
+       "m": "2"
+      },
+      {
+       "t": " and divide by "
+      },
+      {
+       "m": "2"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "x > 24"
+      },
+      {
+       "t": ". The least integer greater than that is "
+      },
+      {
+       "m": "25"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-06-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear functions",
+    "difficulty": "Medium",
+    "correct": "11",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The graph of the line "
+       },
+       {
+        "m": "y = 3x - 33"
+       },
+       {
+        "t": " crosses the "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "-axis at the point "
+       },
+       {
+        "m": "(h, 0)"
+       },
+       {
+        "t": ". What is the value of "
+       },
+       {
+        "m": "h"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "On the "
+      },
+      {
+       "m": "x"
+      },
+      {
+       "t": "-axis "
+      },
+      {
+       "m": "y = 0"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "3x - 33 = 0"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "x = 11"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-07-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear equations in one variable",
+    "difficulty": "Medium",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the larger solution to the equation "
+       },
+       {
+        "m": "x^2 + 2x - 48 = 0"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "6"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "-48"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "-8"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "-6"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Factor: "
+      },
+      {
+       "m": "(x - 6)(x + 8) = 0"
+      },
+      {
+       "t": ". The solutions are "
+      },
+      {
+       "m": "6"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "-8"
+      },
+      {
+       "t": ", and the larger one is "
+      },
+      {
+       "m": "6"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-08-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Medium",
+    "correct": "31",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The function "
+       },
+       {
+        "m": "f"
+       },
+       {
+        "t": " is defined by "
+       },
+       {
+        "m": "f(x) = 4x^2 - 2x + 1"
+       },
+       {
+        "t": ". What is the value of "
+       },
+       {
+        "m": "f(3)"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Substitute "
+      },
+      {
+       "m": "x = 3"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "4(3)^2 + (-2)(3) + (1) = 31"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-09-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Equivalent expressions",
+    "difficulty": "Medium",
+    "correct": "D",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "If "
+       },
+       {
+        "m": "3^{x + 3} = 3^{9}"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "9"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "8"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "12"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "6"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The bases match, so the exponents are equal: "
+      },
+      {
+       "m": "x + 3 = 9"
+      },
+      {
+       "t": ", giving "
+      },
+      {
+       "m": "x = 6"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-10-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Medium",
+    "correct": "1600",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A culture of bacteria starts with 50 cells and doubles in number every 4 hours. How many cells will the culture contain after 20 hours?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "In 20 hours there are 5 doublings, so the count is "
+      },
+      {
+       "m": "50 \\cdot 2^{5} = 1600"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-11-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Medium",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the minimum value of the function "
+       },
+       {
+        "m": "f(x) = (x + 3)^2 + 4"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "1"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "-4"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "4"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "-3"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "A squared term is never negative, so the least value of "
+      },
+      {
+       "m": "f"
+      },
+      {
+       "t": " occurs when it is zero, at "
+      },
+      {
+       "m": "x = -3"
+      },
+      {
+       "t": ". The minimum value is "
+      },
+      {
+       "m": "4"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-12-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Equivalent expressions",
+    "difficulty": "Medium",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Which expression is equivalent to "
+       },
+       {
+        "m": "(x + 7)(x + 5)"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 2x + 35"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 12x + 35"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 12x - 35"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 35x + 12"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Multiply each term: "
+      },
+      {
+       "m": "x \\cdot x + 7x + 5x + 35"
+      },
+      {
+       "t": ". Combining like terms gives "
+      },
+      {
+       "m": "x^2 + 12x + 35"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-13-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Percentages",
+    "difficulty": "Medium",
+    "correct": "51",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A jacket regularly costs $60. During a sale its price is reduced by 15%. What is the sale price of the jacket, in dollars?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The sale price is "
+      },
+      {
+       "m": "60 \\times (1 - 0.15) = 51"
+      },
+      {
+       "t": " dollars."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-14-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Percentages",
+    "difficulty": "Medium",
+    "correct": "50",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The number of students in a club increased from 200 to 300. By what percent did the membership increase?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Percent increase is "
+      },
+      {
+       "m": "\\frac{300 - 200}{200} \\times 100 = 50"
+      },
+      {
+       "t": ", so the membership grew by 50%."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-15-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Ratios, rates, proportional relationships, and units",
+    "difficulty": "Medium",
+    "correct": "45",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In a robotics club the ratio of beginners to experienced members is 4 to 5. If the club has 81 members in all, how many members are experienced?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The 9 parts total "
+      },
+      {
+       "m": "4 + 5 = 9"
+      },
+      {
+       "t": ", so one part is "
+      },
+      {
+       "m": "81 \\div 9 = 9"
+      },
+      {
+       "t": " members. Experienced members: "
+      },
+      {
+       "m": "5 \\times 9 = 45"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-16-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "One-variable data: distributions and measures of center and spread",
+    "difficulty": "Medium",
+    "correct": "77",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Four of the five scores on a quiz are 84, 82, 98, 94. If the mean of all five scores is 87, what is the fifth score?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The five scores must total "
+      },
+      {
+       "m": "5 \\times 87 = 435"
+      },
+      {
+       "t": ". The four known scores total 358, so the fifth is "
+      },
+      {
+       "m": "77"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-17-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "One-variable data: distributions and measures of center and spread",
+    "difficulty": "Medium",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Seven delivery times, in minutes, are listed: 33, 9, 3, 5, 39, 4, 42. What is the median delivery time?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "19"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "5"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "9"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "33"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Order the values: 3, 4, 5, 9, 33, 39, 42. The middle (fourth) value is "
+      },
+      {
+       "m": "9"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-18-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Ratios, rates, proportional relationships, and units",
+    "difficulty": "Medium",
+    "correct": "320",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A train travels 120 miles in 3 hours at a constant speed. At this rate, how many miles will it travel in 8 hours?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The speed is "
+      },
+      {
+       "m": "120 \\div 3 = 40"
+      },
+      {
+       "t": " miles per hour, so in 8 hours it travels "
+      },
+      {
+       "m": "40 \\times 8 = 320"
+      },
+      {
+       "t": " miles."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-19-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Probability and conditional probability",
+    "difficulty": "Medium",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A bag contains 4 red marbles, 6 blue marbles, and 6 green marbles. One marble is chosen at random. What is the probability that it is blue?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{3}{8}"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{3}{5}"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{2}{5}"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{1}{4}"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "There are 16 marbles in all and 6 of them are blue, so the probability is "
+      },
+      {
+       "m": "\\frac{6}{16}"
+      },
+      {
+       "t": ", which simplifies to "
+      },
+      {
+       "m": "\\frac{3}{8}"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-20-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Area and volume",
+    "difficulty": "Medium",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A circular garden has a diameter of 18 meters. What is the area of the garden, in square meters?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "18\\pi"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "81\\pi"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "162\\pi"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "324\\pi"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The radius is "
+      },
+      {
+       "m": "9"
+      },
+      {
+       "t": " meters, so the area is "
+      },
+      {
+       "m": "\\pi r^2 = 81\\pi"
+      },
+      {
+       "t": " square meters."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-21-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Right triangles and trigonometry",
+    "difficulty": "Medium",
+    "correct": "10",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In right triangle ABC shown, the legs have lengths 6 and 8. What is the length of the hypotenuse?"
+       }
+      ]
+     },
+     {
+      "fig": {
+       "svg": "<polygon points=\"30,15 30,120 170,120\" fill=\"#eef3ef\" stroke=\"#2d4a40\" stroke-width=\"2\"/><rect x=\"30\" y=\"106\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"#2d4a40\" stroke-width=\"1.5\"/><text x=\"12\" y=\"72\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">6</text><text x=\"92\" y=\"140\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">8</text><text x=\"112\" y=\"62\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">?</text><text x=\"176\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">A</text><text x=\"24\" y=\"11\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">B</text><text x=\"12\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">C</text>",
+       "w": 200,
+       "h": 150
+      }
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "By the Pythagorean theorem the hypotenuse is "
+      },
+      {
+       "m": "\\sqrt{6^2 + 8^2} = \\sqrt{100} = 10"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-22-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Lines, angles, and triangles",
+    "difficulty": "Medium",
+    "correct": "53",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In triangle "
+       },
+       {
+        "m": "ABC"
+       },
+       {
+        "t": ", the measure of angle "
+       },
+       {
+        "m": "A"
+       },
+       {
+        "t": " is 56° and the measure of angle "
+       },
+       {
+        "m": "B"
+       },
+       {
+        "t": " is 71°. What is the measure, in degrees, of angle "
+       },
+       {
+        "m": "C"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The angles of a triangle add to 180°, so angle "
+      },
+      {
+       "m": "C"
+      },
+      {
+       "t": " is "
+      },
+      {
+       "m": "180 - 56 - 71 = 53"
+      },
+      {
+       "t": " degrees."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-23-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Lines, angles, and triangles",
+    "difficulty": "Medium",
+    "correct": "21",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Triangle "
+       },
+       {
+        "m": "DEF"
+       },
+       {
+        "t": " is similar to triangle "
+       },
+       {
+        "m": "ABC"
+       },
+       {
+        "t": ". Side "
+       },
+       {
+        "m": "AB"
+       },
+       {
+        "t": " has length 4 and side "
+       },
+       {
+        "m": "DE"
+       },
+       {
+        "t": " has length 12. If side "
+       },
+       {
+        "m": "BC"
+       },
+       {
+        "t": " has length 7, what is the length of side "
+       },
+       {
+        "m": "EF"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The scale factor is "
+      },
+      {
+       "m": "12 \\div 4 = 3"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "EF = 3 \\times 7 = 21"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-24-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Right triangles and trigonometry",
+    "difficulty": "Medium",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In the right triangle shown, the side opposite angle "
+       },
+       {
+        "m": "A"
+       },
+       {
+        "t": " has length 5 and the hypotenuse has length 13. What is the value of "
+       },
+       {
+        "m": "\\sin A"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     },
+     {
+      "fig": {
+       "svg": "<polygon points=\"30,15 30,120 170,120\" fill=\"#eef3ef\" stroke=\"#2d4a40\" stroke-width=\"2\"/><rect x=\"30\" y=\"106\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"#2d4a40\" stroke-width=\"1.5\"/><text x=\"12\" y=\"72\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">5</text><text x=\"92\" y=\"140\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">?</text><text x=\"112\" y=\"62\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">13</text><text x=\"176\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">A</text><text x=\"24\" y=\"11\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">B</text><text x=\"12\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">C</text>",
+       "w": 200,
+       "h": 150
+      }
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{12}{13}"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{5}{13}"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{13}{5}"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{5}{12}"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "m": "\\sin A"
+      },
+      {
+       "t": " is the opposite side over the hypotenuse: "
+      },
+      {
+       "m": "\\frac{5}{13}"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-25-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Area and volume",
+    "difficulty": "Medium",
+    "correct": "130",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A rectangle has a perimeter of 46 centimeters. Its length is 3 centimeters more than its width. What is the area of the rectangle, in square centimeters?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Half the perimeter is "
+      },
+      {
+       "m": "23 = w + (w + 3)"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "w = 10"
+      },
+      {
+       "t": " and the length is "
+      },
+      {
+       "m": "13"
+      },
+      {
+       "t": ". The area is "
+      },
+      {
+       "m": "10 \\times 13 = 130"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-core-m-26-1"
+   }
+  ]
+ },
+ {
+  "name": "Hard Math Drills",
+  "description": "Harder original math problems with larger numbers and extra steps.",
+  "hidden": false,
+  "questions": [
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Hard",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "If "
+       },
+       {
+        "m": "11x + 22 = 88"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "-6"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "6"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "7"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "66"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Subtract "
+      },
+      {
+       "m": "22"
+      },
+      {
+       "t": " on both sides: "
+      },
+      {
+       "m": "11x = 66"
+      },
+      {
+       "t": ". Then divide by "
+      },
+      {
+       "m": "11"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "x = 6"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-01-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Hard",
+    "correct": "18",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In the equation "
+       },
+       {
+        "m": "\\frac{x}{2} + 6 = 15"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Subtract "
+      },
+      {
+       "m": "6"
+      },
+      {
+       "t": " to get "
+      },
+      {
+       "m": "\\frac{x}{2} = 9"
+      },
+      {
+       "t": ", then multiply both sides by "
+      },
+      {
+       "m": "2"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "x = 18"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-02-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Systems of two linear equations in two variables",
+    "difficulty": "Hard",
+    "correct": "11",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The system of equations below has the solution "
+       },
+       {
+        "m": "(x, y)"
+       },
+       {
+        "t": "."
+       }
+      ]
+     },
+     {
+      "d": [
+       {
+        "m": "4x + 4y = 44"
+       }
+      ]
+     },
+     {
+      "d": [
+       {
+        "m": "3x + 4y = 39"
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "What is the value of "
+       },
+       {
+        "m": "x + y"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Solving the system gives "
+      },
+      {
+       "m": "x = 5"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "y = 6"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "x + y = 11"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-03-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear functions",
+    "difficulty": "Hard",
+    "correct": "-5",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A line in the "
+       },
+       {
+        "m": "xy"
+       },
+       {
+        "t": "-plane passes through the points "
+       },
+       {
+        "m": "(1, 3)"
+       },
+       {
+        "t": " and "
+       },
+       {
+        "m": "(2, -2)"
+       },
+       {
+        "t": ". What is the slope of the line?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Slope is rise over run: "
+      },
+      {
+       "m": "\\frac{-2 - 3}{2 - 1} = -5"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-04-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Hard",
+    "correct": "9",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A gym charges a one-time sign-up fee of $60 plus $16 for each month of membership. After how many months will a member have paid a total of $204?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The total is "
+      },
+      {
+       "m": "60 + 16m"
+      },
+      {
+       "t": ". Setting it equal to "
+      },
+      {
+       "m": "204"
+      },
+      {
+       "t": " gives "
+      },
+      {
+       "m": "16m = 144"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "m = 9"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-05-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear inequalities in one or two variables",
+    "difficulty": "Hard",
+    "correct": "D",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the least integer value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": " that satisfies the inequality "
+       },
+       {
+        "m": "3x + 10 > 51"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "15"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "13"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "16"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "14"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Subtract "
+      },
+      {
+       "m": "10"
+      },
+      {
+       "t": " and divide by "
+      },
+      {
+       "m": "3"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "x > \\frac{41}{3}"
+      },
+      {
+       "t": ". The least integer greater than that is "
+      },
+      {
+       "m": "14"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-06-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear functions",
+    "difficulty": "Hard",
+    "correct": "3",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The graph of the line "
+       },
+       {
+        "m": "y = 2x - 6"
+       },
+       {
+        "t": " crosses the "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "-axis at the point "
+       },
+       {
+        "m": "(h, 0)"
+       },
+       {
+        "t": ". What is the value of "
+       },
+       {
+        "m": "h"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "On the "
+      },
+      {
+       "m": "x"
+      },
+      {
+       "t": "-axis "
+      },
+      {
+       "m": "y = 0"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "2x - 6 = 0"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "x = 3"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-07-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear equations in one variable",
+    "difficulty": "Hard",
+    "correct": "D",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the larger solution to the equation "
+       },
+       {
+        "m": "x^2 - x - 6 = 0"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "-6"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "-2"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "-3"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "3"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Factor: "
+      },
+      {
+       "m": "(x - 3)(x + 2) = 0"
+      },
+      {
+       "t": ". The solutions are "
+      },
+      {
+       "m": "3"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "-2"
+      },
+      {
+       "t": ", and the larger one is "
+      },
+      {
+       "m": "3"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-08-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Hard",
+    "correct": "32",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The function "
+       },
+       {
+        "m": "f"
+       },
+       {
+        "t": " is defined by "
+       },
+       {
+        "m": "f(x) = 4x^2 - 4x + 8"
+       },
+       {
+        "t": ". What is the value of "
+       },
+       {
+        "m": "f(3)"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Substitute "
+      },
+      {
+       "m": "x = 3"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "4(3)^2 + (-4)(3) + (8) = 32"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-09-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Equivalent expressions",
+    "difficulty": "Hard",
+    "correct": "D",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "If "
+       },
+       {
+        "m": "2^{x + 4} = 2^{11}"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "15"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "11"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "9"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "7"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The bases match, so the exponents are equal: "
+      },
+      {
+       "m": "x + 4 = 11"
+      },
+      {
+       "t": ", giving "
+      },
+      {
+       "m": "x = 7"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-10-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Hard",
+    "correct": "2560",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A culture of bacteria starts with 40 cells and doubles in number every 4 hours. How many cells will the culture contain after 24 hours?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "In 24 hours there are 6 doublings, so the count is "
+      },
+      {
+       "m": "40 \\cdot 2^{6} = 2560"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-11-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Hard",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the minimum value of the function "
+       },
+       {
+        "m": "f(x) = (x - 6)^2 + 8"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "8"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "6"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "-8"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "14"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "A squared term is never negative, so the least value of "
+      },
+      {
+       "m": "f"
+      },
+      {
+       "t": " occurs when it is zero, at "
+      },
+      {
+       "m": "x = 6"
+      },
+      {
+       "t": ". The minimum value is "
+      },
+      {
+       "m": "8"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-12-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Equivalent expressions",
+    "difficulty": "Hard",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Which expression is equivalent to "
+       },
+       {
+        "m": "(x + 1)(x + 3)"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 4x - 3"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 3x + 4"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 4x + 3"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "x^2 - 2x + 3"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Multiply each term: "
+      },
+      {
+       "m": "x \\cdot x + x + 3x + 3"
+      },
+      {
+       "t": ". Combining like terms gives "
+      },
+      {
+       "m": "x^2 + 4x + 3"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-13-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Percentages",
+    "difficulty": "Hard",
+    "correct": "10",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The number of students in a club increased from 20 to 22. By what percent did the membership increase?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Percent increase is "
+      },
+      {
+       "m": "\\frac{22 - 20}{20} \\times 100 = 10"
+      },
+      {
+       "t": ", so the membership grew by 10%."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-14-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Ratios, rates, proportional relationships, and units",
+    "difficulty": "Hard",
+    "correct": "60",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In a robotics club the ratio of beginners to experienced members is 4 to 5. If the club has 108 members in all, how many members are experienced?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The 9 parts total "
+      },
+      {
+       "m": "4 + 5 = 9"
+      },
+      {
+       "t": ", so one part is "
+      },
+      {
+       "m": "108 \\div 9 = 12"
+      },
+      {
+       "t": " members. Experienced members: "
+      },
+      {
+       "m": "5 \\times 12 = 60"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-15-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "One-variable data: distributions and measures of center and spread",
+    "difficulty": "Hard",
+    "correct": "82",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Four of the five scores on a quiz are 70, 93, 85, 85. If the mean of all five scores is 83, what is the fifth score?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The five scores must total "
+      },
+      {
+       "m": "5 \\times 83 = 415"
+      },
+      {
+       "t": ". The four known scores total 333, so the fifth is "
+      },
+      {
+       "m": "82"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-16-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "One-variable data: distributions and measures of center and spread",
+    "difficulty": "Hard",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Seven delivery times, in minutes, are listed: 33, 24, 17, 53, 49, 6, 39. What is the median delivery time?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "33"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "39"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "24"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "32"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Order the values: 6, 17, 24, 33, 39, 49, 53. The middle (fourth) value is "
+      },
+      {
+       "m": "33"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-17-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Ratios, rates, proportional relationships, and units",
+    "difficulty": "Hard",
+    "correct": "125",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A train travels 150 miles in 6 hours at a constant speed. At this rate, how many miles will it travel in 5 hours?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The speed is "
+      },
+      {
+       "m": "150 \\div 6 = 25"
+      },
+      {
+       "t": " miles per hour, so in 5 hours it travels "
+      },
+      {
+       "m": "25 \\times 5 = 125"
+      },
+      {
+       "t": " miles."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-18-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Probability and conditional probability",
+    "difficulty": "Hard",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A bag contains 3 red marbles, 10 blue marbles, and 3 green marbles. One marble is chosen at random. What is the probability that it is blue?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{10}{13}"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{3}{16}"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{5}{8}"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{2}{3}"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "There are 16 marbles in all and 10 of them are blue, so the probability is "
+      },
+      {
+       "m": "\\frac{10}{16}"
+      },
+      {
+       "t": ", which simplifies to "
+      },
+      {
+       "m": "\\frac{5}{8}"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-19-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Right triangles and trigonometry",
+    "difficulty": "Hard",
+    "correct": "25",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In right triangle ABC shown, the legs have lengths 7 and 24. What is the length of the hypotenuse?"
+       }
+      ]
+     },
+     {
+      "fig": {
+       "svg": "<polygon points=\"30,15 30,120 170,120\" fill=\"#eef3ef\" stroke=\"#2d4a40\" stroke-width=\"2\"/><rect x=\"30\" y=\"106\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"#2d4a40\" stroke-width=\"1.5\"/><text x=\"12\" y=\"72\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">7</text><text x=\"92\" y=\"140\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">24</text><text x=\"112\" y=\"62\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">?</text><text x=\"176\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">A</text><text x=\"24\" y=\"11\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">B</text><text x=\"12\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">C</text>",
+       "w": 200,
+       "h": 150
+      }
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "By the Pythagorean theorem the hypotenuse is "
+      },
+      {
+       "m": "\\sqrt{7^2 + 24^2} = \\sqrt{625} = 25"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-20-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Lines, angles, and triangles",
+    "difficulty": "Hard",
+    "correct": "24",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Triangle "
+       },
+       {
+        "m": "DEF"
+       },
+       {
+        "t": " is similar to triangle "
+       },
+       {
+        "m": "ABC"
+       },
+       {
+        "t": ". Side "
+       },
+       {
+        "m": "AB"
+       },
+       {
+        "t": " has length 5 and side "
+       },
+       {
+        "m": "DE"
+       },
+       {
+        "t": " has length 20. If side "
+       },
+       {
+        "m": "BC"
+       },
+       {
+        "t": " has length 6, what is the length of side "
+       },
+       {
+        "m": "EF"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The scale factor is "
+      },
+      {
+       "m": "20 \\div 5 = 4"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "EF = 4 \\times 6 = 24"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-21-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Right triangles and trigonometry",
+    "difficulty": "Hard",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In the right triangle shown, the side opposite angle "
+       },
+       {
+        "m": "A"
+       },
+       {
+        "t": " has length 3 and the hypotenuse has length 5. What is the value of "
+       },
+       {
+        "m": "\\sin A"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     },
+     {
+      "fig": {
+       "svg": "<polygon points=\"30,15 30,120 170,120\" fill=\"#eef3ef\" stroke=\"#2d4a40\" stroke-width=\"2\"/><rect x=\"30\" y=\"106\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"#2d4a40\" stroke-width=\"1.5\"/><text x=\"12\" y=\"72\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">3</text><text x=\"92\" y=\"140\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">?</text><text x=\"112\" y=\"62\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">5</text><text x=\"176\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">A</text><text x=\"24\" y=\"11\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">B</text><text x=\"12\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">C</text>",
+       "w": 200,
+       "h": 150
+      }
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{5}{3}"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{3}{4}"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{3}{5}"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{4}{5}"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "m": "\\sin A"
+      },
+      {
+       "t": " is the opposite side over the hypotenuse: "
+      },
+      {
+       "m": "\\frac{3}{5}"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-22-1"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Area and volume",
+    "difficulty": "Hard",
+    "correct": "27",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A rectangle has a perimeter of 24 centimeters. Its length is 6 centimeters more than its width. What is the area of the rectangle, in square centimeters?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Half the perimeter is "
+      },
+      {
+       "m": "12 = w + (w + 6)"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "w = 3"
+      },
+      {
+       "t": " and the length is "
+      },
+      {
+       "m": "9"
+      },
+      {
+       "t": ". The area is "
+      },
+      {
+       "m": "3 \\times 9 = 27"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-hard-23-1"
+   }
+  ]
+ },
+ {
+  "name": "Reading and Writing Starters",
+  "description": "Short original Reading and Writing questions: vocabulary in context, grammar, transitions and inference.",
+  "hidden": false,
+  "questions": [
+   {
+    "test": "Reading and Writing",
+    "domain": "Craft and Structure",
+    "skill": "Words, Phrases, and Context",
+    "difficulty": "Easy",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The committee's decision was ______, leaving no room for further debate."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text with the most logical and precise word or phrase?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "tentative"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "definitive"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "ambiguous"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "reluctant"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "A decision that leaves no room for debate is final, so \"definitive\" fits. The other words suggest doubt."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-wic1"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Craft and Structure",
+    "skill": "Words, Phrases, and Context",
+    "difficulty": "Hard",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The physicist's explanation was so ______ that even readers with no background in the subject could follow it."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text with the most logical and precise word or phrase?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "lucid"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "elaborate"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "speculative"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "cursory"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "An explanation that non-experts can follow is clear, which is what \"lucid\" means."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-wic3"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Information and Ideas",
+    "skill": "Central Ideas and Details",
+    "difficulty": "Medium",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Urban gardens, once seen as a hobby, now supply a meaningful share of fresh produce to some city neighborhoods. In a study of three cities, households near community gardens ate more vegetables each week than households farther away. Researchers caution, however, that gardens alone cannot close gaps in food access."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice best states the main idea of the text?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "Community gardens are mainly a leisure activity."
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "Community gardens can raise vegetable intake nearby, but they do not by themselves solve food-access problems."
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "Cities should replace grocery stores with community gardens."
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "Researchers disagree about whether gardens help at all."
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The text reports a benefit of gardens and then a limit on what they can achieve, which is what choice B combines."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-ci1"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Standard English Conventions",
+    "skill": "Boundaries",
+    "difficulty": "Easy",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Marta packed three items for the trip ______ a map, a compass, and a flashlight."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text so that it conforms to the conventions of Standard English?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "trip:"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "trip;"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "trip,"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "trip"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "A colon correctly introduces a list that follows a complete sentence."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-conv1"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Standard English Conventions",
+    "skill": "Form, Structure, and Sense",
+    "difficulty": "Medium",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The collection of rare coins ______ displayed in the museum's lobby."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text so that it conforms to the conventions of Standard English?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "are"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "were"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "is"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "have been"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The subject is \"collection\" (singular), not \"coins\", so the verb is \"is\"."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-conv3"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "Medium",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The first prototype overheated within minutes. ______ the engineers redesigned the cooling system."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text with the most logical transition?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "Similarly,"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "Consequently,"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "Meanwhile,"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "Likewise,"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The redesign happened because of the overheating, which calls for \"Consequently\"."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-tr1"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Information and Ideas",
+    "skill": "Central Ideas and Details",
+    "difficulty": "Easy",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "An octopus has no bones. The only hard part of its body is its beak, so it can squeeze through any opening at least as large as that beak."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice best states the main idea of the text?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "An octopus's soft body lets it pass through very small gaps."
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "An octopus's beak is made of bone."
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "Octopuses avoid narrow spaces."
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "Octopuses are larger than most sea animals."
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The text links the octopus's lack of bones to its ability to fit through small openings."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-ci2"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Craft and Structure",
+    "skill": "Words, Phrases, and Context",
+    "difficulty": "Medium",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "When asked about the report, the mayor gave a deliberately ______ answer, neither confirming nor denying its findings."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text with the most logical and precise word or phrase?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "forthright"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "noncommittal"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "hostile"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "enthusiastic"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Neither confirming nor denying describes a \"noncommittal\" answer."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-wic5"
+   }
+  ]
+ },
+ {
+  "name": "Demo practice test questions",
+  "description": "Holds the questions of the demo practice tests. Not shown in the Question Bank.",
+  "hidden": true,
+  "questions": [
+   {
+    "test": "Reading and Writing",
+    "domain": "Craft and Structure",
+    "skill": "Words, Phrases, and Context",
+    "difficulty": "Medium",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Although the novelist's early work was largely ______ by critics, her later books earned praise from readers and reviewers alike."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text with the most logical and precise word or phrase?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "celebrated"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "overlooked"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "imitated"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "revised"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "\"Although\" signals a contrast with the praise she later received, so her early work was ignored or \"overlooked\"."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-wic2-t1r1"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Information and Ideas",
+    "skill": "Inferences",
+    "difficulty": "Medium",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Biologists found that a certain lichen grows only where the air is clean. At every survey site within 200 meters of a highway, the lichen was absent."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice most logically completes the text? The absence of the lichen near the highway suggests that ______"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "the air near the highway is likely more polluted than the air elsewhere."
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "highways cause lichens to grow faster."
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "the lichen prefers noisy locations."
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "no lichens can grow near roads of any kind."
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "If the lichen needs clean air and is missing near the highway, the air there is probably less clean."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-inf1-t1r1"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Standard English Conventions",
+    "skill": "Form, Structure, and Sense",
+    "difficulty": "Easy",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Each of the volunteers ______ assigned a table at the fundraiser."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text so that it conforms to the conventions of Standard English?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "were"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "was"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "have been"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "are"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "\"Each\" is singular, so the verb must be singular: \"was\"."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-conv2-t1r1"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Standard English Conventions",
+    "skill": "Form, Structure, and Sense",
+    "difficulty": "Medium",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "By the time the rescue team arrived, the storm ______ for three hours."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text so that it conforms to the conventions of Standard English?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "raged"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "has raged"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "had been raging"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "rages"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "An action that began before and continued up to a past moment takes the past perfect progressive: \"had been raging\"."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-conv4-t1r2"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "Hard",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Solar panels are efficient in sunny regions. ______ recent tests show that they perform adequately even in cloudy climates."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text with the most logical transition?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "Instead,"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "Moreover,"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "Consequently,"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "Previously,"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The second sentence adds another point in the same direction, so \"Moreover\" fits."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-tr2-t1r2"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Expression of Ideas",
+    "skill": "Rhetorical Synthesis",
+    "difficulty": "Medium",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "While researching a topic, a student took these notes:"
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "• The Alder Street Bridge opened in 1932.  • It cost 6.4 million dollars to build.  • It connects the towns of Marlow and Ashby."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "The student wants to emphasize how expensive the bridge was. Which choice most effectively does this?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "The Alder Street Bridge, which opened in 1932, connects Marlow and Ashby."
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "Opened in 1932, the bridge linking Marlow and Ashby cost 6.4 million dollars to build."
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "Marlow and Ashby are connected by a bridge on Alder Street."
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "The Alder Street Bridge is an old bridge between two towns."
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Only choice B states the cost, which is the point the student wants to stress."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-syn1-t1r2"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Medium",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "If "
+       },
+       {
+        "m": "5x + 15 = -5"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "-20"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "4"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "-4"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "-3"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Subtract "
+      },
+      {
+       "m": "15"
+      },
+      {
+       "t": " on both sides: "
+      },
+      {
+       "m": "5x = -20"
+      },
+      {
+       "t": ". Then divide by "
+      },
+      {
+       "m": "5"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "x = -4"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m1-01"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Systems of two linear equations in two variables",
+    "difficulty": "Medium",
+    "correct": "7",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The system of equations below has the solution "
+       },
+       {
+        "m": "(x, y)"
+       },
+       {
+        "t": "."
+       }
+      ]
+     },
+     {
+      "d": [
+       {
+        "m": "2x + y = 13"
+       }
+      ]
+     },
+     {
+      "d": [
+       {
+        "m": "2x + 2y = 14"
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "What is the value of "
+       },
+       {
+        "m": "x + y"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Solving the system gives "
+      },
+      {
+       "m": "x = 6"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "y = 1"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "x + y = 7"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m1-02"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear functions",
+    "difficulty": "Medium",
+    "correct": "-3/5, -0.6",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A line in the "
+       },
+       {
+        "m": "xy"
+       },
+       {
+        "t": "-plane passes through the points "
+       },
+       {
+        "m": "(0, 6)"
+       },
+       {
+        "t": " and "
+       },
+       {
+        "m": "(5, 3)"
+       },
+       {
+        "t": ". What is the slope of the line?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Slope is rise over run: "
+      },
+      {
+       "m": "\\frac{3 - 6}{5 - 0} = -\\frac{3}{5}"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m1-03"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear equations in one variable",
+    "difficulty": "Medium",
+    "correct": "D",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the larger solution to the equation "
+       },
+       {
+        "m": "x^2 - 3x + 2 = 0"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "1"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "-2"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "3"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "2"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Factor: "
+      },
+      {
+       "m": "(x - 2)(x - 1) = 0"
+      },
+      {
+       "t": ". The solutions are "
+      },
+      {
+       "m": "2"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "1"
+      },
+      {
+       "t": ", and the larger one is "
+      },
+      {
+       "m": "2"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m1-04"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Medium",
+    "correct": "7",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The function "
+       },
+       {
+        "m": "f"
+       },
+       {
+        "t": " is defined by "
+       },
+       {
+        "m": "f(x) = x^2 + 6"
+       },
+       {
+        "t": ". What is the value of "
+       },
+       {
+        "m": "f(1)"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Substitute "
+      },
+      {
+       "m": "x = 1"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "1(1)^2 + (0)(1) + (6) = 7"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m1-05"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Percentages",
+    "difficulty": "Medium",
+    "correct": "75",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The number of students in a club increased from 20 to 35. By what percent did the membership increase?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Percent increase is "
+      },
+      {
+       "m": "\\frac{35 - 20}{20} \\times 100 = 75"
+      },
+      {
+       "t": ", so the membership grew by 75%."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m1-06"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Ratios, rates, proportional relationships, and units",
+    "difficulty": "Hard",
+    "correct": "66",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In a robotics club the ratio of beginners to experienced members is 2 to 6. If the club has 88 members in all, how many members are experienced?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The 8 parts total "
+      },
+      {
+       "m": "2 + 6 = 8"
+      },
+      {
+       "t": ", so one part is "
+      },
+      {
+       "m": "88 \\div 8 = 11"
+      },
+      {
+       "t": " members. Experienced members: "
+      },
+      {
+       "m": "6 \\times 11 = 66"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m2-01"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "One-variable data: distributions and measures of center and spread",
+    "difficulty": "Hard",
+    "correct": "81",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Four of the five scores on a quiz are 80, 79, 71, 79. If the mean of all five scores is 78, what is the fifth score?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The five scores must total "
+      },
+      {
+       "m": "5 \\times 78 = 390"
+      },
+      {
+       "t": ". The four known scores total 309, so the fifth is "
+      },
+      {
+       "m": "81"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m2-02"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Right triangles and trigonometry",
+    "difficulty": "Hard",
+    "correct": "25",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In right triangle ABC shown, the legs have lengths 7 and 24. What is the length of the hypotenuse?"
+       }
+      ]
+     },
+     {
+      "fig": {
+       "svg": "<polygon points=\"30,15 30,120 170,120\" fill=\"#eef3ef\" stroke=\"#2d4a40\" stroke-width=\"2\"/><rect x=\"30\" y=\"106\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"#2d4a40\" stroke-width=\"1.5\"/><text x=\"12\" y=\"72\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">7</text><text x=\"92\" y=\"140\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">24</text><text x=\"112\" y=\"62\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">?</text><text x=\"176\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">A</text><text x=\"24\" y=\"11\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">B</text><text x=\"12\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">C</text>",
+       "w": 200,
+       "h": 150
+      }
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "By the Pythagorean theorem the hypotenuse is "
+      },
+      {
+       "m": "\\sqrt{7^2 + 24^2} = \\sqrt{625} = 25"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m2-03"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Lines, angles, and triangles",
+    "difficulty": "Hard",
+    "correct": "16",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Triangle "
+       },
+       {
+        "m": "DEF"
+       },
+       {
+        "t": " is similar to triangle "
+       },
+       {
+        "m": "ABC"
+       },
+       {
+        "t": ". Side "
+       },
+       {
+        "m": "AB"
+       },
+       {
+        "t": " has length 3 and side "
+       },
+       {
+        "m": "DE"
+       },
+       {
+        "t": " has length 12. If side "
+       },
+       {
+        "m": "BC"
+       },
+       {
+        "t": " has length 4, what is the length of side "
+       },
+       {
+        "m": "EF"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The scale factor is "
+      },
+      {
+       "m": "12 \\div 3 = 4"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "EF = 4 \\times 4 = 16"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m2-04"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Hard",
+    "correct": "320",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A culture of bacteria starts with 40 cells and doubles in number every 2 hours. How many cells will the culture contain after 6 hours?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "In 6 hours there are 3 doublings, so the count is "
+      },
+      {
+       "m": "40 \\cdot 2^{3} = 320"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m2-05"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear inequalities in one or two variables",
+    "difficulty": "Hard",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the least integer value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": " that satisfies the inequality "
+       },
+       {
+        "m": "3x > 21"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "8"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "10"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "9"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "7"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Add "
+      },
+      {
+       "m": "0"
+      },
+      {
+       "t": " and divide by "
+      },
+      {
+       "m": "3"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "x > 7"
+      },
+      {
+       "t": ". The least integer greater than that is "
+      },
+      {
+       "m": "8"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t1m2-06"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Standard English Conventions",
+    "skill": "Boundaries",
+    "difficulty": "Medium",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The lighthouse, built in 1857 ______ is still used to guide ships through the narrow channel."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text so that it conforms to the conventions of Standard English?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "1857,"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "1857"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "1857;"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "1857:"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The phrase \"built in 1857\" is nonessential, so it is closed with a comma to match the comma that opens it."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-conv5-t2r1"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Standard English Conventions",
+    "skill": "Form, Structure, and Sense",
+    "difficulty": "Medium",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The ______ decision to adjourn the meeting surprised several committee members."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text so that it conforms to the conventions of Standard English?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "chairs'"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "chair's"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "chairs"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "chair"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "One chair owns the decision, so the singular possessive \"chair's\" is correct."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-conv6-t2r1"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Information and Ideas",
+    "skill": "Inferences",
+    "difficulty": "Hard",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Dendrochronologists date wood by matching its ring pattern to a reference sequence. A barn beam with bark still attached showed 40 rings that matched the years 1802 through 1841 in the sequence."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice is best supported by the text?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "The tree was probably cut down soon after 1841."
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "The barn was built before 1802."
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "The tree was planted in 1841."
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "The reference sequence is unreliable."
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Bark still on the beam means the outermost ring is the tree's last year of growth, 1841, so it was cut shortly afterward."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-inf2-t2r1"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "Easy",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "I wanted to walk to the library. ______ it started to rain, so I took the bus."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text with the most logical transition?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "For example,"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "However,"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "Similarly,"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "Therefore,"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The rain contrasts with the plan to walk, so \"However\" is correct."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-tr3-t2r2"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Craft and Structure",
+    "skill": "Words, Phrases, and Context",
+    "difficulty": "Easy",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Because the trail was steep and covered in loose rock, the hikers moved ______."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text with the most logical and precise word or phrase?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "cautiously"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "carelessly"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "eagerly"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "noisily"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Steep, loose ground calls for careful movement, so \"cautiously\" is the logical choice."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-wic4-t2r2"
+   },
+   {
+    "test": "Reading and Writing",
+    "domain": "Craft and Structure",
+    "skill": "Words, Phrases, and Context",
+    "difficulty": "Hard",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Critics praised the architect's ______ approach, which refused to follow any single tradition and instead blended several."
+       }
+      ]
+     },
+     {
+      "p": [
+       {
+        "t": "Which choice completes the text with the most logical and precise word or phrase?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "t": "eclectic"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "t": "rigid"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "t": "derivative"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "t": "nostalgic"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Drawing on several traditions is an \"eclectic\" approach."
+      }
+     ]
+    ],
+    "externalId": "demo-rw-wic6-t2r2"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Medium",
+    "correct": "35",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In the equation "
+       },
+       {
+        "m": "\\frac{x}{5} + 8 = 15"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Subtract "
+      },
+      {
+       "m": "8"
+      },
+      {
+       "t": " to get "
+      },
+      {
+       "m": "\\frac{x}{5} = 7"
+      },
+      {
+       "t": ", then multiply both sides by "
+      },
+      {
+       "m": "5"
+      },
+      {
+       "t": ": "
+      },
+      {
+       "m": "x = 35"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m1-01"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear equations in one variable",
+    "difficulty": "Medium",
+    "correct": "13",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A gym charges a one-time sign-up fee of $45 plus $19 for each month of membership. After how many months will a member have paid a total of $292?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The total is "
+      },
+      {
+       "m": "45 + 19m"
+      },
+      {
+       "t": ". Setting it equal to "
+      },
+      {
+       "m": "292"
+      },
+      {
+       "t": " gives "
+      },
+      {
+       "m": "19m = 247"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "m = 13"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m1-02"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Nonlinear functions",
+    "difficulty": "Medium",
+    "correct": "D",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "What is the minimum value of the function "
+       },
+       {
+        "m": "f(x) = (x - 2)^2 - 6"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "6"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "-4"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "2"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "-6"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "A squared term is never negative, so the least value of "
+      },
+      {
+       "m": "f"
+      },
+      {
+       "t": " occurs when it is zero, at "
+      },
+      {
+       "m": "x = 2"
+      },
+      {
+       "t": ". The minimum value is "
+      },
+      {
+       "m": "-6"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m1-03"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Equivalent expressions",
+    "difficulty": "Medium",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Which expression is equivalent to "
+       },
+       {
+        "m": "(x + 2)(x + 4)"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "x^2 - 2x + 8"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 6x + 8"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 6x - 8"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "x^2 + 8x + 6"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Multiply each term: "
+      },
+      {
+       "m": "x \\cdot x + 2x + 4x + 8"
+      },
+      {
+       "t": ". Combining like terms gives "
+      },
+      {
+       "m": "x^2 + 6x + 8"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m1-04"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Percentages",
+    "difficulty": "Medium",
+    "correct": "119",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A jacket regularly costs $170. During a sale its price is reduced by 30%. What is the sale price of the jacket, in dollars?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The sale price is "
+      },
+      {
+       "m": "170 \\times (1 - 0.30) = 119"
+      },
+      {
+       "t": " dollars."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m1-05"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Probability and conditional probability",
+    "difficulty": "Medium",
+    "correct": "B",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A bag contains 3 red marbles, 9 blue marbles, and 6 green marbles. One marble is chosen at random. What is the probability that it is blue?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{9}{17}"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{1}{2}"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{1}{6}"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{3}{4}"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "There are 18 marbles in all and 9 of them are blue, so the probability is "
+      },
+      {
+       "m": "\\frac{9}{18}"
+      },
+      {
+       "t": ", which simplifies to "
+      },
+      {
+       "m": "\\frac{1}{2}"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m1-06"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "One-variable data: distributions and measures of center and spread",
+    "difficulty": "Hard",
+    "correct": "D",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "Seven delivery times, in minutes, are listed: 24, 16, 3, 5, 13, 6, 27. What is the median delivery time?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "16"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "24"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "6"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "13"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "Order the values: 3, 5, 6, 13, 16, 24, 27. The middle (fourth) value is "
+      },
+      {
+       "m": "13"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m2-01"
+   },
+   {
+    "test": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Ratios, rates, proportional relationships, and units",
+    "difficulty": "Hard",
+    "correct": "336",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A train travels 240 miles in 5 hours at a constant speed. At this rate, how many miles will it travel in 7 hours?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "The speed is "
+      },
+      {
+       "m": "240 \\div 5 = 48"
+      },
+      {
+       "t": " miles per hour, so in 7 hours it travels "
+      },
+      {
+       "m": "48 \\times 7 = 336"
+      },
+      {
+       "t": " miles."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m2-02"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Right triangles and trigonometry",
+    "difficulty": "Hard",
+    "correct": "C",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "In the right triangle shown, the side opposite angle "
+       },
+       {
+        "m": "A"
+       },
+       {
+        "t": " has length 7 and the hypotenuse has length 25. What is the value of "
+       },
+       {
+        "m": "\\sin A"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     },
+     {
+      "fig": {
+       "svg": "<polygon points=\"30,15 30,120 170,120\" fill=\"#eef3ef\" stroke=\"#2d4a40\" stroke-width=\"2\"/><rect x=\"30\" y=\"106\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"#2d4a40\" stroke-width=\"1.5\"/><text x=\"12\" y=\"72\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">7</text><text x=\"92\" y=\"140\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">?</text><text x=\"112\" y=\"62\" font-size=\"15\" font-family=\"Arial\" fill=\"#1f2f29\">25</text><text x=\"176\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">A</text><text x=\"24\" y=\"11\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">B</text><text x=\"12\" y=\"136\" font-size=\"15\" font-weight=\"bold\" font-family=\"Arial\" fill=\"#2d4a40\">C</text>",
+       "w": 200,
+       "h": 150
+      }
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{24}{25}"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{25}{7}"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{7}{25}"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "\\frac{7}{24}"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "m": "\\sin A"
+      },
+      {
+       "t": " is the opposite side over the hypotenuse: "
+      },
+      {
+       "m": "\\frac{7}{25}"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m2-03"
+   },
+   {
+    "test": "Math",
+    "domain": "Geometry and Trigonometry",
+    "skill": "Area and volume",
+    "difficulty": "Hard",
+    "correct": "36",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "A rectangle has a perimeter of 26 centimeters. Its length is 5 centimeters more than its width. What is the area of the rectangle, in square centimeters?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "Half the perimeter is "
+      },
+      {
+       "m": "13 = w + (w + 5)"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "w = 4"
+      },
+      {
+       "t": " and the length is "
+      },
+      {
+       "m": "9"
+      },
+      {
+       "t": ". The area is "
+      },
+      {
+       "m": "4 \\times 9 = 36"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m2-04"
+   },
+   {
+    "test": "Math",
+    "domain": "Advanced Math",
+    "skill": "Equivalent expressions",
+    "difficulty": "Hard",
+    "correct": "A",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "If "
+       },
+       {
+        "m": "2^{x + 2} = 2^{8}"
+       },
+       {
+        "t": ", what is the value of "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {
+     "A": [
+      {
+       "runs": [
+        {
+         "m": "6"
+        }
+       ]
+      }
+     ],
+     "B": [
+      {
+       "runs": [
+        {
+         "m": "10"
+        }
+       ]
+      }
+     ],
+     "C": [
+      {
+       "runs": [
+        {
+         "m": "2"
+        }
+       ]
+      }
+     ],
+     "D": [
+      {
+       "runs": [
+        {
+         "m": "8"
+        }
+       ]
+      }
+     ]
+    },
+    "rationale": [
+     [
+      {
+       "t": "The bases match, so the exponents are equal: "
+      },
+      {
+       "m": "x + 2 = 8"
+      },
+      {
+       "t": ", giving "
+      },
+      {
+       "m": "x = 6"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m2-05"
+   },
+   {
+    "test": "Math",
+    "domain": "Algebra",
+    "skill": "Linear functions",
+    "difficulty": "Hard",
+    "correct": "13",
+    "stem": [
+     {
+      "p": [
+       {
+        "t": "The graph of the line "
+       },
+       {
+        "m": "y = 5x - 65"
+       },
+       {
+        "t": " crosses the "
+       },
+       {
+        "m": "x"
+       },
+       {
+        "t": "-axis at the point "
+       },
+       {
+        "m": "(h, 0)"
+       },
+       {
+        "t": ". What is the value of "
+       },
+       {
+        "m": "h"
+       },
+       {
+        "t": "?"
+       }
+      ]
+     }
+    ],
+    "options": {},
+    "rationale": [
+     [
+      {
+       "t": "On the "
+      },
+      {
+       "m": "x"
+      },
+      {
+       "t": "-axis "
+      },
+      {
+       "m": "y = 0"
+      },
+      {
+       "t": ", so "
+      },
+      {
+       "m": "5x - 65 = 0"
+      },
+      {
+       "t": " and "
+      },
+      {
+       "m": "x = 13"
+      },
+      {
+       "t": "."
+      }
+     ]
+    ],
+    "externalId": "demo-t2m2-06"
+   }
+  ]
+ }
+]

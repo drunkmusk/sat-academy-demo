@@ -1,0 +1,9 @@
+dist
+.next
+.vinext
+node_modules
+public
+backend
+build
+drizzle
+*.css

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sat-academy-demo.local/schemas/question-bank.schema.json",
+  "title": "SAT Academy Demo question package",
+  "description": "One JSON file: a list of questions (or an object with a `questions` list). The same question format is used by the Question Bank and by Practice Tests: a practice test only references questions by id, it has no separate format. Imported through the Import file button on a bank card; the whole file is checked first and nothing is saved until confirmed.",
+  "oneOf": [
+    { "type": "array", "items": { "$ref": "#/$defs/question" }, "minItems": 1, "maxItems": 5000 },
+    {
+      "type": "object",
+      "required": ["questions"],
+      "properties": { "questions": { "type": "array", "items": { "$ref": "#/$defs/question" }, "minItems": 1, "maxItems": 5000 } }
+    }
+  ],
+  "$defs": {
+    "question": {
+      "type": "object",
+      "required": ["domain", "skill", "difficulty", "correct", "stem", "rationale"],
+      "additionalProperties": true,
+      "properties": {
+        "externalId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,60}$",
+          "description": "Your own stable id. Unique across ALL banks. Re-importing the same id updates the question and keeps students' answers. If left out, one is generated (not stable across re-imports)."
+        },
+        "test": { "type": "string", "default": "Math", "description": "\"Math\" or \"Reading and Writing\" (anything starting with \"Read\")." },
+        "domain": { "type": "string", "minLength": 1, "maxLength": 200, "description": "e.g. Algebra, Advanced Math, Problem-Solving and Data Analysis, Geometry and Trigonometry. New names become new topics." },
+        "skill": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "difficulty": { "enum": ["Easy", "Medium", "Hard"] },
+        "correct": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Multiple choice: A, B, C or D. Typed answer: accepted answers separated by commas, each a number or fraction (e.g. \"0.4, 2/5\", \"-3\", \"7/2\"); a fraction and its decimal count as the same answer."
+        },
+        "stem": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/stemBlock" } },
+        "options": {
+          "type": "object",
+          "description": "Required with all four of A, B, C, D for multiple choice. Must be empty ({}) or left out for a typed answer.",
+          "properties": {
+            "A": { "$ref": "#/$defs/choice" }, "B": { "$ref": "#/$defs/choice" },
+            "C": { "$ref": "#/$defs/choice" }, "D": { "$ref": "#/$defs/choice" }
+          },
+          "additionalProperties": false
+        },
+        "rationale": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/runs" }, "description": "The explanation: a list of paragraphs, each a list of runs." }
+      },
+      "if": { "properties": { "correct": { "pattern": "^[A-Da-d]$" } } },
+      "then": { "required": ["options"], "properties": { "options": { "required": ["A", "B", "C", "D"] } } },
+      "else": { "properties": { "options": { "maxProperties": 0 } } }
+    },
+    "run": {
+      "description": "One piece inside a line.",
+      "oneOf": [
+        { "type": "object", "required": ["t"], "properties": { "t": { "type": "string" }, "b": { "type": "boolean" }, "i": { "type": "boolean" } }, "additionalProperties": false },
+        { "type": "object", "required": ["m"], "properties": { "m": { "type": "string", "description": "LaTeX (KaTeX), e.g. \\frac{3}{4}x+2=y. Backslashes are doubled in JSON." } }, "additionalProperties": false },
+        { "type": "object", "required": ["draw"], "properties": { "draw": { "$ref": "#/$defs/svg" } }, "additionalProperties": false }
+      ]
+    },
+    "runs": { "type": "array", "items": { "$ref": "#/$defs/run" } },
+    "stemBlock": {
+      "description": "Exactly one of p (paragraph), d (equation on its own line) or fig (figure).",
+      "oneOf": [
+        { "type": "object", "required": ["p"], "properties": { "p": { "$ref": "#/$defs/runs" } }, "additionalProperties": false },
+        { "type": "object", "required": ["d"], "properties": { "d": { "$ref": "#/$defs/runs" } }, "additionalProperties": false },
+        { "type": "object", "required": ["fig"], "properties": { "fig": { "$ref": "#/$defs/svg" } }, "additionalProperties": false }
+      ]
+    },
+    "choice": {
+      "type": "array",
+      "minItems": 1,
+      "description": "A list of rows. Two rows give a two-line choice (e.g. a system of equations).",
+      "items": {
+        "oneOf": [
+          { "type": "object", "required": ["runs"], "properties": { "runs": { "$ref": "#/$defs/runs" } }, "additionalProperties": false },
+          { "type": "object", "required": ["fig"], "properties": { "fig": { "$ref": "#/$defs/svg" } }, "additionalProperties": false }
+        ]
+      }
+    },
+    "svg": {
+      "type": "object",
+      "required": ["svg", "w", "h"],
+      "properties": {
+        "svg": { "type": "string", "maxLength": 300000, "description": "Only the INSIDE of the drawing (path, line, rect, circle, polygon, text), not the outer <svg> tag. Scripts, styles, links, images, <use>, on* attributes and data: addresses are rejected." },
+        "w": { "type": "number", "exclusiveMinimum": 0, "description": "The drawing's own coordinate width." },
+        "h": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,73 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/.vinext/
+/out/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+/dist/
+/.wrangler/
+/outputs/
+/work/
+
+# --- SAT Academy Demo ---
+# licensed/third-party material and user uploads must never go to GitHub
+/source-documents/
+/backend/local-data/
+/backend/target/
+*.pdf
+*.log
+.claude/
+.idea/
+.vscode/
+/public/pdf.worker.min.mjs
+.next/
+.vinext/
+.openai/*.local*
+# never commit secrets
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.jks
+/backend/.m2/
+/backend/.mvn/wrapper/*.jar
+backend/*.log
+.DS_Store
+# Local data: databases, uploads and any private question packages stay out of git.
+/backend/local-data/
+logs/
+*.tsbuildinfo
+
+# Local project notes
+/NOTES.md

@@ -1,0 +1,44 @@
+name: Security scans
+on:
+  pull_request:
+  push: { branches: [main] }
+  schedule: [{ cron: "0 3 * * 1" }]     # every Monday, new vulnerabilities appear without code changes
+permissions: { contents: read }
+concurrency:
+  group: sec-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 0 }
+      - name: gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest detect --source /repo --config /repo/.gitleaks.toml --redact --exit-code 1 --verbose
+
+  code:
+    name: Code scan (Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: semgrep
+        run: |
+          docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --error --severity ERROR --metrics=off \
+            --config p/default --config p/java --config p/typescript --config p/react --config p/owasp-top-ten \
+            --exclude node_modules --exclude backend/target /src
+
+  dependencies:
+    name: Vulnerable libraries (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: trivy filesystem scan
+        run: |
+          docker run --rm -v "$PWD:/w" aquasec/trivy:latest fs /w --scanners vuln,secret,misconfig \
+            --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed --offline-scan --skip-dirs node_modules,backend/target
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      - run: npm audit --omit=dev --audit-level=high

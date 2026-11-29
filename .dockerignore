@@ -1,0 +1,17 @@
+.git
+.github
+.openai/*.local*
+.env*
+node_modules
+backend
+dist
+.wrangler
+.vinext
+outputs
+source-documents
+tools
+*.md
+*.pdf
+public/pdf.worker.min.mjs
+
+content
