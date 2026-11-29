@@ -10,7 +10,7 @@ Keep the API at **one replica**: sessions, rate limits and anti-scraping counter
 | --- | --- | --- |
 | **Local** | Development and reviewing the code | Default profile, file-backed H2 and the demo seed. See [local setup](LOCAL_SETUP.md). |
 | **Production profile** | A real deployment | PostgreSQL, secure cookies, no demo seed, no bearer auth, mail test mode off. Startup refuses unsafe values. |
-| **Hosted demo** | A public portfolio link | The production profile plus `APP_DEMO_HOSTED=true`, which allows the demo seed with its **public** demo accounts. Startup still demands mail settings, so use placeholder values such as `APP_MAIL_FROM=demo@example.com` and `APP_MAIL_RESEND_KEY=unused`: emails are not delivered. Never use it where real data lives. |
+| **Hosted demo** | A public portfolio link | The production profile plus `APP_DEMO_HOSTED=true`, which allows the demo seed with its **public** demo accounts and locks them against changes (see [hosted demo](HOSTED_DEMO.md)). Startup still demands mail settings, so use placeholder values such as `APP_MAIL_FROM=demo@example.com` and `APP_MAIL_RESEND_KEY=unused`: emails are not delivered. Never use it where real data lives. |
 
 ## Configuration
 

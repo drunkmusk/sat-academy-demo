@@ -38,6 +38,10 @@ public class AccountsApi {
   @Value("${app.mail.test-mode:true}")
   private boolean testMode;
 
+  /** On a public hosted demo the shared demo accounts must stay usable for the next visitor. */
+  @Value("${app.demo-hosted:false}")
+  private boolean demoHosted;
+
   @Value("${app.features.tests-only:false}")
   private boolean testsOnly;
 
@@ -70,6 +74,13 @@ public class AccountsApi {
 
   private boolean staff(Map<String, Object> u) {
     return has(u, "ADMIN") || has(u, "TEACHER");
+  }
+
+  private void keepDemoAccount(String email) {
+    if (demoHosted && email != null && email.toLowerCase().matches(".+@(demo|student)\\.test"))
+      throw new ResponseStatusException(
+          HttpStatus.FORBIDDEN,
+          "This is a shared demo account, so its password, email and status are locked.");
   }
 
   private ResponseStatusException bad(String m) {
@@ -473,6 +484,7 @@ public class AccountsApi {
       @RequestHeader(value = "Authorization", required = false) String a,
       @RequestBody Map<String, Object> in) {
     var u = me(a);
+    keepDemoAccount(str(u.get("email")));
     String cur = str(in.get("current")), next = Objects.toString(in.get("next"), "");
     checkPassword(next);
     String hash =
@@ -917,6 +929,7 @@ public class AccountsApi {
       @RequestBody Map<String, Object> in) {
     adminOnly(a);
     var r = userRow(id);
+    keepDemoAccount(str(r.get("email")));
     String name = str(in.getOrDefault("name", r.get("name"))),
         phone = str(in.getOrDefault("phone", r.get("phone"))),
         email = str(in.getOrDefault("email", r.get("email"))).toLowerCase();
@@ -943,6 +956,7 @@ public class AccountsApi {
     boolean active = Boolean.TRUE.equals(in.get("active"));
     if (id == uid(u) && !active) throw bad("You cannot deactivate your own account");
     var r = userRow(id);
+    keepDemoAccount(str(r.get("email")));
     if (!active) {
       if (primaryRole(str(r.get("roles"))).equals("ADMIN")) {
         Integer admins =
@@ -968,6 +982,7 @@ public class AccountsApi {
       @RequestHeader(value = "Authorization", required = false) String a, @PathVariable long id) {
     adminOnly(a);
     var r = userRow(id);
+    keepDemoAccount(str(r.get("email")));
     if (Boolean.FALSE.equals(r.get("activated")))
       throw bad("This person has not activated their account yet. Resend the invitation instead.");
     String code = issueCode(id, "RESET", 60);
