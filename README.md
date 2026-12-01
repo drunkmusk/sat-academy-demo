@@ -4,7 +4,7 @@ A full-stack web platform for SAT tutoring centers: students practice from quest
 
 This repository is a **portfolio demo**. It is a cleaned copy of a platform I built for a real tutoring center. Everything specific to that client has been removed: their question content, calculator license, contacts, accounts and data. What remains is the engineering, plus **original sample content** generated for the demo and fictional people.
 
-> **Live demo:** not published yet. A hosted version is planned (see [Hosted demo](#hosted-demo)). Until then it runs locally in two commands.
+> **Live demo:** [sat-academy-demo-production.up.railway.app](https://sat-academy-demo-production.up.railway.app). Sign in with the buttons on the login page (see [Demo accounts](#demo-accounts-and-a-guided-tour)). It runs on a trial hosting plan, so it may be offline at times.
 
 ![Student question bank](docs/screenshots/student-question-bank.png)
 

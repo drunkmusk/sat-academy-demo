@@ -45,6 +45,7 @@ yarn-error.log*
 /backend/local-data/
 /backend/target/
 *.pdf
+!backend/src/main/resources/demo-content/books/*.pdf
 *.log
 .claude/
 .idea/

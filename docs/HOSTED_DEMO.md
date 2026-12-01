@@ -2,7 +2,7 @@
 
 A public portfolio link that runs the real production build with the **public** demo accounts. Read [Deployment](DEPLOYMENT.md) first for what each variable means. This page is the shortest path for the demo only.
 
-> Status: the hosted-demo start was verified on a local PostgreSQL (4 banks, 119 questions, 2 tests, 12 access grants, 6 users). It has **not** been deployed to Railway yet, so treat the first deploy as the real test.
+> Status: deployed on Railway from this repository (a PostgreSQL service, the `api` service and the `frontend` service), verified through the public URL: readiness, demo sign-ins, seeded data, the locked demo accounts and the inactive student.
 
 **Never point this at a database that holds real people's data.** The accounts and passwords are published in the README.
 
@@ -22,47 +22,49 @@ Create a Railway project with three services:
 
 | Service | Source | Public? | Notes |
 | --- | --- | --- | --- |
-| PostgreSQL | Railway template (16 or newer) | No | Private network only |
-| `api` | Repo, root directory `/backend` | No | **One replica.** Health check `/health/ready`. Volume mounted at `/app/local-data`, with `/app/local-data/uploads` writable by UID/GID `10001`. |
-| `frontend` | Repo, root directory `/` | **Yes** | Health check `/health/ready`. Generate a public domain. |
+| PostgreSQL | Railway template | No | Private network only |
+| API | **GitHub Repo**, root directory `/backend`, builder Dockerfile (detected), health check `/health/ready` | No | One replica. |
+| Frontend | **GitHub Repo**, root directory `/` (Dockerfile at the repository root) | **Yes** | Generate a public domain with **target port 8080** and set `PORT=8080`. |
+
+Notes from the first real deploy:
+
+- Railway's config-as-code (`railway.json`) is no longer available to new services, so these settings live in the service's Settings tab, not in the repository.
+- Put all three services in the **same region**, or every API query crosses an ocean.
+- If the Railway GitHub app is not connected, there is no auto-deploy: after pushing, redeploy each service from the dashboard.
+- Without a persistent volume the demo books are restored from the bundled PDFs on every start. Attach a volume at `/app/local-data` (and set `RAILWAY_RUN_UID=0` on the API) if you want visitor uploads to survive redeploys.
+- Trial plans give each service 1 GB of memory, which is enough for this demo.
 
 ## Variables
 
-Generate secrets with `openssl rand -hex 32` (never reuse them elsewhere). Use the frontend's final HTTPS origin as `ORIGIN`, with no trailing slash.
+Use Railway reference variables so nothing has to be copied by hand. Generate the three secrets with `openssl rand -hex 32` and never reuse them elsewhere. Service names below are examples: use your own.
 
-**`api`**
+**API**
 
 | Variable | Value |
 | --- | --- |
 | `SPRING_PROFILES_ACTIVE` | `production,json` |
-| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://<postgres private host>:5432/<db>` |
-| `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | From the database service |
-| `APP_PUBLIC_URL`, `APP_ALLOWED_ORIGINS` | `ORIGIN` (both the same) |
-| `APP_ORIGIN_SECRET` | random, same value on `frontend` |
-| `APP_OTP_KEY` | random |
-| `APP_CARD_KEY` | random, then never change it |
-| `APP_MAIL_FROM` | `demo@example.com` (placeholder, nothing is sent) |
-| `APP_MAIL_RESEND_KEY` | `unused` |
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}` |
+| `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | `${{Postgres.PGUSER}}`, `${{Postgres.PGPASSWORD}}` |
+| `APP_PUBLIC_URL`, `APP_ALLOWED_ORIGINS` | `https://${{<frontend>.RAILWAY_PUBLIC_DOMAIN}}` (both the same) |
+| `APP_ORIGIN_SECRET`, `APP_OTP_KEY`, `APP_CARD_KEY` | three random values |
+| `APP_MAIL_FROM`, `APP_MAIL_RESEND_KEY` | `demo@example.com`, `unused` (nothing is sent) |
 | `APP_DEMO_HOSTED`, `APP_DEMO_SEED_ENABLED`, `APP_DEMO_DATA` | `true` |
+| `PORT` | `8080` |
 
-**`frontend`**
+**Frontend**
 
 | Variable | Value |
 | --- | --- |
-| `PUBLIC_ORIGIN` | `ORIGIN` |
-| `BACKEND_URL` | the API's private address and port, for example `http://api.railway.internal:8080` |
-| `APP_ORIGIN_SECRET` | the same value as on `api` |
+| `PORT` | `8080` |
+| `PUBLIC_ORIGIN` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` |
+| `BACKEND_URL` | `http://${{<api>.RAILWAY_PRIVATE_DOMAIN}}:8080` |
+| `APP_ORIGIN_SECRET` | `${{<api>.APP_ORIGIN_SECRET}}` |
 
 No Desmos key is needed. The calculator window explains that none ships with the demo.
 
 ## Deploy
 
-Two options:
-
-1. **Quick:** connect the repo in Railway and let it build both services from their Dockerfiles. Fine for a demo.
-2. **Gated:** keep automatic deploys off and use the **Deploy application** workflow, which only runs when CI and the security scans passed for that exact commit and then verifies both services report that commit. Setup is in [GitHub setup](GITHUB_SETUP.md).
-
-Start PostgreSQL and the API first, then the frontend.
+Deploy PostgreSQL first, then the API, then the frontend. The first API start runs the migrations and loads the demo data. The gated route (the **Deploy application** workflow, see [GitHub setup](GITHUB_SETUP.md)) is the alternative for a long-lived deployment.
 
 ## Check it
 

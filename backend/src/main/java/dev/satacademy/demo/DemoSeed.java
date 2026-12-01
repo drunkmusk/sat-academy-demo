@@ -235,6 +235,31 @@ public class DemoSeed {
     content.seed();
   }
 
+  /**
+   * The demo books live on the container's disk. When a host redeploys without a persistent volume
+   * the rows survive in the database but the files do not, so put any missing demo book back.
+   */
+  @Bean
+  CommandLineRunner restoreDemoBooks(JdbcTemplate db) {
+    return args -> {
+      Path dir = Uploads.DIR.resolve("books");
+      for (var row :
+          db.queryForList(
+              "select original_name,stored_name from books where original_name in (?,?)",
+              "algebra-practice-pack.pdf",
+              "study-planning-guide.pdf")) {
+        Path target = dir.resolve(row.get("stored_name").toString());
+        if (Files.exists(target)) continue;
+        try (var in =
+            getClass().getResourceAsStream("/demo-content/books/" + row.get("original_name"))) {
+          if (in == null) continue;
+          Files.createDirectories(dir);
+          Files.copy(in, target);
+        }
+      }
+    };
+  }
+
   /** Copies a bundled demo PDF into the uploads folder, adds it as a book and shares it. */
   private void seedBook(String resource, String title, String description, String... emails)
       throws IOException {
