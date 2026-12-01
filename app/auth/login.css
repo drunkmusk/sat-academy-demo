@@ -31,3 +31,7 @@
 .lg-google { margin-top: 14px; display: grid; gap: 12px; justify-items: center; }
 .lg-or { width: 100%; display: flex; align-items: center; gap: 10px; color: #8a8f98; font-size: 12px; }
 .lg-or::before, .lg-or::after { content: ""; flex: 1; height: 1px; background: #e3e5ea; }
+
+.lg-try{margin-top:1.25rem;padding:0.875rem 1rem;border:1px solid var(--line);border-radius:0.875rem;background:var(--bg-soft)}.lg-try b{display:block;font-size:0.875rem}.lg-try small{display:block;color:var(--muted);font-size:0.7812rem;line-height:1.4;margin-top:2px}
+.lg-try div{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-top:0.75rem}.lg-try button{display:grid;gap:2px;text-align:left;padding:0.625rem 0.75rem;border:1px solid var(--line);border-radius:0.625rem;background:#fff;cursor:pointer}.lg-try button strong{font-size:0.875rem}.lg-try button span{color:var(--muted);font-size:0.72rem;line-height:1.3;font-weight:400}.lg-try button:hover{border-color:var(--blue)}.lg-try button.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(47,74,62,.18)}
+@media(max-width:520px){.lg-try div{grid-template-columns:1fr}}

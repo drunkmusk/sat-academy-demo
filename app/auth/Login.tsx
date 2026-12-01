@@ -5,10 +5,11 @@ import { API } from "../config";
 import { REPO_URL } from "../landing/copy";
 import { ActivateFlow, ForgotFlow } from "./Flows";
 
+// Public demo accounts. They exist only in this portfolio demo, so the login page offers them as one-click buttons.
 const DEMO = [
-  ["Admin", "admin@demo.test", "Admin123!"],
-  ["Teacher", "teacher@demo.test", "Teacher123!"],
-  ["Student", "lilit@student.test", "Student123!"],
+  ["Admin", "Everything: people, access, finance", "admin@demo.test", "Admin123!"],
+  ["Teacher", "Students, attendance, assignments", "teacher@demo.test", "Teacher123!"],
+  ["Student", "Question banks, tests, books", "lilit@student.test", "Student123!"],
 ] as const;
 
 export default function Login({
@@ -25,12 +26,8 @@ export default function Login({
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [show, setShow] = useState(false),
-    [local, setLocal] = useState(false),
     [mode, setMode] = useState<"login" | "forgot" | "activate">("login"),
     [notice, setNotice] = useState(startNotice);
-  useEffect(() => {
-    setLocal(process.env.NEXT_PUBLIC_SHOW_DEMO === "1");
-  }, []); // demo accounts only appear when a developer switches them on
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (e.key === "Escape") close?.();
@@ -232,6 +229,27 @@ export default function Login({
                   <div ref={googleBox} />
                 </div>
               )}
+              <div className="lg-try">
+                <b>Try the demo</b>
+                <small>Pick a role and the login details are filled in for you.</small>
+                <div>
+                  {DEMO.map(([name, about, e, p]) => (
+                    <button
+                      type="button"
+                      key={name}
+                      className={email === e ? "on" : ""}
+                      onClick={() => {
+                        setEmail(e);
+                        setPassword(p);
+                        setError("");
+                      }}
+                    >
+                      <strong>{name}</strong>
+                      <span>{about}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="lg-invite">
                 <div>
                   <b>Have an invitation?</b>
@@ -250,32 +268,10 @@ export default function Login({
                 </button>
               </div>
               <p className="lg-help">
-                New here?{" "}
                 <a href={REPO_URL} target="_blank" rel="noreferrer">
-                  View the source on GitHub
-                </a>{" "}
-                and we’ll set up your account.
+                  View the source
+                </a>
               </p>
-              {local && (
-                <details className="lg-demo">
-                  <summary>Demo accounts (for reviewers)</summary>
-                  <div>
-                    {DEMO.map(([n, e, p]) => (
-                      <button
-                        type="button"
-                        key={n}
-                        onClick={() => {
-                          setEmail(e);
-                          setPassword(p);
-                          setError("");
-                        }}
-                      >
-                        {n}
-                      </button>
-                    ))}
-                  </div>
-                </details>
-              )}
             </>
           )}
         </div>
