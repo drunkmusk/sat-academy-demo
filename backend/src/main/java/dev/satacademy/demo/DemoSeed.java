@@ -210,19 +210,8 @@ public class DemoSeed {
           Date.valueOf(LocalDate.now().plusDays(1)),
           "Complete advanced algebra questions 1–20.",
           "Alex Morgan");
-      seedBook(
-          "algebra-practice-pack.pdf",
-          "Algebra Practice Pack",
-          "Key ideas, worked patterns and habits for SAT algebra.",
-          "lilit@student.test",
-          "aram@student.test",
-          "david@student.test");
-      seedBook(
-          "study-planning-guide.pdf",
-          "Study Planning Guide",
-          "A calm eight-week plan for your digital SAT preparation.",
-          "lilit@student.test",
-          "david@student.test");
+      for (String[] book : DEMO_BOOKS)
+        seedBook(book[0], book[1], book[2], java.util.Arrays.copyOfRange(book, 3, book.length));
       seedTestBank();
       // David is the inactive student: he cannot sign in, but his history stays visible to staff.
       db.update(
@@ -236,22 +225,27 @@ public class DemoSeed {
   }
 
   /**
-   * The demo books live on the container's disk. When a host redeploys without a persistent volume
-   * the rows survive in the database but the files do not, so put any missing demo book back.
+   * Keeps the demo books in place on every start. A host without a persistent volume loses the
+   * files on redeploy, and a database seeded before the books existed has no rows for them: add the
+   * row when it is missing and put back the file when it is gone. Only runs on a demo database.
    */
   @Bean
   CommandLineRunner restoreDemoBooks(JdbcTemplate db) {
     return args -> {
+      Integer demo =
+          db.queryForObject(
+              "select count(*) from users where email=?", Integer.class, "admin@demo.test");
+      if (demo == null || demo == 0) return;
       Path dir = Uploads.DIR.resolve("books");
-      for (var row :
-          db.queryForList(
-              "select original_name,stored_name from books where original_name in (?,?)",
-              "algebra-practice-pack.pdf",
-              "study-planning-guide.pdf")) {
-        Path target = dir.resolve(row.get("stored_name").toString());
+      for (String[] book : DEMO_BOOKS) {
+        var rows = db.queryForList("select stored_name from books where original_name=?", book[0]);
+        if (rows.isEmpty()) {
+          seedBook(book[0], book[1], book[2], java.util.Arrays.copyOfRange(book, 3, book.length));
+          continue;
+        }
+        Path target = dir.resolve(rows.get(0).get("stored_name").toString());
         if (Files.exists(target)) continue;
-        try (var in =
-            getClass().getResourceAsStream("/demo-content/books/" + row.get("original_name"))) {
+        try (var in = getClass().getResourceAsStream("/demo-content/books/" + book[0])) {
           if (in == null) continue;
           Files.createDirectories(dir);
           Files.copy(in, target);
@@ -259,6 +253,24 @@ public class DemoSeed {
       }
     };
   }
+
+  private static final String[][] DEMO_BOOKS = {
+    {
+      "algebra-practice-pack.pdf",
+      "Algebra Practice Pack",
+      "Key ideas, worked patterns and habits for SAT algebra.",
+      "lilit@student.test",
+      "aram@student.test",
+      "david@student.test"
+    },
+    {
+      "study-planning-guide.pdf",
+      "Study Planning Guide",
+      "A calm eight-week plan for your digital SAT preparation.",
+      "lilit@student.test",
+      "david@student.test"
+    }
+  };
 
   /** Copies a bundled demo PDF into the uploads folder, adds it as a book and shares it. */
   private void seedBook(String resource, String title, String description, String... emails)
