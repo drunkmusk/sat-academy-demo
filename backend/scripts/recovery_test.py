@@ -154,9 +154,11 @@ def main():
                 },
             }
             request_headers = {"X-SAT-Release-Key": RELEASE_KEY}
+            # The demo school already has its sample tests: validating must not add one.
+            tests_before = sorted(t["id"] for t in admin.request("GET", "/pt/tests"))
             Client().request("POST", "/ops/content", manifest, expected=404)
             assert Client().request("POST", "/ops/content", manifest, headers=request_headers)["validated"]
-            assert admin.request("GET", "/pt/tests") == []
+            assert sorted(t["id"] for t in admin.request("GET", "/pt/tests")) == tests_before
             release = Client().request("POST", "/ops/content?dryRun=false", manifest, headers=request_headers)
             assert release["validated"] and not release["alreadyPublished"]
             repeated = Client().request("POST", "/ops/content?dryRun=false", manifest, headers=request_headers)
