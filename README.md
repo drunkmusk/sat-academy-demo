@@ -222,6 +222,6 @@ CI also runs the smoke test on H2 and PostgreSQL, an API restart-recovery test, 
 - [Question-bank format](docs/QUESTION_BANK_FORMAT.md)
 - [Security policy](SECURITY.md)
 
-## License
+## Copyright
 
-MIT, see [LICENSE](LICENSE). The sample content is original and covered by the same license.
+© 2026 Andre Khachatryan. All rights reserved. This repository is published as a portfolio piece: no license is granted to use, copy, modify or distribute the code or the sample content.
