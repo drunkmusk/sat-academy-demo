@@ -39,6 +39,6 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/w" aquasec/trivy:latest fs /w --scanners vuln,secret,misconfig \
             --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed --offline-scan --skip-dirs node_modules,backend/target
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 22 }
       - run: npm audit --omit=dev --audit-level=high
