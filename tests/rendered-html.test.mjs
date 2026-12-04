@@ -19,7 +19,7 @@ test("server-renders the public landing page", async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
   const html = await response.text();
-  assert.match(html, /SAT Academy Demo/);
+  assert.match(html, /Sample Prep Demo/);
   assert.match(html, /manifest\.webmanifest/);
   assert.match(html, /apple-mobile-web-app-capable|mobile-web-app-capable/);
   assert.match(html, /viewport-fit=cover/);

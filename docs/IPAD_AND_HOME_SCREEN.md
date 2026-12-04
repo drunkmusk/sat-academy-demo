@@ -3,7 +3,7 @@
 Target: iPad Pro 11" (834x1210) and 13" (1032x1376), portrait and landscape, installed to the Home Screen.
 
 ## Installed app (PWA)
-- `public/manifest.webmanifest` (standalone, cream background, icons incl. a maskable one), Apple settings in `app/layout.tsx` (home-screen name "SAT Academy", status bar, safe areas via `viewport-fit=cover`).
+- `public/manifest.webmanifest` (standalone, cream background, icons incl. a maskable one), Apple settings in `app/layout.tsx` (home-screen name "Sample Prep", status bar, safe areas via `viewport-fit=cover`).
 - Icons from the real logo: `apple-touch-icon-167/152/120/180.png`, `icon-192/512.png`, `icon-maskable-512.png`, `favicon.ico`. Launch screens for iPad Pro 13" M4, 11" M4, 12.9" and 11" (older) in `public/splash/`, both orientations.
 - `<html>` gets `data-standalone` (installed), `data-ios` and `data-ipad` before first paint (script in `app/layout.tsx`) so styles and screens can adapt.
 - iPadOS has no install button, so `app/shell/InstallHint.tsx` shows a one-time banner and a profile-menu item "Add to Home Screen" with the three steps (only in iPad/iPhone Safari, not once installed).

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sat-academy-demo.local/schemas/question-bank.schema.json",
-  "title": "SAT Academy Demo question package",
+  "title": "Sample Prep Demo question package",
   "description": "One JSON file: a list of questions (or an object with a `questions` list). The same question format is used by the Question Bank and by Practice Tests: a practice test only references questions by id, it has no separate format. Imported through the Import file button on a bank card; the whole file is checked first and nothing is saved until confirmed.",
   "oneOf": [
     { "type": "array", "items": { "$ref": "#/$defs/question" }, "minItems": 1, "maxItems": 5000 },

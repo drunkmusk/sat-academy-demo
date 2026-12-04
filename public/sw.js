@@ -10,7 +10,7 @@ self.addEventListener("push", (event) => {
   } catch (_) {
     d = { body: event.data ? event.data.text() : "" };
   }
-  const title = d.title || "SAT Academy Demo";
+  const title = d.title || "Sample Prep Demo";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: d.body || "",

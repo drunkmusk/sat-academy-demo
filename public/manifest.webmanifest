@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "SAT Academy Demo",
-  "short_name": "SAT Academy",
+  "name": "Sample Prep Demo",
+  "short_name": "Sample Prep",
   "description": "SAT Math preparation: practice questions, practice tests, books and your tutor in one place.",
   "start_url": "/",
   "scope": "/",

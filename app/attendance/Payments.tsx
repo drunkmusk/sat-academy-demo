@@ -94,15 +94,15 @@ export function buildMessage(
     card && card.number.replace(/\D/g, "") ? `${fmtCard(card.number)}${card.holder ? ` (${card.holder})` : ""}` : "";
   if (lang === "RU")
     return toParent
-      ? `Здравствуйте${parent ? `, ${parent}` : ""}! Это ${teacher} из SAT Academy Demo. ${first} посетил(а) ${n} занятий, поэтому пора оплатить следующий пакет${amt}.${c ? ` Пожалуйста, переведите на карту: ${c}.` : ""} Пожалуйста, сообщите, когда оплата будет произведена, или напишите мне, если есть вопросы. Спасибо!`
-      : `Привет, ${first}! Это ${teacher} из SAT Academy Demo. Ты посетил(а) ${n} занятий, поэтому пора оплатить следующий пакет${amt}.${c ? ` Переведи на карту: ${c}.` : ""} Дай знать, когда оплатишь. Спасибо!`;
+      ? `Здравствуйте${parent ? `, ${parent}` : ""}! Это ${teacher} из Sample Prep Demo. ${first} посетил(а) ${n} занятий, поэтому пора оплатить следующий пакет${amt}.${c ? ` Пожалуйста, переведите на карту: ${c}.` : ""} Пожалуйста, сообщите, когда оплата будет произведена, или напишите мне, если есть вопросы. Спасибо!`
+      : `Привет, ${first}! Это ${teacher} из Sample Prep Demo. Ты посетил(а) ${n} занятий, поэтому пора оплатить следующий пакет${amt}.${c ? ` Переведи на карту: ${c}.` : ""} Дай знать, когда оплатишь. Спасибо!`;
   if (lang === "HY")
     return toParent
-      ? `Բարև Ձեզ${parent ? `, ${parent}` : ""}։ Սա ${teacher}-ն է՝ SAT Academy Demo-ից։ ${first}-ը անցել է ${n} դաս, ուստի ժամանակն է վճարել հաջորդ փաթեթի համար${amt}։${c ? ` Խնդրում եմ փոխանցել քարտին՝ ${c}։` : ""} Խնդրում եմ տեղեկացնել, երբ վճարումը կատարվի, կամ գրեք ինձ, եթե հարցեր ունեք։ Շնորհակալություն`
-      : `Բարև, ${first}։ Սա ${teacher}-ն է՝ SAT Academy Demo-ից։ Դու անցել ես ${n} դաս, ուստի ժամանակն է վճարել հաջորդ փաթեթի համար${amt}։${c ? ` Փոխանցիր քարտին՝ ${c}։` : ""} Տեղեկացրու, երբ վճարես։ Շնորհակալություն`;
+      ? `Բարև Ձեզ${parent ? `, ${parent}` : ""}։ Սա ${teacher}-ն է՝ Sample Prep Demo-ից։ ${first}-ը անցել է ${n} դաս, ուստի ժամանակն է վճարել հաջորդ փաթեթի համար${amt}։${c ? ` Խնդրում եմ փոխանցել քարտին՝ ${c}։` : ""} Խնդրում եմ տեղեկացնել, երբ վճարումը կատարվի, կամ գրեք ինձ, եթե հարցեր ունեք։ Շնորհակալություն`
+      : `Բարև, ${first}։ Սա ${teacher}-ն է՝ Sample Prep Demo-ից։ Դու անցել ես ${n} դաս, ուստի ժամանակն է վճարել հաջորդ փաթեթի համար${amt}։${c ? ` Փոխանցիր քարտին՝ ${c}։` : ""} Տեղեկացրու, երբ վճարես։ Շնորհակալություն`;
   return toParent
-    ? `Hello${parent ? ` ${parent}` : ""}, this is ${teacher} from SAT Academy Demo. ${first} has completed ${n} lessons, so it is time for the next payment${amt}.${c ? ` Please transfer to card: ${c}.` : ""} Please let us know once it is done, or write to me here if you have any questions. Thank you!`
-    : `Hi ${first}, this is ${teacher} from SAT Academy Demo. You have completed ${n} lessons, so it is time for the next payment${amt}.${c ? ` Please transfer to card: ${c}.` : ""} Please let me know once it is done. Thank you!`;
+    ? `Hello${parent ? ` ${parent}` : ""}, this is ${teacher} from Sample Prep Demo. ${first} has completed ${n} lessons, so it is time for the next payment${amt}.${c ? ` Please transfer to card: ${c}.` : ""} Please let us know once it is done, or write to me here if you have any questions. Thank you!`
+    : `Hi ${first}, this is ${teacher} from Sample Prep Demo. You have completed ${n} lessons, so it is time for the next payment${amt}.${c ? ` Please transfer to card: ${c}.` : ""} Please let me know once it is done. Thank you!`;
 }
 
 /** Lessons counter shown next to each student in the attendance list. */

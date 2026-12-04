@@ -75,7 +75,7 @@ public class PushNotifier {
       long room = ((Number) x.get("ROOM_ID")).longValue(),
           sender = ((Number) x.get("SENDER_ID")).longValue();
       String kind = String.valueOf(x.get("KIND")), type = NotificationPrefs.typeOf(kind);
-      String title = "SAT Academy";
+      String title = "Sample Prep";
       String body = "You have a new notification.";
       var members =
           db.queryForList(

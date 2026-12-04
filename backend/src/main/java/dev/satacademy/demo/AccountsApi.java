@@ -638,12 +638,12 @@ public class AccountsApi {
     String code = issueCode(userId, "INVITE", 7 * 24 * 60);
     mail(
         str(r.get("email")),
-        "You are invited to SAT Academy Demo",
+        "You are invited to Sample Prep Demo",
         "Hello "
             + r.get("name")
             + ",\n\n"
             + invitedBy
-            + " created your SAT Academy Demo account.\n\nYour activation code: "
+            + " created your Sample Prep Demo account.\n\nYour activation code: "
             + code
             + "\n(valid for 7 days)\n\nOpen "
             + publicUrl
@@ -893,7 +893,7 @@ public class AccountsApi {
       }
       mail(
           str(r.get("email")),
-          "Your SAT Academy Demo password code",
+          "Your Sample Prep Demo password code",
           "Hello "
               + r.get("name")
               + ",\n\nYour password reset code: "
@@ -988,7 +988,7 @@ public class AccountsApi {
     String code = issueCode(id, "RESET", 60);
     mail(
         str(r.get("email")),
-        "Reset your SAT Academy Demo password",
+        "Reset your Sample Prep Demo password",
         "Hello "
             + r.get("name")
             + ",\n\nAn administrator started a password reset for you.\n\nYour reset code: "

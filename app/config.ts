@@ -5,7 +5,7 @@ const fromEnv = typeof process !== "undefined" ? process.env?.NEXT_PUBLIC_API_UR
 const onLocalhost = typeof window === "undefined" || ["localhost", "127.0.0.1"].includes(window.location.hostname);
 export const API: string = onLocalhost ? fromEnv || "http://localhost:8080/api" : "/api";
 export const API_ORIGIN: string = API.replace(/\/api\/?$/, "");
-export const BRAND = "SAT Academy Demo";
+export const BRAND = "Sample Prep Demo";
 // Vite embeds the public calculator key for the browser.
 declare const __SAT_DESMOS_API_KEY__: string;
 export const DESMOS_API_KEY = __SAT_DESMOS_API_KEY__;

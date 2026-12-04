@@ -72,9 +72,9 @@ export function useChatAlerts(token: string, enabled: boolean, unread: number, o
     seen = useRef<Set<number>>(new Set()),
     busy = useRef(false);
   useEffect(() => {
-    document.title = unread > 0 ? `(${unread > 99 ? "99+" : unread}) SAT Academy Demo` : "SAT Academy Demo";
+    document.title = unread > 0 ? `(${unread > 99 ? "99+" : unread}) Sample Prep Demo` : "Sample Prep Demo";
     return () => {
-      document.title = "SAT Academy Demo";
+      document.title = "Sample Prep Demo";
     };
   }, [unread]);
   const dismiss = useCallback((key: number) => setToasts((t) => t.filter((x) => x.key !== key)), []);

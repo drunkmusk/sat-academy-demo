@@ -20,7 +20,7 @@ styles.add(ParagraphStyle(name="Section", parent=styles["Heading2"], textColor=B
 def header_footer(canvas, doc):
     canvas.saveState()
     canvas.setFillColor(NAVY); canvas.rect(0, A4[1]-18*mm, A4[0], 18*mm, fill=1, stroke=0)
-    canvas.setFillColor(HexColor("#FFFFFF")); canvas.setFont("Helvetica-Bold", 10); canvas.drawString(18*mm, A4[1]-11*mm, "SAT ACADEMY DEMO")
+    canvas.setFillColor(HexColor("#FFFFFF")); canvas.setFont("Helvetica-Bold", 10); canvas.drawString(18*mm, A4[1]-11*mm, "SAMPLE PREP DEMO")
     canvas.setFillColor(MUTED); canvas.setFont("Helvetica", 8); canvas.drawRightString(A4[0]-18*mm, 10*mm, f"Page {doc.page}")
     canvas.restoreState()
 

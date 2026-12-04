@@ -1,4 +1,4 @@
-# Handoff: SAT Academy Demo
+# Handoff: Sample Prep Demo
 
 Written 4 Dec 2026. This repository is public, so keep this file free of private or client information.
 

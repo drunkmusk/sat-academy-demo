@@ -1,4 +1,4 @@
-# SAT Academy Demo: private learning platform. No crawling, indexing or AI training.
+# Sample Prep Demo: private learning platform. No crawling, indexing or AI training.
 User-agent: *
 Disallow: /
 

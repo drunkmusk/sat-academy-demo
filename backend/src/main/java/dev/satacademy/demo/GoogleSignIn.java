@@ -104,7 +104,7 @@ public class GoogleSignIn {
           req.getRemoteAddr());
       throw new ResponseStatusException(
           HttpStatus.FORBIDDEN,
-          "This Google account is not linked to a SAT Academy account. Ask your teacher to invite this email address.");
+          "This Google account is not linked to a Sample Prep account. Ask your teacher to invite this email address.");
     }
     var u =
         db.queryForMap(

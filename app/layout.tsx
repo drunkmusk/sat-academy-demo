@@ -15,8 +15,8 @@ const splash = (name: string, w: number, h: number) => [
 ];
 
 export const metadata: Metadata = {
-  title: "SAT Academy Demo",
-  applicationName: "SAT Academy Demo",
+  title: "Sample Prep Demo",
+  applicationName: "Sample Prep Demo",
   description: "SAT Math practice platform demo: original sample questions, a Desmos calculator and progress tracking.",
   manifest: "/manifest.webmanifest",
   formatDetection: { telephone: false },
@@ -33,10 +33,10 @@ export const metadata: Metadata = {
       { url: "/apple-touch-icon.png", sizes: "180x180" },
     ],
   },
-  // "Add to Home Screen" on iPad: opens full screen without the browser bars, named "SAT Academy"
+  // "Add to Home Screen" on iPad: opens full screen without the browser bars, named "Sample Prep"
   appleWebApp: {
     capable: true,
-    title: "SAT Academy",
+    title: "Sample Prep",
     statusBarStyle: "default",
     startupImage: [
       ...splash("ipad-pro-13-m4", 1032, 1376),

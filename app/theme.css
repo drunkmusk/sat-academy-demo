@@ -1,4 +1,4 @@
-/* ===== Design tokens: SAT Academy Demo =====
+/* ===== Design tokens: Sample Prep Demo =====
    Two palettes can be compared with data-theme on <html>:
    "chalk" (brand: chalkboard green, cream paper, amber pencil) and "blue" (classic trust blue). */
 :root,[data-theme="chalk"]{

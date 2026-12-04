@@ -256,7 +256,7 @@ export default function Tests({
           return (
             <article className="ts-card" key={c.id}>
               <div className="ts-main">
-                <span className="ts-kicker">SAT MATH · OFFICIAL QUESTIONS</span>
+                <span className="ts-kicker">SAT MATH · ORIGINAL QUESTIONS</span>
                 <h2>{c.name}</h2>
                 <p>{c.description}</p>
                 <ul className="ts-meta">

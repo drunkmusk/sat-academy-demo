@@ -174,7 +174,7 @@ test("production frontend gateway and API run together on disposable PostgreSQL"
       assert.match(page.headers.get("content-type"), /text\/html/);
       assert.equal(page.headers.get("x-content-type-options"), "nosniff");
       const html = await page.text();
-      assert.match(html, /SAT Academy Demo/);
+      assert.match(html, /Sample Prep Demo/);
       const script = html.match(/(?:src|href)="([^"\s]+\.js(?:\?[^"\s]*)?)"/);
       assert.ok(script, "rendered page references a built JavaScript asset");
       assert.ok(script[1].startsWith("/"), "asset is served from the same origin");

@@ -39,7 +39,7 @@ yarn-error.log*
 /outputs/
 /work/
 
-# --- SAT Academy Demo ---
+# --- Sample Prep Demo ---
 # licensed/third-party material and user uploads must never go to GitHub
 /source-documents/
 /backend/local-data/

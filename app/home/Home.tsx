@@ -139,7 +139,7 @@ export function StudentHome({
     hero = {
       kicker: "GET STARTED",
       title: "Start your first practice session",
-      sub: `${s.total} official questions with explanations are waiting.`,
+      sub: `${s.total} practice questions with explanations are waiting.`,
       pct: 0,
       cta: "Open the Question Bank",
       run: () => go("qbank"),

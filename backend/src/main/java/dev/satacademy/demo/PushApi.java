@@ -82,7 +82,7 @@ public class PushApi {
     int sent =
         notifier.sendTo(
             uid(u),
-            "SAT Academy Demo",
+            "Sample Prep Demo",
             "Notifications are on for this device.",
             "/",
             "test",

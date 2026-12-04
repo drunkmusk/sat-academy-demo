@@ -19,12 +19,12 @@ NOTE = ParagraphStyle("N", parent=BODY, textColor=MUTED, fontSize=9.5)
 def build(name, title, subtitle, sections):
     def footer(c, d):
         c.saveState(); c.setFillColor(MUTED); c.setFont("Helvetica", 8)
-        c.drawString(20 * mm, 12 * mm, "SAT Academy Demo - original sample material")
+        c.drawString(20 * mm, 12 * mm, "Sample Prep Demo - original sample material")
         c.drawRightString(190 * mm, 12 * mm, f"Page {d.page}"); c.restoreState()
     doc = SimpleDocTemplate(str(OUT / name), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
-                            topMargin=20 * mm, bottomMargin=22 * mm, title=title, author="SAT Academy Demo", invariant=1)
+                            topMargin=20 * mm, bottomMargin=22 * mm, title=title, author="Sample Prep Demo", invariant=1)
     story = [Spacer(1, 40 * mm), Paragraph(title, H1), Paragraph(subtitle, BODY), Spacer(1, 8 * mm),
-             Paragraph("Original sample material written for the SAT Academy Demo.", NOTE), PageBreak()]
+             Paragraph("Original sample material written for the Sample Prep Demo.", NOTE), PageBreak()]
     for i, (heading, paras, table) in enumerate(sections):
         story.append(Paragraph(heading, H2))
         for p in paras: story += [Paragraph(p, BODY), Spacer(1, 3 * mm)]

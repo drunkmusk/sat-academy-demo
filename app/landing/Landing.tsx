@@ -37,7 +37,7 @@ export default function Landing({
         <button
           className="ld-logo"
           onClick={() => scrollTo({ top: 0, behavior: "smooth" })}
-          aria-label="SAT Academy Demo"
+          aria-label="Sample Prep Demo"
         >
           <Logo />
         </button>

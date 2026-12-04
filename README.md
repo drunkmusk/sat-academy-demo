@@ -1,4 +1,4 @@
-# SAT Academy Demo
+# Sample Prep Demo
 
 A full-stack web platform for SAT tutoring centers: students practice from question banks and take timed, Bluebook-style practice tests, tutors track progress and attendance, and admins manage people, content and access.
 

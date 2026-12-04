@@ -132,11 +132,11 @@ export default function Login({
       <section className="lg" role="dialog" aria-label="Log in" onClick={(e) => e.stopPropagation()}>
         <aside className="lg-side">
           <div className="lg-logo">
-            <img src="/brand/logo-stacked.png" alt="SAT Academy Demo" />
+            <img src="/brand/logo-stacked.png" alt="Sample Prep Demo" />
           </div>
           <div>
             <h2>Practice. Review. Improve.</h2>
-            <p>Official SAT Math practice, step-by-step explanations and your progress in one calm place.</p>
+            <p>Original SAT-style Math practice, step-by-step explanations and your progress in one calm place.</p>
           </div>
           <small>SAT Math · Practice platform demo</small>
         </aside>

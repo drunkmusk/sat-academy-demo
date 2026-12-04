@@ -35,7 +35,7 @@ export default function InstallHint() {
         <div className="ih-bar" role="region" aria-label="Install the app">
           <img src="/icon-192.png" alt="" width={44} height={44} />
           <div>
-            <b>Use SAT Academy like an app</b>
+            <b>Use Sample Prep like an app</b>
             <small>Add it to your Home Screen for full screen and one-tap opening.</small>
           </div>
           <button className="ih-how" onClick={() => setSteps(true)}>
@@ -71,7 +71,7 @@ export default function InstallHint() {
             <li>
               <span>3</span>
               <p>
-                Tap <b>Add</b>. The SAT Academy icon appears on your Home Screen.
+                Tap <b>Add</b>. The Sample Prep icon appears on your Home Screen.
               </p>
             </li>
           </ol>
