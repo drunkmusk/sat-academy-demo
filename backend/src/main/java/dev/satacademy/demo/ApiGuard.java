@@ -47,7 +47,7 @@ public class ApiGuard extends OncePerRequestFilter {
           "assignments",
           "files");
   private static final Set<String> OPTIONAL_MODULES =
-      Set.of("books", "chat", "hw", "att", "fin", "pay", "notify");
+      Set.of("books", "book-folders", "recordings", "chat", "hw", "att", "fin", "pay", "notify");
 
   private final SessionManager sessions;
   private final AntiScrape antiScrape;

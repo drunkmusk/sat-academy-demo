@@ -16,6 +16,8 @@ type Room = {
   otherActive?: boolean;
   otherLastSeen?: number;
   memberCount?: number;
+  /** A class questions session: students send screenshots only, staff can turn them into one PDF. */
+  questions?: boolean;
   last: Last | null;
   unread: number;
   canWrite: boolean;
@@ -459,6 +461,64 @@ export default function Chat({
   };
 
   const cur = rooms.find((r) => r.id === sel) ?? null;
+  const studentQuestions = !!cur?.questions && !staff;
+  const [pdfBusy, setPdfBusy] = useState<"" | "download" | "post">("");
+  const [pdfNote, setPdfNote] = useState("");
+  const qInput = useRef<HTMLInputElement>(null);
+  async function exportQuestions(post: boolean) {
+    if (!cur) return;
+    setPdfBusy(post ? "post" : "download");
+    setPdfNote("");
+    setErr("");
+    try {
+      const r = await fetch(`${API}/chat/rooms/${cur.id}/questions-pdf`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ post }),
+      });
+      if (!r.ok) {
+        let m = "Could not create the PDF.";
+        try {
+          m = (await r.json()).message || m;
+        } catch {
+          /* keep */
+        }
+        throw new Error(m);
+      }
+      if (post) {
+        const j = await r.json();
+        setPdfNote(`PDF with ${j.pages} question${j.pages === 1 ? "" : "s"} posted to the chat.`);
+        await loadThread(cur.id);
+        loadRooms();
+      } else {
+        const pages = r.headers.get("X-Pages");
+        const blob = await r.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `Questions - ${cur.title}.pdf`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        setPdfNote(`PDF downloaded${pages ? ` (${pages} question${pages === "1" ? "" : "s"})` : ""}.`);
+      }
+    } catch (e: any) {
+      setErr(e.message);
+    }
+    setPdfBusy("");
+  }
+  // In a questions session a student can paste a screenshot straight from the clipboard.
+  useEffect(() => {
+    if (!studentQuestions) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const f = Array.from(e.clipboardData?.files ?? []).find((x) => x.type.startsWith("image/"));
+      if (f) {
+        e.preventDefault();
+        uploadFileRef.current(f);
+      }
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [studentQuestions]);
   async function sendBook(b: { id: number; title: string; pageCount?: number | null }) {
     if (!cur) return;
     setBooksPicker(false);
@@ -494,6 +554,10 @@ export default function Chat({
     }
     setPending((p) => p.filter((x) => x.id !== tmp.id));
   }
+  const uploadFileRef = useRef<(f: File) => void>(() => {});
+  useEffect(() => {
+    uploadFileRef.current = uploadFile;
+  });
   async function uploadFile(f: File) {
     if (!cur || !canWrite) return;
     if (f.size > 25 * 1024 * 1024) {
@@ -803,10 +867,25 @@ export default function Chat({
                   <RoomAvatar r={cur} size={42} />
                   <span>
                     <b>{cur.title}</b>
-                    <small>{subtitle}</small>
+                    <small>{cur.questions ? `Questions session · ${subtitle}` : subtitle}</small>
                   </span>
                 </button>
               </header>
+              {cur.questions && staff && (
+                <div className="ct-qstaff" role="region" aria-label="Questions session tools">
+                  <span>
+                    Students send screenshots here. Combine them into one PDF, one question per page, then send it back
+                    to the class.
+                  </span>
+                  <button className="secondary" disabled={!!pdfBusy} onClick={() => exportQuestions(false)}>
+                    {pdfBusy === "download" ? "Creating…" : "Extract PDF"}
+                  </button>
+                  <button className="primary" disabled={!!pdfBusy} onClick={() => exportQuestions(true)}>
+                    {pdfBusy === "post" ? "Posting…" : "Post PDF to chat"}
+                  </button>
+                  {pdfNote && <small role="status">{pdfNote}</small>}
+                </div>
+              )}
               <div
                 className={`ct-msgs ct-fade ${live ? "live" : ""} ${menu !== null ? "has-menu" : ""}`}
                 key={cur.id}
@@ -907,6 +986,27 @@ export default function Chat({
                 <div className="ct-ro">
                   This chat is read-only because an account is inactive or no longer connected.
                 </div>
+              ) : studentQuestions ? (
+                <footer className="ct-compose ct-qbar">
+                  <input
+                    ref={qInput}
+                    type="file"
+                    accept="image/png,image/jpeg"
+                    multiple
+                    hidden
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files ?? []);
+                      e.target.value = "";
+                      files.forEach((f) => uploadFile(f));
+                    }}
+                  />
+                  <button className="primary" onClick={() => qInput.current?.click()}>
+                    📷 Send a screenshot of your question
+                  </button>
+                  <small>
+                    You can also paste a screenshot here (Ctrl/⌘ + V). Only screenshots can be sent in this chat.
+                  </small>
+                </footer>
               ) : (
                 <footer className="ct-compose">
                   {reply && (
@@ -1588,6 +1688,7 @@ function GroupCreate({
   const [title, setTitle] = useState(""),
     [sel, setSel] = useState<number[]>([]),
     [found, setFound] = useState<{ id: number; kind: string; title: string } | null>(null),
+    [qmode, setQmode] = useState(false),
     [busy, setBusy] = useState(false),
     [err, setErr] = useState("");
   useEffect(() => {
@@ -1598,7 +1699,7 @@ function GroupCreate({
   // ask the server whether a chat with exactly these people already exists (the direct chat for one person, or an identical group)
   useEffect(() => {
     setFound(null);
-    if (!sel.length) return;
+    if (!sel.length || qmode) return;
     let live = true;
     const t = setTimeout(async () => {
       try {
@@ -1612,7 +1713,7 @@ function GroupCreate({
       live = false;
       clearTimeout(t);
     };
-  }, [sel, token]);
+  }, [sel, token, qmode]);
   const known = new Set((people ?? []).map((p) => p.id));
   const toggleGroup = (ids: number[]) => {
     const usable = ids.filter((i) => known.has(i));
@@ -1628,7 +1729,11 @@ function GroupCreate({
     setBusy(true);
     setErr("");
     try {
-      const r = await api<{ id: number }>(token, "/chat/groups", "POST", { title, memberIds: sel });
+      const r = await api<{ id: number }>(token, "/chat/groups", "POST", {
+        title,
+        memberIds: sel,
+        mode: qmode ? "QUESTIONS" : "CHAT",
+      });
       onOpen(r.id);
     } catch (e: any) {
       setErr(e.message);
@@ -1693,14 +1798,26 @@ function GroupCreate({
           <span>We will open it instead of creating a duplicate.</span>
         </div>
       )}
+      {sel.length > 1 && (
+        <label className="ct-qopt">
+          <input type="checkbox" checked={qmode} onChange={(e) => setQmode(e.target.checked)} />
+          <span>
+            <b>Questions session</b>
+            <small>
+              For a class: students can only send screenshots of their problems. You combine them into one PDF and send
+              it back.
+            </small>
+          </span>
+        </label>
+      )}
       {sel.length > 0 && !found && (
         <label className="ac-field">
-          <span>Group name</span>
+          <span>{qmode ? "Session name" : "Group name"}</span>
           <input
             autoFocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Tue/Thu SAT Math"
+            placeholder={qmode ? "e.g. Class 12 Dec: questions" : "e.g. Tue/Thu SAT Math"}
             maxLength={80}
           />
         </label>
@@ -1711,7 +1828,15 @@ function GroupCreate({
           Cancel
         </button>
         <button className="primary" onClick={go} disabled={busy || !sel.length || (!found && title.trim().length < 2)}>
-          {busy ? "Creating…" : found ? (found.kind === "DIRECT" ? "Open chat" : "Open group") : "Create group"}
+          {busy
+            ? "Creating…"
+            : found
+              ? found.kind === "DIRECT"
+                ? "Open chat"
+                : "Open group"
+              : qmode
+                ? "Start questions session"
+                : "Create group"}
         </button>
       </div>
     </Modal>
@@ -1939,11 +2064,9 @@ function HwCard({
           disabled={i.available === false}
           onClick={(e) => {
             e.stopPropagation();
-            i.kind === "BOOK"
-              ? onOpenBook(i.refId)
-              : i.kind === "BANK"
-                ? (location.hash = "#/qbank")
-                : onOpenTest?.(i.refId);
+            if (i.kind === "BOOK") onOpenBook(i.refId);
+            else if (i.kind === "BANK") location.hash = "#/qbank";
+            else onOpenTest?.(i.refId);
           }}
         >
           <span className={`hw-ico ${i.kind.toLowerCase()}`} aria-hidden>

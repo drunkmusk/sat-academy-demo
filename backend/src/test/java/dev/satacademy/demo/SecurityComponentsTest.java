@@ -2,6 +2,7 @@ package dev.satacademy.demo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.LinkedHashMap;
@@ -82,17 +83,83 @@ class SecurityComponentsTest {
     assertEquals("sid=abc", cookie.substring(0, 7));
   }
 
+  private static AntiScrape guard(String mode) {
+    // The database is only used to write the audit row, which tolerates failure.
+    return new AntiScrape(null, 150, 1000, 5, 5, mode);
+  }
+
   @Test
-  void prefetchBurstsAreOnePageViewForTheSteadyPaceCheck() {
-    // 15 page views one second apart, each opening three questions within 20 ms: a normal student.
-    var calm = new java.util.ArrayList<Long>();
-    for (int v = 0; v < 15; v++) for (int k = 0; k < 3; k++) calm.add(v * 1000L + k * 10L);
-    assertTrue(AntiScrape.meanViewGap(calm) >= 1000);
-    // 15 page views 200 ms apart: tapping Next faster than anyone reads still counts as a script.
-    var fast = new java.util.ArrayList<Long>();
-    for (int v = 0; v < 15; v++) fast.add(v * 200L);
-    assertTrue(AntiScrape.meanViewGap(fast) < 400);
-    // Too few views to judge.
-    assertTrue(Double.isInfinite(AntiScrape.meanViewGap(java.util.List.of(0L, 10L, 20L))));
+  void imagesAndExplanationsOfAnOpenedQuestionDoNotCountAsSpeed() {
+    var g = guard("enforce");
+    // A student on image-heavy questions: each page opens with 6 images and an explanation.
+    for (int q = 1; q <= 60; q++) {
+      assertEquals(
+          AntiScrape.Verdict.OK, g.onContentRead(7, false, false, "/api/qb/questions/" + q, "ip"));
+      for (String asset : new String[] {"problem", "explanation", "A", "B", "C", "D"})
+        assertEquals(
+            AntiScrape.Verdict.OK,
+            g.onContentRead(
+                7, false, false, "/api/tests/questions/" + q + "/asset/" + asset, "ip"));
+      assertEquals(
+          AntiScrape.Verdict.OK,
+          g.onContentRead(7, false, false, "/api/tests/questions/" + q + "/rationale", "ip"));
+    }
+    assertFalse(g.isLocked(7));
+  }
+
+  @Test
+  void aBulkReaderIsSlowedThenPausedButNeverLoggedOut() {
+    var g = guard("enforce");
+    boolean slowed = false, locked = false;
+    for (int q = 1; q <= 400 && !locked; q++) {
+      var v = g.onContentRead(8, false, false, "/api/qb/questions/" + q, "ip");
+      slowed |= v == AntiScrape.Verdict.SLOW_DOWN;
+      locked = v == AntiScrape.Verdict.LOCKED;
+    }
+    assertTrue(slowed);
+    assertTrue(locked);
+    assertTrue(g.isLocked(8));
+    // Admins are never refused.
+    for (int q = 1; q <= 400; q++)
+      assertNotEquals(
+          AntiScrape.Verdict.LOCKED,
+          g.onContentRead(9, true, false, "/api/qb/questions/" + q, "ip"));
+  }
+
+  @Test
+  void observeAndOffModesNeverRefuseAnyone() {
+    for (String mode : new String[] {"observe", "off"}) {
+      var g = guard(mode);
+      for (int q = 1; q <= 400; q++)
+        assertEquals(
+            AntiScrape.Verdict.OK,
+            g.onContentRead(5, false, false, "/api/qb/questions/" + q, "ip"));
+      assertFalse(g.isLocked(5));
+    }
+  }
+
+  @Test
+  void aQuestionCountsOnceHoweverManyImagesItHas() {
+    assertEquals("q12", AntiScrape.keyOf("/api/qb/questions/12"));
+    assertEquals("q12", AntiScrape.keyOf("/api/tests/questions/12/content"));
+    assertEquals("q12", AntiScrape.keyOf("/api/tests/questions/12/asset/explanation"));
+    assertTrue(AntiScrape.isPageRead("/api/qb/questions/12"));
+    assertFalse(AntiScrape.isPageRead("/api/tests/questions/12/asset/explanation"));
+    assertFalse(AntiScrape.isPageRead("/api/tests/questions/12/rationale"));
+  }
+
+  @Test
+  void anAdminCanLiftAPauseAndTheAccountReadsAgain() {
+    var g = guard("enforce");
+    for (int q = 1; q <= 400; q++)
+      g.onContentRead(11, false, false, "/api/qb/questions/" + q, "ip");
+    assertTrue(g.isLocked(11));
+    assertTrue(g.paused().containsKey(11L));
+    assertTrue(g.unlock(11));
+    assertFalse(g.isLocked(11));
+    assertFalse(g.paused().containsKey(11L));
+    assertEquals(
+        AntiScrape.Verdict.OK, g.onContentRead(11, false, false, "/api/qb/questions/1", "ip"));
+    assertFalse(g.unlock(11)); // nothing left to lift
   }
 }

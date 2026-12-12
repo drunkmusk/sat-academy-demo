@@ -13,6 +13,9 @@ const eslintConfig = defineConfig([
     "dist/**",
     "out/**",
     "build/**",
+    // Generated or vendored files (the pdf.js worker is a minified third-party bundle).
+    "public/**",
+    "unlock-ed/**",
     "next-env.d.ts",
   ]),
   eslint.configs.recommended,
@@ -34,6 +37,26 @@ const eslintConfig = defineConfig([
       react: {
         version: "detect",
       },
+    },
+  },
+  {
+    // Legacy findings in the first version of the app. They stay visible as warnings (cleaning them means rewriting
+    // working screens) while every other rule, including unused code and rules-of-hooks, blocks CI. Fix a few per
+    // change when you touch a file, and do not add new ones.
+    rules: {
+      "@typescript-eslint/no-explicit-any": "warn",
+      "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/refs": "warn",
+      "react-hooks/purity": "warn",
+      "react-hooks/immutability": "warn",
+      "jsx-a11y/click-events-have-key-events": "warn",
+      "jsx-a11y/no-static-element-interactions": "warn",
+      "jsx-a11y/no-noninteractive-element-interactions": "warn",
+      "jsx-a11y/no-noninteractive-tabindex": "warn",
+      "jsx-a11y/interactive-supports-focus": "warn",
+      "jsx-a11y/no-interactive-element-to-noninteractive-role": "warn",
+      "jsx-a11y/label-has-associated-control": "warn",
+      "jsx-a11y/no-autofocus": "warn",
     },
   },
 ]);

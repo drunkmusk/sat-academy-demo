@@ -34,7 +34,9 @@ This repository is a **portfolio demo**. It is a cleaned copy of a platform I bu
 - **Timed practice tests** with the real structure (Reading and Writing and Math modules, module timers, breaks, a calculator window, review and a score estimate). The active exam and its deadline survive an API restart.
 - **Access control per student**: students see every bank and test, but can only work on those an admin approves. Students request access, admins approve or revoke it, and assigning a bank to a student unlocks it.
 - **Tutoring operations**: people and groups, assignments with submissions, attendance, payments and finance reports, chat with attachments, notifications and Web Push.
-- **Books**: a PDF reader with page and scroll modes that remembers your position.
+- **Books**: folders, per-student sharing, and a PDF reader that streams by byte range, remembers your position, and lets each student draw, highlight and add private notes without changing the PDF.
+- **Recordings**: staff upload class videos and share them with chosen students, who resume where they stopped. On the hosted demo uploads live on temporary disk and disappear on redeploy.
+- **Question sessions**: a group chat where students send screenshots of questions and staff turn them into one PDF.
 - **Three roles** (admin, teacher, student) with permissions enforced by the API, and an interface in English, Armenian and Russian.
 - **Installable on phones and tablets**, with layouts checked at phone and iPad sizes.
 

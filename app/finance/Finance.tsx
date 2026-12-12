@@ -2,15 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "./finance.css";
 import { api, Avatar, Err, Modal } from "../account/lib";
-import {
-  ContactModal,
-  PayModal,
-  PaidModal,
-  PaymentsTab,
-  RequestModal,
-  usePayments,
-  type Pay,
-} from "../attendance/Payments";
+import { ContactModal, PayModal, PaidModal, PaymentsTab, RequestModal, usePayments } from "../attendance/Payments";
 
 type Month = {
   month: string;
@@ -95,7 +87,6 @@ const delta = (cur: number, prev: number) => (prev ? Math.round((100 * (cur - pr
 export default function Finance({
   token,
   user,
-  go,
   auto,
 }: {
   token: string;
@@ -307,7 +298,7 @@ export default function Finance({
             <header>
               <div>
                 <h2>Upcoming payments</h2>
-                <p>Estimated from each student's recent lesson pace.</p>
+                <p>Estimated from each student&apos;s recent lesson pace.</p>
               </div>
             </header>
             {!s.upcoming.length && (

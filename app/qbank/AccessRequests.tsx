@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, Err } from "../account/lib";
 
+type Paused = { userId: number; name: string; email: string; secondsLeft: number };
 type Req = { id: number; student: string; studentId: number; kind: "BANK" | "TEST"; item: string; requestedAt: string };
 const ago = (iso: string) => {
   const m = Math.max(0, Math.floor((Date.now() - new Date(iso.replace(" ", "T")).getTime()) / 60000));
@@ -29,15 +30,29 @@ export default function AccessRequests({
     [sure, setSure] = useState<number | null>(null),
     [q, setQ] = useState(""),
     [err, setErr] = useState(""),
-    [busy, setBusy] = useState<number | null>(null);
+    [busy, setBusy] = useState<number | null>(null),
+    [paused, setPaused] = useState<Paused[]>([]);
   const load = useCallback(
     () =>
       Promise.all([
         api<Req[]>(token, "/access/requests").then(setRows),
         api<Req[]>(token, "/access/requests?status=APPROVED").then(setGranted),
+        // Admins only: accounts the scraping guard has paused, so a student who is stuck can be freed at once.
+        isAdmin ? api<Paused[]>(token, "/security/paused").then(setPaused) : Promise.resolve(),
       ]).catch((e) => setErr(e.message)),
-    [token],
+    [token, isAdmin],
   );
+  async function unblock(p: Paused) {
+    setBusy(-p.userId);
+    setErr("");
+    try {
+      await api(token, "/security/unblock", "POST", { userId: p.userId });
+      await load();
+    } catch (e: any) {
+      setErr(e.message);
+    }
+    setBusy(null);
+  }
   useEffect(() => {
     load();
   }, [load]);
@@ -107,6 +122,32 @@ export default function AccessRequests({
           </ul>
         )}
       </section>
+      {isAdmin && paused.length > 0 && (
+        <section className="panel qb-access" aria-label="Paused accounts">
+          <h2>Paused accounts</h2>
+          <p className="ac-muted">
+            The scraping guard paused these accounts because they opened questions far faster than a person reads. The
+            pause ends by itself; unblock one now if the student is studying normally.
+          </p>
+          <ul className="qb-access-list">
+            {paused.map((p) => (
+              <li key={p.userId}>
+                <span className="qb-access-who">
+                  <b>{p.name}</b>
+                  <small>
+                    {p.email} · paused for about {Math.max(1, Math.ceil(p.secondsLeft / 60))} more min
+                  </small>
+                </span>
+                <span className="qb-access-btns">
+                  <button className="primary" disabled={busy === -p.userId} onClick={() => unblock(p)}>
+                    {busy === -p.userId ? "Unblocking…" : "Unblock"}
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="panel qb-access" aria-label="Who has access">
         <h2>Who has access</h2>
         <p className="ac-muted">

@@ -16,11 +16,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      # Lint has thousands of legacy findings in app/page.tsx. It is reported but does not block yet (clean up, then remove continue-on-error).
       - run: npm run format:check
-        continue-on-error: true
       - run: npm run lint
-        continue-on-error: true
       - run: npm test   # builds the Railway target and runs the rendered-HTML test
       - name: Build the Sites demo target
         run: npm run build

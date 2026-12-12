@@ -17,10 +17,12 @@ type Book = {
   uploadedAt: string;
   lastPage?: number | null;
   lastReadAt?: string | null;
+  folderId?: number | null;
 };
+type Folder = { id: number; name: string; books: number };
 type UserInfo = { id: number; name: string; roles: string[] };
-const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
-const size = (n: number) =>
+export const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
+export const size = (n: number) =>
   n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
 
 /** Draw page 1 of a PDF as a JPEG (the book cover). */
@@ -124,6 +126,7 @@ export default function Books({
   onOpened?: () => void;
 }) {
   const canManage = !user.roles.includes("STUDENT");
+  const isAdmin = user.roles.includes("ADMIN");
   const [books, setBooks] = useState<Book[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
@@ -134,6 +137,15 @@ export default function Books({
   const [toast, setToast] = useState("");
   const [counts, setCounts] = useState<Record<string, number>>({}),
     [sharing, setSharing] = useState<Book | null>(null);
+  const [folders, setFolders] = useState<Folder[]>([]),
+    [folderCounts, setFolderCounts] = useState<Record<string, number>>({}),
+    [openFolder, setOpenFolder] = useState<number | null>(null),
+    [sharingFolder, setSharingFolder] = useState<Folder | null>(null),
+    [naming, setNaming] = useState<
+      { kind: "new-folder" } | { kind: "folder"; folder: Folder } | { kind: "book"; book: Book } | null
+    >(null),
+    [moving, setMoving] = useState<Book | null>(null),
+    [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flash = (m: string) => {
     setToast(m);
@@ -149,10 +161,17 @@ export default function Books({
     } catch {
       setError("Could not load books. Is the server running?");
     }
-    if (canManage)
+    api<Folder[]>(token, "/book-folders")
+      .then(setFolders)
+      .catch(() => {});
+    if (canManage) {
       api<Record<string, number>>(token, "/acc/books/share-counts")
         .then(setCounts)
         .catch(() => {});
+      api<Record<string, number>>(token, "/acc/book-folders/share-counts")
+        .then(setFolderCounts)
+        .catch(() => {});
+    }
     setLoaded(true);
   }, [token, canManage]);
   useEffect(() => {
@@ -206,9 +225,17 @@ export default function Books({
     form.append("file", upload.file);
     form.append("title", upload.title.trim());
     form.append("description", upload.description.trim());
+    if (openFolder != null) form.append("folderId", String(openFolder));
     try {
       const r = await fetch(`${API}/books`, { method: "POST", headers: auth(token), body: form });
-      if (!r.ok) throw new Error(r.status === 400 ? "Only valid PDF files can be uploaded." : "Upload failed.");
+      if (!r.ok) {
+        // The server says why (not a PDF, storage full); show that instead of a bare "failed".
+        const why = await r
+          .json()
+          .then((j) => j?.message)
+          .catch(() => "");
+        throw new Error(why || `Upload failed (error ${r.status}).`);
+      }
       try {
         const { id } = await r.json();
         const jpg = await renderCover(await upload.file.arrayBuffer());
@@ -241,6 +268,46 @@ export default function Books({
     flash("Book deleted");
   }
 
+  async function saveName(name: string) {
+    if (!naming) return;
+    try {
+      if (naming.kind === "new-folder") await api(token, "/book-folders", "POST", { name });
+      else if (naming.kind === "folder") await api(token, `/book-folders/${naming.folder.id}`, "PUT", { name });
+      else await api(token, `/books/${naming.book.id}`, "PUT", { title: name });
+      setNaming(null);
+      await load();
+      flash("Saved");
+    } catch (e: any) {
+      flash(e.message || "Could not save.");
+    }
+  }
+  async function moveBook(book: Book, folderId: number | null) {
+    try {
+      await api(token, `/books/${book.id}`, "PUT", { folderId });
+      setMoving(null);
+      await load();
+      flash(folderId == null ? "Moved to the main library" : "Moved to folder");
+    } catch (e: any) {
+      flash(e.message || "Could not move the book.");
+    }
+  }
+  async function removeFolder() {
+    if (!deletingFolder) return;
+    try {
+      await api(token, `/book-folders/${deletingFolder.id}`, "DELETE");
+      if (openFolder === deletingFolder.id) setOpenFolder(null);
+      setDeletingFolder(null);
+      await load();
+      flash("Folder deleted. Its books are back in the main library.");
+    } catch (e: any) {
+      flash(e.message || "Could not delete the folder.");
+    }
+  }
+  const current = folders.find((f) => f.id === openFolder) ?? null;
+  const shownBooks = books.filter((b) =>
+    openFolder == null ? !b.folderId || !folders.some((f) => f.id === b.folderId) : b.folderId === openFolder,
+  );
+
   if (reading) {
     const closeReader = () => {
       setReading(null);
@@ -254,6 +321,20 @@ export default function Books({
           title={reading.title}
           initialPage={reading.lastPage || 1}
           load={() => fetchPdf(reading)}
+          src={`${API}/books/${reading.id}/file`}
+          headers={auth(token)}
+          annotations={{
+            load: () => api<Record<string, any[]>>(token, `/books/${reading.id}/annotations`),
+            save: (page, items) => {
+              fetch(`${API}/books/${reading.id}/annotations/${page}`, {
+                method: "PUT",
+                headers: { ...auth(token), "Content-Type": "application/json" },
+                body: JSON.stringify({ items }),
+                credentials: "include",
+                keepalive: true,
+              }).catch(() => {});
+            },
+          }}
           onPage={(p, t) => savePage(reading, p, t)}
           onClose={closeReader}
         />
@@ -273,14 +354,54 @@ export default function Books({
           </p>
         </div>
         {canManage && (
-          <button className="primary" onClick={() => setUpload({ title: "", description: "", file: null })}>
-            ＋ Upload book
-          </button>
+          <div className="bk-head-actions">
+            {openFolder == null && (
+              <button className="secondary" onClick={() => setNaming({ kind: "new-folder" })}>
+                ＋ New folder
+              </button>
+            )}
+            <button className="primary" onClick={() => setUpload({ title: "", description: "", file: null })}>
+              ＋ Upload book
+            </button>
+          </div>
         )}
       </div>
+      {current && (
+        <div className="bk-crumbs">
+          <button className="ac-link" onClick={() => setOpenFolder(null)}>
+            ‹ All books
+          </button>
+          <b>{current.name}</b>
+          {canManage && (
+            <span className="bk-folder-tools">
+              <button onClick={() => setSharingFolder(current)}>
+                {folderCounts[current.id] ? `Shared with ${folderCounts[current.id]}` : "Share folder"}
+              </button>
+              {isAdmin && <button onClick={() => setNaming({ kind: "folder", folder: current })}>Rename</button>}
+              <button className="danger" onClick={() => setDeletingFolder(current)}>
+                Delete folder
+              </button>
+            </span>
+          )}
+        </div>
+      )}
+      {openFolder == null && folders.length > 0 && (
+        <div className="bk-folders">
+          {folders.map((f) => (
+            <button className="bk-folder" key={f.id} onClick={() => setOpenFolder(f.id)}>
+              <span aria-hidden="true">▣</span>
+              <b>{f.name}</b>
+              <small>
+                {f.books} book{f.books === 1 ? "" : "s"}
+                {canManage && folderCounts[f.id] ? ` · shared with ${folderCounts[f.id]}` : ""}
+              </small>
+            </button>
+          ))}
+        </div>
+      )}
       {error && <div className="bb-banner-error">{error}</div>}
       <div className="bk-grid">
-        {books.map((b) => {
+        {shownBooks.map((b) => {
           const pct = b.pageCount && b.lastPage ? Math.round((b.lastPage / b.pageCount) * 100) : 0;
           return (
             <article className="bk-card" key={b.id}>
@@ -327,6 +448,8 @@ export default function Books({
                 </button>
                 <div className="bk-tools">
                   {canManage && <button onClick={() => setSharing(b)}>Share</button>}
+                  {isAdmin && <button onClick={() => setNaming({ kind: "book", book: b })}>Rename</button>}
+                  {canManage && folders.length > 0 && <button onClick={() => setMoving(b)}>Move</button>}
                   {canManage && (
                     <button className="danger" onClick={() => setDeleting(b)}>
                       Delete
@@ -338,7 +461,7 @@ export default function Books({
           );
         })}
       </div>
-      {loaded && !books.length && !error && (
+      {loaded && !shownBooks.length && !error && (openFolder != null || !books.length) && (
         <div className="empty bk-empty">
           <span className="bk-empty-icon" aria-hidden="true">
             ▤
@@ -441,7 +564,8 @@ export default function Books({
       {sharing && (
         <ShareDialog
           token={token}
-          book={sharing}
+          kind="books"
+          item={{ id: sharing.id, title: sharing.title }}
           onClose={() => setSharing(null)}
           onSaved={(n) => {
             setSharing(null);
@@ -449,6 +573,67 @@ export default function Books({
             flash(n ? `Shared with ${n} student${n === 1 ? "" : "s"}` : "Sharing removed");
           }}
         />
+      )}
+      {sharingFolder && (
+        <ShareDialog
+          token={token}
+          kind="book-folders"
+          item={{ id: sharingFolder.id, title: sharingFolder.name }}
+          onClose={() => setSharingFolder(null)}
+          onSaved={(n) => {
+            setSharingFolder(null);
+            load();
+            flash(n ? `Folder shared with ${n} student${n === 1 ? "" : "s"}` : "Folder sharing removed");
+          }}
+        />
+      )}
+      {naming && (
+        <NameDialog
+          title={
+            naming.kind === "new-folder" ? "New folder" : naming.kind === "folder" ? "Rename folder" : "Rename book"
+          }
+          initial={naming.kind === "folder" ? naming.folder.name : naming.kind === "book" ? naming.book.title : ""}
+          onClose={() => setNaming(null)}
+          onSave={saveName}
+        />
+      )}
+      {moving && (
+        <Modal title={`Move “${moving.title}”`} onClose={() => setMoving(null)}>
+          <div className="ac-picker" style={{ maxHeight: 320 }}>
+            <button className="ac-pick" disabled={!moving.folderId} onClick={() => moveBook(moving, null)}>
+              Main library (no folder)
+            </button>
+            {folders.map((f) => (
+              <button
+                className="ac-pick"
+                key={f.id}
+                disabled={moving.folderId === f.id}
+                onClick={() => moveBook(moving, f.id)}
+              >
+                {f.name}
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
+      {deletingFolder && (
+        <div className="modal-back" onClick={() => setDeletingFolder(null)}>
+          <section className="delete-chat-dialog" onClick={(e) => e.stopPropagation()}>
+            <span className="danger-icon">!</span>
+            <h2>Delete folder “{deletingFolder.name}”?</h2>
+            <p>
+              The books inside are not deleted. They go back to the main library, and the folder’s sharing is removed.
+            </p>
+            <div className="dialog-actions">
+              <button className="secondary" onClick={() => setDeletingFolder(null)}>
+                Cancel
+              </button>
+              <button className="confirm-delete-chat" onClick={removeFolder}>
+                Yes, delete folder
+              </button>
+            </div>
+          </section>
+        </div>
       )}
       {toast && <div className="toast">✓ {toast}</div>}
     </div>
@@ -466,14 +651,16 @@ export default function Books({
 
 type Stu = { id: number; name: string; email: string };
 /** Pick which active students can open a book. Teachers see their own students; admins see everyone. */
-function ShareDialog({
+export function ShareDialog({
   token,
-  book,
+  kind,
+  item,
   onClose,
   onSaved,
 }: {
   token: string;
-  book: Book;
+  kind: "books" | "book-folders" | "recordings";
+  item: { id: number; title: string };
   onClose: () => void;
   onSaved: (n: number) => void;
 }) {
@@ -483,20 +670,20 @@ function ShareDialog({
     [busy, setBusy] = useState(false),
     [err, setErr] = useState("");
   useEffect(() => {
-    Promise.all([api<Stu[]>(token, "/acc/students/active"), api<number[]>(token, `/acc/books/${book.id}/shares`)])
+    Promise.all([api<Stu[]>(token, "/acc/students/active"), api<number[]>(token, `/acc/${kind}/${item.id}/shares`)])
       .then(([st, sh]) => {
         setStudents(st);
         setSel(sh.filter((id) => st.some((x) => x.id === id)));
       })
       .catch((e) => setErr(e.message));
-  }, [token, book.id]);
+  }, [token, kind, item.id]);
   const shown = (students ?? []).filter((x) => `${x.name} ${x.email}`.toLowerCase().includes(q.trim().toLowerCase()));
   const allOn = shown.length > 0 && shown.every((x) => sel.includes(x.id));
   async function save() {
     setBusy(true);
     setErr("");
     try {
-      const r = await api<{ shared: number }>(token, `/acc/books/${book.id}/shares`, "PUT", { userIds: sel });
+      const r = await api<{ shared: number }>(token, `/acc/${kind}/${item.id}/shares`, "PUT", { userIds: sel });
       onSaved(r.shared);
     } catch (e: any) {
       setErr(e.message);
@@ -506,7 +693,8 @@ function ShareDialog({
   return (
     <Modal title="Share with students" onClose={onClose} busy={busy}>
       <p className="ac-muted" style={{ marginTop: 0 }}>
-        Only the students you tick can open <b>{book.title}</b>. You can change this at any time.
+        Only the students you tick can open{kind === "book-folders" ? " every book in " : " "}
+        <b>{item.title}</b>. You can change this at any time.
       </p>
       <Err msg={err} />
       {students === null && !err ? (
@@ -570,6 +758,52 @@ function ShareDialog({
           {busy ? "Saving…" : "Save sharing"}
         </button>
       </div>
+    </Modal>
+  );
+}
+
+/** Asks for one name: a new folder, a renamed folder or a renamed book. */
+export function NameDialog({
+  title,
+  initial,
+  onClose,
+  onSave,
+}: {
+  title: string;
+  initial: string;
+  onClose: () => void;
+  onSave: (name: string) => Promise<void>;
+}) {
+  const [name, setName] = useState(initial),
+    [busy, setBusy] = useState(false);
+  return (
+    <Modal title={title} onClose={onClose} busy={busy}>
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!name.trim()) return;
+          setBusy(true);
+          await onSave(name.trim());
+          setBusy(false);
+        }}
+      >
+        <input
+          autoFocus
+          value={name}
+          maxLength={200}
+          onChange={(e) => setName(e.target.value)}
+          aria-label="Name"
+          style={{ width: "100%", border: "1px solid var(--line)", borderRadius: 12, padding: "10px 14px" }}
+        />
+        <div className="ac-actions" style={{ marginTop: 16 }}>
+          <button type="button" className="secondary" onClick={onClose} disabled={busy}>
+            Cancel
+          </button>
+          <button className="primary" disabled={busy || !name.trim()}>
+            {busy ? "Saving…" : "Save"}
+          </button>
+        </div>
+      </form>
     </Modal>
   );
 }

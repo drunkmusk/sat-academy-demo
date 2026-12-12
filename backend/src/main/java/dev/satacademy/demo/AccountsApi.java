@@ -1203,6 +1203,82 @@ public class AccountsApi {
     Integer b = db.queryForObject("select count(*) from books where id=?", Integer.class, id);
     if (b == null || b == 0)
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found");
+    return replaceShares(u, "book_shares", "book_id", id, in);
+  }
+
+  @GetMapping("/book-folders/share-counts")
+  Map<Long, Integer> folderShareCounts(
+      @RequestHeader(value = "Authorization", required = false) String a) {
+    staffOnly(a);
+    var m = new LinkedHashMap<Long, Integer>();
+    for (var r :
+        db.queryForList("select folder_id,count(*) c from book_folder_shares group by folder_id"))
+      m.put(((Number) r.get("folder_id")).longValue(), ((Number) r.get("c")).intValue());
+    return m;
+  }
+
+  @GetMapping("/book-folders/{id}/shares")
+  List<Long> folderShares(
+      @RequestHeader(value = "Authorization", required = false) String a, @PathVariable long id) {
+    staffOnly(a);
+    return db.queryForList(
+        "select user_id from book_folder_shares where folder_id=?", Long.class, id);
+  }
+
+  /** Sharing a folder opens every book in it, including books added later. */
+  @Transactional
+  @PutMapping("/book-folders/{id}/shares")
+  Map<String, Object> setFolderShares(
+      @RequestHeader(value = "Authorization", required = false) String a,
+      @PathVariable long id,
+      @RequestBody Map<String, Object> in) {
+    var u = staffOnly(a);
+    Integer f =
+        db.queryForObject("select count(*) from book_folders where id=?", Integer.class, id);
+    if (f == null || f == 0)
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Folder not found");
+    return replaceShares(u, "book_folder_shares", "folder_id", id, in);
+  }
+
+  @GetMapping("/recordings/share-counts")
+  Map<Long, Integer> recordingShareCounts(
+      @RequestHeader(value = "Authorization", required = false) String a) {
+    staffOnly(a);
+    var m = new LinkedHashMap<Long, Integer>();
+    for (var r :
+        db.queryForList(
+            "select recording_id,count(*) c from recording_shares group by recording_id"))
+      m.put(((Number) r.get("recording_id")).longValue(), ((Number) r.get("c")).intValue());
+    return m;
+  }
+
+  @GetMapping("/recordings/{id}/shares")
+  List<Long> recordingShares(
+      @RequestHeader(value = "Authorization", required = false) String a, @PathVariable long id) {
+    staffOnly(a);
+    return db.queryForList(
+        "select user_id from recording_shares where recording_id=?", Long.class, id);
+  }
+
+  @Transactional
+  @PutMapping("/recordings/{id}/shares")
+  Map<String, Object> setRecordingShares(
+      @RequestHeader(value = "Authorization", required = false) String a,
+      @PathVariable long id,
+      @RequestBody Map<String, Object> in) {
+    var u = staffOnly(a);
+    Integer n = db.queryForObject("select count(*) from recordings where id=?", Integer.class, id);
+    if (n == null || n == 0)
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recording not found");
+    return replaceShares(u, "recording_shares", "recording_id", id, in);
+  }
+
+  /**
+   * Replaces the set of students an item (book or folder) is shared with. A teacher only changes
+   * shares for their own students.
+   */
+  private Map<String, Object> replaceShares(
+      Map<String, Object> u, String table, String key, long id, Map<String, Object> in) {
     Set<Long> want = new HashSet<>();
     for (Object o : (List<?>) in.getOrDefault("userIds", List.of()))
       want.add(((Number) o).longValue());
@@ -1223,17 +1299,18 @@ public class AccountsApi {
       if (want.contains(sid))
         JdbcUpsert.write(
             db,
-            "book_shares(book_id,user_id,shared_by)",
-            "book_id,user_id",
+            table + "(" + key + ",user_id,shared_by)",
+            key + ",user_id",
             "?,?,?",
             id,
             sid,
             uid(u));
-      else db.update("delete from book_shares where book_id=? and user_id=?", id, sid);
+      else db.update("delete from " + table + " where " + key + "=? and user_id=?", id, sid);
     }
     return Map.of(
         "shared",
-        db.queryForObject("select count(*) from book_shares where book_id=?", Integer.class, id));
+        db.queryForObject(
+            "select count(*) from " + table + " where " + key + "=?", Integer.class, id));
   }
 
   // ---------- conversations: one private thread per teacher-student pair ----------

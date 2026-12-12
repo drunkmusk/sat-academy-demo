@@ -188,7 +188,8 @@ export default function QBank({
   const toggle = (name: string) =>
     setPicked((p) => {
       const n = new Set(p);
-      n.has(name) ? n.delete(name) : n.add(name);
+      if (n.has(name)) n.delete(name);
+      else n.add(name);
       return n;
     });
   const toggleDomain = (skills: string[]) =>
@@ -975,13 +976,13 @@ export function StudentQBStats({ token, email }: { token: string; email: string 
         const list = await (await fetch(`${API}/qb/students`, { headers: auth(token) })).json();
         const me = list.find((s: any) => s.email.toLowerCase() === email.toLowerCase());
         if (!me) {
-          live && setData(false);
+          if (live) setData(false);
           return;
         }
         const r = await fetch(`${API}/qb/students/${me.userId}/stats`, { headers: auth(token) });
-        live && setData(r.ok ? await r.json() : false);
+        if (live) setData(r.ok ? await r.json() : false);
       } catch {
-        live && setData(false);
+        if (live) setData(false);
       }
     })();
     return () => {

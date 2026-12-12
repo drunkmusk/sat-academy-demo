@@ -125,7 +125,6 @@ export default function Inbox({
     setSending(false);
   }
 
-  let lastDay = "";
   return (
     <div className={`page ac-page ${open ? "tm" : ""}`}>
       <div className="page-title">
@@ -212,10 +211,9 @@ export default function Inbox({
                     </div>
                   </div>
                 )}
-                {msgs.map((m) => {
+                {msgs.map((m, mi) => {
                   const d = dayLabel(m.sentAt),
-                    head = d !== lastDay;
-                  lastDay = d;
+                    head = mi === 0 || d !== dayLabel(msgs[mi - 1].sentAt);
                   return (
                     <div key={m.id} style={{ display: "contents" }}>
                       {head && <div className="ac-day">{d}</div>}

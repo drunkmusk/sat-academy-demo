@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import QBank from "./qbank/QBankApp";
 import Practice from "./practice/PracticeApp";
 import Books from "./books/BooksApp";
+import Recordings from "./recordings/RecordingsApp";
 import { API } from "./config";
 import Landing from "./landing/Landing";
 import Login from "./auth/Login";
@@ -103,6 +104,7 @@ type View =
   | "qbank"
   | "practice"
   | "books"
+  | "recordings"
   | "people"
   | "inbox"
   | "account";
@@ -111,6 +113,7 @@ const VIEWS = [
   "qbank",
   "practice",
   "books",
+  "recordings",
   "assignments",
   "people",
   "attendance",
@@ -385,6 +388,7 @@ export default function Home() {
     ["qbank", "Question Bank"],
     ["practice", "Practice Tests"],
     ["books", "Books"],
+    ["recordings", "Recordings"],
     ["assignments", "Assignments"],
     ["people", data.user.roles.includes("ADMIN") ? "People" : "My students"],
     ["attendance", t.attendance],
@@ -393,10 +397,11 @@ export default function Home() {
   ];
   const studentOnly = data.user.roles.includes("STUDENT");
   const unavailable = (v: string) =>
-    data.testsOnly && ["books", "assignments", "attendance", "finance", "inbox"].includes(v);
+    data.testsOnly && ["books", "recordings", "assignments", "attendance", "finance", "inbox"].includes(v);
   const visibleNav = nav.filter(
     ([v]) =>
-      !unavailable(v) && (!studentOnly || ["home", "qbank", "practice", "books", "assignments", "inbox"].includes(v)),
+      !unavailable(v) &&
+      (!studentOnly || ["home", "qbank", "practice", "books", "recordings", "assignments", "inbox"].includes(v)),
   );
   allowedRef.current = (v) => v === "account" || visibleNav.some(([x]) => x === v);
   const roleLabel = data.user.roles.includes("ADMIN") ? "Admin" : studentOnly ? "Student" : "Teacher";
@@ -449,6 +454,7 @@ export default function Home() {
     qbank: "◇",
     practice: "◔",
     books: "▤",
+    recordings: "▶",
   };
   // Where a notification takes you. Submissions go to Assignments, access requests to the Question Bank, everything else about a student to People.
   function openNotification(n: Notification) {
@@ -523,6 +529,7 @@ export default function Home() {
           onOpened={() => setDeep(null)}
         />
       )}
+      {view === "recordings" && <Recordings token={token} user={data.user} />}
       <InstallHint />
       <ChatToasts
         toasts={toasts}

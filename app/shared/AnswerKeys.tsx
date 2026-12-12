@@ -6,10 +6,10 @@ export const cleanAnswer = (v: string) => {
   const t = v
     .replace(/[,\u066B]/g, ".")
     .replace(/[\u2212\u2013\u2014]/g, "-")
-    .replace(/[^0-9./\-]/g, "");
+    .replace(/[^0-9./-]/g, "");
   const slash = t.indexOf("/");
   const part = (x: string, first: boolean) => {
-    let neg = first && x.startsWith("-");
+    const neg = first && x.startsWith("-");
     x = x.replace(/-/g, "");
     const dot = x.indexOf(".");
     if (dot >= 0) x = x.slice(0, dot + 1) + x.slice(dot + 1).replace(/\./g, ""); // only one point; the total length is limited below

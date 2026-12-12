@@ -18,7 +18,6 @@ import {
   ScoreTable,
   ScoreTrend,
   StatusPill,
-  Teacher,
   useToast,
 } from "../account/lib";
 

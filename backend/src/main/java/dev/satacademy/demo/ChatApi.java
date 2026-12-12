@@ -35,6 +35,7 @@ public class ChatApi {
   private final HomeworkApi homework;
   private final NotificationPrefs prefs;
   private final Path chatDir = Path.of("local-data", "uploads", "chat");
+  private static final Set<String> QUESTION_IMAGES = Set.of("png", "jpg", "jpeg");
   private final Map<Long, Map<Long, Long>> typing = new ConcurrentHashMap<>();
   private final BooksApi books;
 
@@ -160,6 +161,11 @@ public class ChatApi {
     return "GROUP".equals(r.get("KIND"));
   }
 
+  /** A group chat run as a questions session: students send screenshots only. */
+  private boolean questions(Map<String, Object> r) {
+    return "QUESTIONS".equals(r.get("MODE"));
+  }
+
   private boolean canManage(Map<String, Object> u, long roomId) {
     if (has(u, "ADMIN")) return true;
     var r =
@@ -252,6 +258,7 @@ public class ChatApi {
       m.put("kind", r.get("KIND"));
       if (group) {
         m.put("title", r.get("TITLE"));
+        m.put("questions", questions(r));
         m.put(
             "memberCount",
             db.queryForObject(
@@ -516,6 +523,8 @@ public class ChatApi {
     if (!writable(r, u))
       throw bad("This chat is read-only because an account is inactive or no longer connected");
     String kindIn = str(in.get("kind"));
+    if (questions(r) && !staff(u))
+      throw forbid("This is a questions session: send a screenshot of your question.");
     if ("BOOK".equals(kindIn)) return sendBook(u, r, id, in);
     String kind = "STICKER".equals(kindIn) ? "STICKER" : "TEXT", body = str(in.get("body"));
     if (body.isEmpty()) throw bad("Write a message first");
@@ -656,6 +665,8 @@ public class ChatApi {
       throw bad("Invalid file name");
     String type = FilesApi.allowedUploadType(ext);
     if (type == null) throw bad("This type of file cannot be sent");
+    if (questions(r) && !staff(u) && !QUESTION_IMAGES.contains(ext))
+      throw bad("In a questions session you can send screenshots (PNG or JPG) only");
     Files.createDirectories(chatDir);
     String stored =
         UUID.randomUUID() + (ext.isEmpty() ? "" : "." + ext.replaceAll("[^a-z0-9]", ""));
@@ -825,7 +836,8 @@ public class ChatApi {
     var ids = idsOf(in.get("memberIds"), uid(u));
     if (ids.isEmpty()) throw bad("Add at least one person");
     for (long m : ids) checkAddable(u, m);
-    var existing = findExisting(u, ids);
+    boolean questionsMode = "QUESTIONS".equals(str(in.get("mode")));
+    var existing = questionsMode ? null : findExisting(u, ids);
     if (existing != null) {
       var o = new LinkedHashMap<String, Object>(existing);
       o.put("existing", true);
@@ -833,7 +845,11 @@ public class ChatApi {
     }
     if (title.length() < 2) throw bad("Give the group a name");
     if (title.length() > 80) throw bad("The group name is too long");
-    db.update("insert into rooms(kind,title,created_by) values('GROUP',?,?)", title, uid(u));
+    db.update(
+        "insert into rooms(kind,title,created_by,mode) values('GROUP',?,?,?)",
+        title,
+        uid(u),
+        questionsMode ? "QUESTIONS" : "CHAT");
     long id =
         db.queryForObject(
             "select max(id) from rooms where created_by=? and kind='GROUP'", Long.class, uid(u));
@@ -887,6 +903,7 @@ public class ChatApi {
     o.put("title", isGroup(r) ? r.get("TITLE") : nameOf(otherOf(r, uid(u))));
     o.put("members", members);
     o.put("canManage", isGroup(r) && canManage(u, id));
+    o.put("questions", questions(r));
     o.put("createdBy", r.get("CREATED_BY") == null ? "" : nameOf(lng(r.get("CREATED_BY"))));
     return o;
   }
@@ -942,5 +959,71 @@ public class ChatApi {
       throw forbid("Only the group owner can remove people");
     db.update("update room_members set has_left=true where room_id=? and user_id=?", id, userId);
     return Map.of("ok", true);
+  }
+
+  /**
+   * Turns the screenshots students sent in a questions session into one PDF, one question per page.
+   * Staff only. With {@code post} the PDF is also sent into the chat so the students get it;
+   * otherwise it is just returned for download.
+   */
+  @PostMapping("/rooms/{id}/questions-pdf")
+  ResponseEntity<?> questionsPdf(
+      @RequestHeader(value = "Authorization", required = false) String a,
+      @PathVariable long id,
+      @RequestBody Map<String, Object> in)
+      throws IOException {
+    var u = auth.require(a);
+    var r = room(id);
+    member(id, uid(u));
+    if (!staff(u)) throw forbid("Only teachers and admins can create the questions PDF");
+    if (!questions(r)) throw bad("This chat is not a questions session");
+    Set<Long> only = new HashSet<>();
+    if (in.get("messageIds") instanceof List<?> l)
+      for (Object o : l) if (o instanceof Number n) only.add(n.longValue());
+    var shots = new ArrayList<QuestionsPdf.Shot>();
+    for (var m :
+        db.queryForList(
+            "select * from room_messages where room_id=? and attach_kind='FILE' and deleted=false order by id",
+            id)) {
+      String type = str(m.get("ATTACH_TYPE"));
+      if (!type.startsWith("image/")) continue;
+      if (!only.isEmpty() && !only.contains(lng(m.get("ID")))) continue;
+      Path p = chatDir.resolve(str(m.get("ATTACH_REF"))).normalize();
+      if (!p.startsWith(chatDir.normalize()) || !Files.exists(p)) continue;
+      String who = nameOf(lng(m.get("SENDER_ID")));
+      shots.add(new QuestionsPdf.Shot(p, who));
+    }
+    if (shots.isEmpty()) throw bad("There are no screenshots to put in a PDF yet");
+    String title = str(in.get("title"));
+    if (title.isEmpty()) title = str(r.get("TITLE"));
+    byte[] pdf = QuestionsPdf.build(title, shots);
+    String day = java.time.LocalDate.now().toString();
+    String fileName =
+        ("Questions - " + title + " - " + day + ".pdf").replaceAll("[\\\\/:*?\"<>|]", "_");
+    if (Boolean.TRUE.equals(in.get("post"))) {
+      Files.createDirectories(chatDir);
+      String stored = UUID.randomUUID() + ".pdf";
+      Files.write(chatDir.resolve(stored), pdf);
+      db.update(
+          "insert into room_messages(room_id,sender_id,kind,body,attach_kind,attach_ref,attach_name,attach_size,attach_type) values(?,?,'FILE',?,'FILE',?,?,?,'application/pdf')",
+          id,
+          uid(u),
+          fileName,
+          stored,
+          fileName,
+          (long) pdf.length);
+      return ResponseEntity.ok(Map.of("id", afterInsert(id, uid(u)), "pages", shots.size()));
+    }
+    return ResponseEntity.ok()
+        .contentType(MediaType.APPLICATION_PDF)
+        .header(
+            HttpHeaders.CONTENT_DISPOSITION,
+            ContentDisposition.attachment()
+                .filename(fileName, java.nio.charset.StandardCharsets.UTF_8)
+                .build()
+                .toString())
+        .header("X-Pages", String.valueOf(shots.size()))
+        .cacheControl(CacheControl.noStore())
+        .body(pdf);
   }
 }

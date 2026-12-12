@@ -509,14 +509,16 @@ function Player({
   function toggleMark() {
     setMarked((m) => {
       const n = new Set(m);
-      n.has(question.id) ? n.delete(question.id) : n.add(question.id);
+      if (n.has(question.id)) n.delete(question.id);
+      else n.add(question.id);
       return n;
     });
   }
   function toggleElim(choice: string) {
     setEliminated((e) => {
       const cur = new Set(e[question.id] || []);
-      cur.has(choice) ? cur.delete(choice) : cur.add(choice);
+      if (cur.has(choice)) cur.delete(choice);
+      else cur.add(choice);
       return { ...e, [question.id]: [...cur] };
     });
     if (answers[question.id] === choice) setAnswers((a) => ({ ...a, [question.id]: "" }));
@@ -575,6 +577,7 @@ function Player({
   const unanswered = questions.filter((q) => !answerOf(q)).length;
   const reviewCount = marked.size;
 
+  useLockPage(true);
   if (!question)
     return (
       <div className="page">
@@ -641,7 +644,6 @@ function Player({
     </div>
   );
 
-  useLockPage(true);
   return (
     <div
       className="bb"

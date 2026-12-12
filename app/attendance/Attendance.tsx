@@ -3,7 +3,7 @@ import CalendarPicker from "../shared/CalendarPicker";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./attendance.css";
 import { api, Avatar, Err, Modal } from "../account/lib";
-import { ContactModal, PayChip, PayModal, PaidModal, RequestModal, usePayments, type Pay } from "./Payments";
+import { ContactModal, PayChip, PayModal, PaidModal, RequestModal, usePayments } from "./Payments";
 
 type St = "PRESENT" | "ABSENT" | "EXCUSED";
 type Row = { id: number; name: string; status: St | null; note: string; rate: number | null; sessions: number };
@@ -74,10 +74,9 @@ export default function Attendance({
     [confirmClear, setConfirmClear] = useState(false),
     [loading, setLoading] = useState(true);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null),
-    weekTimer = useRef<ReturnType<typeof setTimeout> | null>(null),
-    dateInput = useRef<HTMLInputElement>(null);
+    weekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tq = teacherId ? `&teacherId=${teacherId}` : "";
-  const { pays, summary, cards, meId, reload: reloadPays } = usePayments(token, tq);
+  const { pays, cards, meId, reload: reloadPays } = usePayments(token, tq);
   const [payModal, setPayModal] = useState<{ kind: "details" | "request" | "paid" | "contact"; id: number } | null>(
       null,
     ),

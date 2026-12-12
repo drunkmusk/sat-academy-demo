@@ -1,7 +1,7 @@
 "use client";
 import NotificationSettings from "./NotificationSettings";
 import { useCallback, useEffect, useState } from "react";
-import { CardModal, fmtCard } from "../attendance/Payments";
+import { CardModal } from "../attendance/Payments";
 import {
   api,
   Avatar,

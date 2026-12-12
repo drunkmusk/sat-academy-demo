@@ -124,7 +124,9 @@ test("production frontend gateway and API run together on disposable PostgreSQL"
         const response = await fetch(url + "/health/ready", { signal: AbortSignal.timeout(1000) });
         await response.body?.cancel();
         if (response.ok) return;
-      } catch {}
+      } catch {
+        /* server not up yet: retry */
+      }
       await delay(250);
     }
     assert.fail("service did not become ready");

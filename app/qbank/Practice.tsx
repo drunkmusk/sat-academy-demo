@@ -111,7 +111,7 @@ export default function Practice({
   const session = useRef(new Map<number, Session>());
   const calcState = useRef<any>(null);
   const item = queue[index];
-  const [seconds, setSeconds] = useTimer(
+  const [seconds] = useTimer(
     detail?.state.seconds ?? 0,
     paused || !!(tour !== null) || !detail || (!!detail.state.solved && false),
   );
@@ -128,7 +128,9 @@ export default function Practice({
     let seenHere = false;
     try {
       seenHere = !!localStorage.getItem(TOUR_KEY);
-    } catch {}
+    } catch {
+      /* ignore */
+    }
     if (seenHere) return;
     fetch(`${API}/flags`)
       .then((r) => (r.ok ? r.json() : []))
@@ -141,7 +143,9 @@ export default function Practice({
     setTour(null);
     try {
       localStorage.setItem(TOUR_KEY, "1");
-    } catch {}
+    } catch {
+      /* ignore */
+    }
     fetch(`${API}/flags/${TOUR_KEY}`, { method: "PUT" }).catch(() => {});
   };
 
@@ -343,7 +347,8 @@ export default function Practice({
     if (!detail) return;
     setElim((e) => {
       const cur = new Set(e[detail.id] || []);
-      cur.has(c) ? cur.delete(c) : cur.add(c);
+      if (cur.has(c)) cur.delete(c);
+      else cur.add(c);
       return { ...e, [detail.id]: [...cur] };
     });
     if (answer === c) setAnswer("");
@@ -662,7 +667,9 @@ export default function Practice({
                     onClick={() => {
                       try {
                         localStorage.setItem("qb-why-off", "1");
-                      } catch {}
+                      } catch {
+                        /* ignore */
+                      }
                       setMistakeAsk(false);
                     }}
                     title="Stop asking"
