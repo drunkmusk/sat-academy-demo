@@ -15,8 +15,6 @@ const eslintConfig = defineConfig([
     "build/**",
     // Generated or vendored files (the pdf.js worker is a minified third-party bundle).
     "public/**",
-    "unlock-ed/**",
-    "next-env.d.ts",
   ]),
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
