@@ -1,0 +1,240 @@
+/* ===== Free practice test: Charcoal Glass registration page =====
+   The calm, flat card replaces the earlier tilted form and bright gradients. Exam and results screens keep their own styles below. */
+.gl-trial {
+  background: var(--cg-cream);
+}
+.gl-tr-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100vh;
+  display: grid;
+  align-items: center;
+  padding: 8rem var(--cg-s5) var(--cg-s9);
+  background: var(--cg-charcoal);
+  color: var(--cg-cream);
+}
+.gl-tr-in {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: var(--cg-s8);
+  align-items: center;
+}
+.gl-tr-back {
+  display: inline-block;
+  margin-bottom: var(--cg-s5);
+  font-size: var(--cg-text-sm);
+  font-weight: 600;
+  color: rgba(244, 239, 228, 0.78);
+  text-decoration: none;
+}
+.gl-tr-back:hover {
+  color: var(--cg-gold-bright);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.gl-tr-copy {
+  display: block;
+}
+.gl-tr-copy .gl-eyebrow {
+  display: block;
+  width: fit-content;
+}
+.gl-tr-copy h1 {
+  margin-top: var(--cg-s5);
+  font-family: var(--cg-font-serif);
+  font-weight: 600;
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.gl:lang(hy) .gl-tr-copy h1 {
+  font-size: clamp(2rem, 1.3rem + 2.8vw, 3.25rem);
+  line-height: 1.16;
+}
+.gl-tr-copy .gl-sub {
+  max-width: 36rem;
+}
+.gl-trial .gl-tr-points {
+  list-style: none;
+  margin: var(--cg-s6) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--cg-s3);
+}
+.gl-tr-points li {
+  display: flex;
+  gap: var(--cg-s3);
+  align-items: flex-start;
+  color: rgba(244, 239, 228, 0.9);
+}
+.gl-tr-points i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--cg-gold);
+  color: var(--cg-ink);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.8125rem;
+}
+/* A flat, solid cream card: readable form on a calm dark ground, no rotation, no glow */
+.gl-tr-card {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: var(--cg-r-glass);
+  background: var(--cg-cream-soft);
+  color: var(--cg-charcoal);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 30px 60px -30px rgba(0, 0, 0, 0.55);
+}
+.gl-trial .gl-tr-card h2 {
+  margin-bottom: var(--cg-s4);
+  font-size: var(--cg-text-2xl);
+  color: var(--cg-charcoal);
+}
+.gl-trial .gl-tr-card label {
+  display: block;
+  margin: 0 0 var(--cg-s2);
+  font-size: var(--cg-text-sm);
+  font-weight: 650;
+  color: var(--cg-charcoal);
+}
+.gl-tr-card input[type="email"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--cg-s4);
+  border: 1.5px solid var(--cg-border);
+  border-radius: var(--cg-r-md);
+  font: 500 var(--cg-text-md) var(--cg-font-sans);
+  background: var(--cg-white);
+  color: var(--cg-charcoal);
+}
+.gl-tr-card input[type="email"]:focus {
+  outline: 2px solid var(--cg-gold);
+  outline-offset: 2px;
+  border-color: var(--cg-gold-deep);
+}
+.gl-tr-card small {
+  display: block;
+  margin-top: var(--cg-s2);
+  color: var(--cg-ink-soft);
+  font-size: var(--cg-text-sm);
+  line-height: 1.45;
+}
+.gl-tr-card .tr-check,
+.gl-tr-card .tr-radio {
+  display: flex;
+  gap: var(--cg-s3);
+  align-items: flex-start;
+  margin: var(--cg-s4) 0;
+  font-weight: 500;
+  font-size: var(--cg-text-md);
+  color: var(--cg-ink);
+  cursor: pointer;
+}
+.gl-tr-card .tr-radio {
+  margin: var(--cg-s2) 0;
+  padding: var(--cg-s3) var(--cg-s4);
+  border: 1.5px solid var(--cg-border);
+  border-radius: var(--cg-r-md);
+  background: var(--cg-white);
+  transition: border-color var(--cg-fast), background var(--cg-fast);
+}
+.gl-tr-card .tr-radio:has(input:checked) {
+  border-color: var(--cg-gold-deep);
+  background: rgba(195, 145, 58, 0.12);
+}
+.gl-tr-card input[type="checkbox"],
+.gl-tr-card input[type="radio"] {
+  margin-top: 0.2rem;
+  accent-color: var(--cg-gold-deep);
+}
+.gl-trial .gl-tr-card fieldset {
+  border: 0;
+  padding: 0;
+  margin: var(--cg-s4) 0 0;
+}
+.gl-tr-card legend {
+  padding: 0;
+  margin-bottom: var(--cg-s1);
+  font-weight: 700;
+  font-size: var(--cg-text-sm);
+}
+.gl-tr-card .gl-btn {
+  width: 100%;
+  margin-top: var(--cg-s3);
+}
+.gl-tr-card .gl-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.gl-tr-card .tr-link {
+  color: var(--cg-charcoal);
+}
+.gl-tr-card .tr-quiet,
+.gl-tr-card .tr-err {
+  font-size: var(--cg-text-md);
+}
+@media (max-width: 900px) {
+  .gl-tr-hero {
+    min-height: 0;
+    padding: 6.5rem var(--cg-s4) var(--cg-s8);
+  }
+  .gl-tr-in {
+    grid-template-columns: 1fr;
+    gap: var(--cg-s6);
+  }
+}
+
+/* Shared form text and the results screen (unchanged look) */
+.tr-priv{text-align:center}
+.tr-quiet{color:#5f6963;line-height:1.55;margin:0 0 1rem}
+.tr-err{margin:0.75rem 0;color:#b3402f;font-weight:600;font-size:0.9375rem}
+.tr-link{display:block;margin:1rem auto 0;background:none;border:0;color:var(--navy);font-weight:700;text-decoration:underline;cursor:pointer;font-size:0.9375rem}
+.tr-results{background:var(--bg)}
+.tr-mk{display:grid;grid-template-columns:1.4fr 1fr;gap:2rem;align-items:center;margin:1.5rem 0;padding:clamp(1.5rem,3vw,2.5rem);background:var(--navy);color:#f2ead8;border-radius:1rem;position:relative;overflow:hidden}
+.tr-mk::after{content:"";position:absolute;right:-5rem;top:-6rem;width:20rem;height:20rem;border-radius:50%;background:rgba(216,153,43,.28);filter:blur(40px);animation:ld-drift 10s ease-in-out infinite alternate;pointer-events:none}
+.tr-mk>*{position:relative;z-index:1}
+.tr-mk h2{margin:0 0 0.75rem;font-size:clamp(1.5rem,3vw,2.125rem);line-height:1.15;color:#fff;font-weight:800}
+.tr-mk p{margin:0 0 1.25rem;color:#d9d2c0;line-height:1.55}
+.tr-mk ul{list-style:none;margin:0;padding:0;display:grid;gap:0.875rem}.tr-mk li{display:grid;gap:0.125rem;padding-left:1rem;border-left:3px solid var(--accent)}.tr-mk li b{color:#fff}.tr-mk li span{color:#d9d2c0;font-size:0.9375rem}
+.tr-mk-cta{display:grid;gap:0.75rem;justify-items:start}.tr-mk-cta small{color:#b9b19c}.tr-mk-cta .tr-link{color:#f2ead8;margin:0}
+@media(max-width:900px){.tr-mk{grid-template-columns:1fr}}
+
+/* Marketing consent: the box and its sentence form one aligned, easy-to-hit row */
+.gl-trial .gl-tr-card .tr-check {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: var(--cg-s3);
+  align-items: start;
+  margin: var(--cg-s4) 0 var(--cg-s2);
+  padding: var(--cg-s3) var(--cg-s4);
+  border: 1px solid var(--cg-border);
+  border-radius: var(--cg-r-md);
+  background: rgba(255, 255, 255, 0.55);
+  font-size: var(--cg-text-sm);
+  font-weight: 500;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.gl-trial .gl-tr-card .tr-check input {
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+}
+.gl-trial .gl-tr-card .tr-check:has(input:checked) {
+  border-color: var(--cg-gold-deep);
+  background: rgba(195, 145, 58, 0.1);
+}
+.gl-trial .gl-tr-card .tr-check:has(input:focus-visible) {
+  outline: 2px solid var(--cg-gold-deep);
+  outline-offset: 2px;
+}

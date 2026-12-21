@@ -1,14 +1,30 @@
 "use client";
+import { useEffect, useRef } from "react";
 import "./landing.css";
-import Logo from "../brand/Logo";
-import { COPY, REPO_URL, type Lang } from "./copy";
+import { COPY, type Lang } from "./copy";
+import { LANG_SHORT } from "./home-copy";
+import { HomeBody, HomeFooter, HomeHeader } from "./Home";
 
+/** Language switch of the free practice test page. */
 export function LangSwitch({ lang, setLang }: { lang: string; setLang: (l: string) => void }) {
   return (
     <div className="language-switch" role="group" aria-label="Language">
       {["EN", "HY", "RU"].map((x) => (
         <button className={lang === x ? "selected" : ""} onClick={() => setLang(x)} key={x} aria-pressed={lang === x}>
           {x === "HY" ? "ՀՅ" : x}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Language switch of the glass header. */
+export function HomeLangSwitch({ lang, setLang }: { lang: string; setLang: (l: string) => void }) {
+  return (
+    <div className="gl-lang" role="group" aria-label="Language">
+      {(["EN", "HY", "RU"] as Lang[]).map((x) => (
+        <button key={x} lang={x.toLowerCase()} aria-pressed={lang === x} onClick={() => setLang(x)}>
+          {LANG_SHORT[x]}
         </button>
       ))}
     </div>
@@ -29,126 +45,33 @@ export default function Landing({
   /** True while we ask the server whether the visitor is already signed in (the button stays quiet instead of flashing "Log in"). */
   checking?: boolean;
 }) {
-  const c = COPY[(lang as Lang) in COPY ? (lang as Lang) : "EN"];
-  const cta = user ? c.nav.open : c.nav.login;
+  const l: Lang = (lang as Lang) in COPY ? (lang as Lang) : "EN";
+  const cta = user ? COPY[l].nav.open : COPY[l].nav.login;
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    el.classList.add("js");
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))),
+      { threshold: 0.12 },
+    );
+    el.querySelectorAll(".rv").forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, []);
   return (
-    <main className="ld">
-      <header className="ld-header">
-        <button
-          className="ld-logo"
-          onClick={() => scrollTo({ top: 0, behavior: "smooth" })}
-          aria-label="Sample Prep Demo"
-        >
-          <Logo />
-        </button>
-        <nav aria-label="Sections">
-          <a href="#features">{c.nav.features}</a>
-          <a href="#how">{c.nav.how}</a>
-          <a href="#contact">{c.nav.contact}</a>
-        </nav>
-        <div className="ld-header-actions">
-          <LangSwitch lang={lang} setLang={setLang} />
-          <button className="primary" onClick={open} style={checking ? { visibility: "hidden" } : undefined}>
+    <main className="gl" ref={root} lang={l.toLowerCase()}>
+      <HomeHeader
+        onTry={open}
+        langSlot={<HomeLangSwitch lang={l} setLang={setLang} />}
+        loginSlot={
+          <button className="gl-login" onClick={open} style={checking ? { visibility: "hidden" } : undefined}>
             {cta}
           </button>
-        </div>
-      </header>
-
-      <section className="ld-hero">
-        <div className="ld-hero-copy">
-          <span className="ld-eyebrow">{c.eyebrow}</span>
-          <h1>{c.headline}</h1>
-          <p>{c.sub}</p>
-          <div className="ld-cta-row">
-            <button className="primary big" onClick={open} style={checking ? { visibility: "hidden" } : undefined}>
-              {cta}
-            </button>
-            <a className="ld-ghost" href={REPO_URL} target="_blank" rel="noreferrer">
-              {c.ctaSecondary} ↗
-            </a>
-          </div>
-        </div>
-        <div className="ld-preview" aria-hidden>
-          <div className="ld-preview-bar">
-            <b>1</b>
-            <span>Mark for Review</span>
-            <i>ABC</i>
-          </div>
-          <p className="ld-q">If 3x + 7 = 25, what is the value of 6x + 14?</p>
-          {[
-            ["A", "18"],
-            ["B", "36"],
-            ["C", "43"],
-            ["D", "50"],
-          ].map(([k, v], i) => (
-            <div key={k} className={`ld-opt ${i === 1 ? "sel" : ""}`}>
-              <span>{k}</span>
-              {v}
-            </div>
-          ))}
-          <div className="ld-preview-foot">
-            <span className="ld-progress">
-              <i />
-            </span>
-            <em>Question 1 of 50</em>
-          </div>
-        </div>
-      </section>
-
-      <section className="ld-stats" aria-label="Highlights">
-        {c.stats.map(([a, b]) => (
-          <div key={a}>
-            <strong>{a}</strong>
-            <span>{b}</span>
-          </div>
-        ))}
-      </section>
-
-      <section id="features" className="ld-section">
-        <h2>{c.featuresTitle}</h2>
-        <div className="ld-features">
-          {c.features.map(([t, d], i) => (
-            <article key={t}>
-              <span className="ld-num">{String(i + 1).padStart(2, "0")}</span>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="how" className="ld-section ld-how">
-        <h2>{c.howTitle}</h2>
-        <ol>
-          {c.steps.map(([t, d], i) => (
-            <li key={t}>
-              <b>{i + 1}</b>
-              <div>
-                <h3>{t}</h3>
-                <p>{d}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section id="contact" className="ld-banner">
-        <div>
-          <h2>{c.ctaTitle}</h2>
-          <p>{c.ctaText}</p>
-        </div>
-        <a className="ld-banner-btn" href={REPO_URL} target="_blank" rel="noreferrer">
-          {c.ctaButton} ↗
-        </a>
-      </section>
-
-      <footer className="ld-footer">
-        <Logo compact />
-        <span>{c.footer}</span>
-        <a href={REPO_URL} target="_blank" rel="noreferrer">
-          GitHub
-        </a>
-      </footer>
+        }
+      />
+      <HomeBody lang={l} onTry={open} />
+      <HomeFooter />
     </main>
   );
 }

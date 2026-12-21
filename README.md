@@ -35,6 +35,7 @@ This repository is a **portfolio demo**. It is a cleaned copy of a platform I bu
 - **Access control per student**: students see every bank and test, but can only work on those an admin approves. Students request access, admins approve or revoke it, and assigning a bank to a student unlocks it.
 - **Tutoring operations**: people and groups, assignments with submissions, attendance, payments and finance reports, chat with attachments, notifications and Web Push.
 - **Books**: folders, per-student sharing, and a PDF reader that streams by byte range, remembers your position, and lets each student draw, highlight and add private notes without changing the PDF.
+- **Public home page and free sample test**: a dark glass home page with a playable hero question, a carousel of made-up score cards (drawn as SVG, no real students) and a free practice test that opens a limited account. In the hosted demo the test accepts only made-up `.test` addresses, so no real email is stored.
 - **Recordings**: staff upload class videos and share them with chosen students, who resume where they stopped. On the hosted demo uploads live on temporary disk and disappear on redeploy.
 - **Question sessions**: a group chat where students send screenshots of questions and staff turn them into one PDF.
 - **Three roles** (admin, teacher, student) with permissions enforced by the API, and an interface in English, Armenian and Russian.

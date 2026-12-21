@@ -31,6 +31,7 @@ public class ApiGuard extends OncePerRequestFilter {
       Set.of(
           "/api/auth/login",
           "/api/auth/google",
+          "/api/trial/start",
           "/api/acc/password/forgot",
           "/api/acc/password/reset",
           "/api/acc/activate",

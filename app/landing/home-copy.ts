@@ -1,0 +1,137 @@
+/** Copy of the public home page of the demo. All of it is original sample text: no real school, teacher or student appears. */
+export const HOME = {
+  nav: { results: "Results", method: "Method", platform: "Platform", free: "Free test", enroll: "Try the demo" },
+  menu: { open: "Open menu", close: "Close menu" },
+  slogan: "Desmos is a tool; math is a skill.",
+  hero: {
+    eyebrow: "SAT MATH · PRACTICE PLATFORM DEMO",
+    h1: "SAT Math, taught for understanding.",
+    sub: "A complete tutoring platform with a Bluebook-style practice player, a question bank, assignments, chat and progress tracking. Everything you see is original sample content.",
+    subShort:
+      "A complete tutoring platform with a Bluebook-style practice player. All content is original sample material.",
+    enroll: "Try the demo",
+    enrollNote: "Pick a role: admin, teacher or student. The login details are filled in for you.",
+    free: "Take the free practice test",
+    freeNote: "A short sample test with an estimated score and explanations.",
+    cardLabel: "Bluebook-style test player",
+    chips: ["Desmos built in", "Explanation for every question"],
+    noCalc: "No calculator needed.",
+  },
+  facts: [
+    ["Three roles", "Admin, teacher and student views"],
+    ["English · Russian · Armenian", "Interface in your language"],
+    ["The SAT Math section", "Four content domains, original questions"],
+  ] as [string, string][],
+  results: {
+    eyebrow: "Sample results",
+    title: "What a score report looks like",
+    lead: "These score cards are made-up sample data that show how results can be displayed. No real student appears here.",
+    scoreName: "SAT Math",
+    carousel: "Sample score cards. Scroll sideways; select one to enlarge it.",
+    outOf: "out of 800",
+    note: "Sample data for the demo. It is not a claim about real results.",
+    evidenceOpen: "View score card",
+    viewer: {
+      title: "Sample score card",
+      math: "SAT Math {math} / 800",
+      total: "Total SAT {total} / 1600",
+      source: "Made-up sample data for the demo, shown to illustrate the layout.",
+      alt: "Sample score card: SAT Math {math} out of 800, Total SAT {total} out of 1600",
+      close: "Close",
+      prev: "Previous example",
+      next: "Next example",
+      missing: "The card could not be loaded.",
+    },
+  },
+  method: {
+    eyebrow: "The approach",
+    title: "Understand the math. Then use the tool.",
+    lead: "Desmos can graph in seconds, but it cannot decide what to graph. The demo content teaches the reasoning first, then shows where Desmos saves time on test day.",
+    items: [
+      ["Mathematical understanding", "Start with why a method works, so you can solve questions you have never seen."],
+      ["Structured practice", "Each topic is built step by step, with methods you can repeat under time pressure."],
+      ["Desmos, used well", "Know when to graph, when to work by hand and how to check an answer in seconds."],
+      ["Exam strategy", "Pacing, question choice and checking habits for the Digital SAT format."],
+      ["Measurable progress", "Accuracy and time for every set show what to work on next."],
+    ] as [string, string][],
+    demoTitle: "Reason first. Then check with Desmos.",
+    demoSteps: ["x² − 5x + 6 = 0", "(x − 2)(x − 3) = 0", "x = 2 or x = 3"],
+    demoCaption: "The graph of y = x² − 5x + 6 crosses the x-axis at 2 and 3. Desmos confirms the answer in seconds.",
+    axis: "Desmos check",
+    domains: "What the SAT Math section covers",
+  },
+  topics: [
+    ["x+y", "Algebra", "Linear equations, inequalities and systems"],
+    ["x²", "Advanced Math", "Quadratics, polynomials, exponentials and functions"],
+    ["%", "Problem-Solving and Data Analysis", "Ratios, percentages, statistics and probability"],
+    ["△", "Geometry and Trigonometry", "Area, volume, circles, triangles and trigonometry"],
+  ] as [string, string, string][],
+  platform: {
+    eyebrow: "Learning platform",
+    title: "Practice that works like the real test.",
+    lead: "Students study in one workspace built for the Digital SAT.",
+    items: [
+      ["Question bank", "Original practice questions by topic, with a written explanation for each."],
+      [
+        "Practice exams",
+        "Short sample tests in a Bluebook-style player with a timer, Mark for Review and built-in Desmos.",
+      ],
+      ["Explanations", "Check an answer and see right away why it is correct."],
+      ["Progress tracking", "For every set: your answers, your accuracy and your time."],
+      ["Study resources", "Books, recordings, assignments and chat in one place."],
+    ] as [string, string][],
+    note: "The demo accounts are shared and reset from time to time. Do not enter real personal data.",
+  },
+  roles: {
+    eyebrow: "Three roles",
+    title: "One platform, three points of view.",
+    lead: "Sign in as each role to see what changes.",
+    points: [
+      ["Admin", "People, access approvals, groups, payments, finance and reports."],
+      ["Teacher", "Students, attendance, assignments, chat and question sessions."],
+      ["Student", "Question banks, practice tests, books, recordings and a progress view."],
+    ] as [string, string][],
+    note: "Access is uneven on purpose. Lilit can open everything, Aram only the first bank, test and book, and Mane nothing until she asks.",
+  },
+  free: {
+    eyebrow: "Free sample test",
+    title: "Try a short practice test.",
+    text: "Take a sample test in the same player students use. You get an estimated score and an explanation for every question.",
+    btn: "Start the free test",
+  },
+  faq: [
+    [
+      "Is this a real school?",
+      "No. This is a portfolio demo of a tutoring platform. The people, scores and content are fictional or original samples.",
+    ],
+    [
+      "Can I log in?",
+      "Yes. Use the Try the demo buttons to sign in as an admin, a teacher or a student. The details are filled in for you.",
+    ],
+    [
+      "Is my data stored?",
+      "The demo database is shared and reset from time to time. Please do not enter real personal information.",
+    ],
+    [
+      "Where is the code?",
+      "The source is on GitHub, with the architecture, CI/CD setup and the way AI assistance was used described in the README.",
+    ],
+    ["Does it work on a phone?", "Yes. Every screen has a phone layout, and the app can be added to a home screen."],
+  ] as [string, string][],
+  enroll: {
+    eyebrow: "Try it yourself",
+    title: "Sign in as a student, a teacher or an admin.",
+    text: "No account is needed. The demo login details are filled in when you choose a role.",
+    how: "How to look around",
+    steps: [
+      ["Log in", "Choose a role in the login window."],
+      ["Practice", "As a student, open the question bank or a practice test."],
+      ["Switch roles", "Log out and sign in as the teacher or the admin."],
+    ] as [string, string][],
+    cta: "Try the demo",
+    source: "View the source on GitHub",
+  },
+  a11y: { sections: "Sections", menu: "Menu", highlights: "Highlights" },
+};
+
+export const LANG_SHORT = { EN: "EN", HY: "ՀՅ", RU: "RU" } as const;

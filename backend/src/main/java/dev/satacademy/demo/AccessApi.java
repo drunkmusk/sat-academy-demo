@@ -152,6 +152,7 @@ public class AccessApi {
       @RequestBody Map<String, Object> in) {
     var u = auth.require(a);
     if (!auth.isStudent(u)) throw bad("Only students need to ask for access");
+    if (TrialApi.isTrial(u)) throw bad("Open an account to get access to more tests");
     String kind = kindOf(in.get("kind"));
     long ref = ((Number) in.get("refId")).longValue();
     String name = itemName(kind, ref);

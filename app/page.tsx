@@ -343,7 +343,8 @@ export default function Home() {
       .then((r) => (r.ok ? r.json() : { signedIn: false }))
       .then((s) => (s.signedIn ? fetch(`${API}/bootstrap`).then((r) => (r.ok ? r.json() : Promise.reject())) : null))
       .then((d) => {
-        if (d) {
+        // Someone who only took the free website test has no workspace: they see the public home page.
+        if (d && !d.user?.roles?.includes("TRIAL")) {
           setToken("session");
           setData(d);
           setPublicPage(false); // a reload keeps you inside the workspace
