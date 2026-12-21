@@ -62,6 +62,7 @@ export default function Landing({
   return (
     <main className="gl" ref={root} lang={l.toLowerCase()}>
       <HomeHeader
+        lang={l}
         onTry={open}
         langSlot={<HomeLangSwitch lang={l} setLang={setLang} />}
         loginSlot={
@@ -71,7 +72,7 @@ export default function Landing({
         }
       />
       <HomeBody lang={l} onTry={open} />
-      <HomeFooter />
+      <HomeFooter lang={l} />
     </main>
   );
 }

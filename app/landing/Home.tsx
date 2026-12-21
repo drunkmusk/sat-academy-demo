@@ -8,7 +8,7 @@ import Logo from "../brand/Logo";
 import ChromeColor from "./ChromeColor";
 import MobileNav from "./MobileNav";
 import { REPO_URL } from "./copy";
-import { HOME } from "./home-copy";
+import { HOMES } from "./home-copy";
 import HeroQuiz from "./HeroQuiz";
 import ResultsEvidence from "./ResultsEvidence";
 import type { Lang } from "./copy";
@@ -31,15 +31,17 @@ const PARABOLA = (() => {
 
 /** Floating glass navigation. */
 export function HomeHeader({
+  lang = "EN",
   langSlot,
   loginSlot,
   onTry,
 }: {
+  lang?: Lang;
   langSlot: ReactNode;
   loginSlot: ReactNode;
   onTry: () => void;
 }) {
-  const h = HOME;
+  const h = HOMES[lang];
   const links = [
     { href: "#results", label: h.nav.results },
     { href: "#method", label: h.nav.method },
@@ -79,19 +81,32 @@ export function HomeHeader({
   );
 }
 
-export function HomeFooter() {
+const FOOT: Record<Lang, [string, string]> = {
+  EN: [
+    "A portfolio demo of a tutoring platform. All people, scores and content are fictional or original samples.",
+    "View the source on GitHub",
+  ],
+  HY: [
+    "Դասավանդման հարթակի պորտֆոլիո դեմո։ Բոլոր մարդիկ, միավորները և բովանդակությունը հորինված են կամ բնօրինակ օրինակներ։",
+    "Տեսնել կոդը GitHub-ում",
+  ],
+  RU: [
+    "Портфолио-демо платформы для занятий. Все люди, баллы и контент вымышлены или являются оригинальными примерами.",
+    "Исходный код на GitHub",
+  ],
+};
+
+export function HomeFooter({ lang = "EN" }: { lang?: Lang }) {
   return (
     <footer className="gl-footer">
       <div className="gl-footer-in">
         <div className="gl-footer-brand">
           <Logo light />
-          <p>
-            A portfolio demo of a tutoring platform. All people, scores and content are fictional or original samples.
-          </p>
+          <p>{FOOT[lang][0]}</p>
         </div>
         <div className="gl-footer-meta">
           <a href={REPO_URL} target="_blank" rel="noreferrer">
-            View the source on GitHub ↗
+            {FOOT[lang][1]} ↗
           </a>
         </div>
       </div>
@@ -101,7 +116,7 @@ export function HomeFooter() {
 
 /** Everything between the header and the footer of the home page. */
 export function HomeBody({ lang, onTry }: { lang: Lang; onTry: () => void }) {
-  const h = HOME;
+  const h = HOMES[lang];
   return (
     <>
       <section className="gl-hero">
@@ -348,7 +363,7 @@ export function HomeBody({ lang, onTry }: { lang: Lang; onTry: () => void }) {
 
       <section className="gl-section gl-faq">
         <div className="gl-head rv">
-          <h2>Questions</h2>
+          <h2>{h.faqTitle}</h2>
         </div>
         {h.faq.map(([q, a], i) => (
           <details key={q} className="rv" style={{ transitionDelay: `${i * 50}ms` }}>

@@ -169,6 +169,7 @@ export default function Trial() {
   return (
     <main className="gl gl-trial" lang={L.toLowerCase()}>
       <HomeHeader
+        lang={L}
         onTry={() => (location.href = `/?login=1&lang=${L}`)}
         langSlot={<HomeLangSwitch lang={L} setLang={setLang} />}
         loginSlot={
@@ -282,7 +283,7 @@ export default function Trial() {
           </div>
         </div>
       </section>
-      <HomeFooter />
+      <HomeFooter lang={L} />
     </main>
   );
 }
