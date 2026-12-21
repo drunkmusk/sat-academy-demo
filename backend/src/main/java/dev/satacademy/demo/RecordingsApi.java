@@ -25,10 +25,15 @@ public class RecordingsApi {
           "webm", "video/webm");
   private final JdbcTemplate db;
   private final AuthService auth;
+  private final RecordingOptimizer optimizer;
+  private final AccessApi access;
 
-  public RecordingsApi(JdbcTemplate db, AuthService auth) {
+  public RecordingsApi(
+      JdbcTemplate db, AuthService auth, RecordingOptimizer optimizer, AccessApi access) {
     this.db = db;
     this.auth = auth;
+    this.optimizer = optimizer;
+    this.access = access;
   }
 
   private static long uid(Map<String, Object> u) {
@@ -39,28 +44,18 @@ public class RecordingsApi {
     return ((List<?>) u.get("roles")).contains("ADMIN");
   }
 
+  /** Staff open everything; a student needs a share or an approved request. */
   boolean visible(Map<String, Object> user, long id) {
-    if (!auth.isStudent(user)) return true;
-    Integer n =
-        db.queryForObject(
-            "select count(*) from recording_shares where recording_id=? and user_id=?",
-            Integer.class,
-            id,
-            uid(user));
-    return n != null && n > 0;
+    return access.has(user, "RECORDING", id);
   }
 
   @GetMapping("/recordings")
   List<Map<String, Object>> list(
       @RequestHeader(value = "Authorization", required = false) String authz) {
     var user = auth.require(authz);
-    boolean student = auth.isStudent(user);
     return db.query(
         "select r.*,p.position_seconds,p.updated_at progress_at from recordings r "
             + "left join recording_progress p on p.recording_id=r.id and p.user_id=? "
-            + (student
-                ? "where exists(select 1 from recording_shares s where s.recording_id=r.id and s.user_id=?) "
-                : "")
             + "order by r.uploaded_at desc,r.id desc",
         (rs, n) -> {
           var m = new LinkedHashMap<String, Object>();
@@ -72,9 +67,18 @@ public class RecordingsApi {
           m.put("uploadedBy", rs.getString("uploaded_by"));
           m.put("uploadedAt", rs.getTimestamp("uploaded_at").toInstant().toString());
           m.put("position", rs.getObject("position_seconds"));
+          String status = access.status(user, "RECORDING", rs.getLong("id"));
+          m.put("access", status);
+          // A locked recording shows only its title; no progress, cover or size details.
+          boolean open = status.equals("APPROVED");
+          m.put("hasPoster", open && Files.exists(RecordingOptimizer.posterPath(rs.getLong("id"))));
+          if (!open) {
+            m.put("position", null);
+            m.put("description", "");
+          }
           return m;
         },
-        student ? new Object[] {uid(user), uid(user)} : new Object[] {uid(user)});
+        uid(user));
   }
 
   @PostMapping(value = "/recordings", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -129,8 +133,9 @@ public class RecordingsApi {
         type,
         file.getSize(),
         user.get("name"));
-    return Map.of(
-        "id", db.queryForObject("select max(id) from recordings", Long.class), "saved", true);
+    long id = db.queryForObject("select max(id) from recordings", Long.class);
+    optimizer.enqueue(id);
+    return Map.of("id", id, "saved", true);
   }
 
   /**
@@ -154,6 +159,21 @@ public class RecordingsApi {
         .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
         .header("X-Content-Type-Options", "nosniff")
         .cacheControl(CacheControl.noStore())
+        .body(new org.springframework.core.io.FileSystemResource(f));
+  }
+
+  @GetMapping("/recordings/{id}/poster")
+  ResponseEntity<org.springframework.core.io.Resource> poster(
+      @RequestHeader(value = "Authorization", required = false) String authz,
+      @PathVariable long id) {
+    var viewer = auth.require(authz);
+    if (!visible(viewer, id)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    Path f = RecordingOptimizer.posterPath(id);
+    if (!Files.exists(f)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    return ResponseEntity.ok()
+        .contentType(MediaType.IMAGE_JPEG)
+        .header("X-Content-Type-Options", "nosniff")
+        .cacheControl(CacheControl.maxAge(java.time.Duration.ofHours(1)).cachePrivate())
         .body(new org.springframework.core.io.FileSystemResource(f));
   }
 
@@ -211,9 +231,11 @@ public class RecordingsApi {
     if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     db.update("delete from recording_progress where recording_id=?", id);
     db.update("delete from recording_shares where recording_id=?", id);
+    db.update("delete from access_grants where kind='RECORDING' and ref_id=?", id);
     db.update("delete from recordings where id=?", id);
     Files.deleteIfExists(
         Uploads.DIR.resolve("recordings").resolve(rows.get(0).get("stored_name").toString()));
+    Files.deleteIfExists(RecordingOptimizer.posterPath(id));
     return Map.of("deleted", true);
   }
 }

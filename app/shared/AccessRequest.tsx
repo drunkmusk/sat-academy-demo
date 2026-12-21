@@ -15,7 +15,7 @@ export function AccessDialog({
   onChanged,
 }: {
   token: string;
-  kind: "BANK" | "TEST";
+  kind: "BANK" | "TEST" | "RECORDING";
   refId: number;
   name: string;
   status: Access;
@@ -25,7 +25,7 @@ export function AccessDialog({
   const [busy, setBusy] = useState(false),
     [err, setErr] = useState(""),
     [sent, setSent] = useState(status === "PENDING");
-  const what = kind === "BANK" ? "question bank" : "practice test";
+  const what = kind === "BANK" ? "question bank" : kind === "RECORDING" ? "class recording" : "practice test";
   async function send() {
     setBusy(true);
     setErr("");

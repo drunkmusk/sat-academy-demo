@@ -1,4 +1,5 @@
 "use client";
+import UsageStats from "./UsageStats";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "../tests/tests.css";
 import "./qbank.css";
@@ -53,7 +54,7 @@ export default function QBank({
   onAuto?: () => void;
 }) {
   const isStudent = user.roles.includes("STUDENT");
-  const [tab, setTab] = useState<"practice" | "progress" | "reports" | "notebook" | "requests">("practice"),
+  const [tab, setTab] = useState<"practice" | "progress" | "reports" | "notebook" | "requests" | "usage">("practice"),
     [pending, setPending] = useState(0);
   const [mode, setMode] = useState<Mode>({ kind: "browse" });
   const [tax, setTax] = useState<Taxonomy | null>(null);
@@ -269,6 +270,7 @@ export default function QBank({
           : ([
               ["practice", "Practice"],
               ["progress", "Student progress"],
+              ["usage", "Books & recordings"],
               ["reports", "Reported questions"],
               ["requests", "Access requests"],
             ] as const)
@@ -310,6 +312,7 @@ export default function QBank({
         />
       )}
       {tab === "progress" && !isStudent && <StudentProgress token={token} bank={bank} />}
+      {tab === "usage" && !isStudent && <UsageStats token={token} />}
       {tab === "requests" && !isStudent && (
         <AccessRequests token={token} onChanged={loadPending} isAdmin={user.roles.includes("ADMIN")} />
       )}

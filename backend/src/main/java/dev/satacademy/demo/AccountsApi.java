@@ -509,7 +509,7 @@ public class AccountsApi {
     String query = q == null ? "" : q.trim().toLowerCase();
     var records =
         admin(u)
-            ? db.queryForList("select * from users order by name")
+            ? db.queryForList("select * from users where roles not like '%TRIAL%' order by name")
             : db.queryForList(
                 "select s.* from users s join teacher_students t on t.student_id=s.id where t.teacher_id=? and s.roles='STUDENT' order by s.name",
                 uid(u));

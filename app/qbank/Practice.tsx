@@ -71,6 +71,7 @@ export default function Practice({
   const [detail, setDetail] = useState<QDetail | null>(null);
   const cache = useRef(new Map<number, QDetail>());
   const [answer, setAnswer] = useState("");
+  const [popped, setPopped] = useState(0); // the question just answered correctly
   const [busy, setBusy] = useState(false);
   const [elim, setElim] = useState<Record<number, string[]>>({});
   const [elimMode, setElimMode] = useState(false);
@@ -167,6 +168,7 @@ export default function Practice({
     let alive = true;
     setDetail(null);
     setAnswer("");
+    setPopped(0);
     setExplainOpen(false);
     loadDetail(item.id)
       .then((d) => {
@@ -294,6 +296,7 @@ export default function Practice({
         [detail.id]: { status: next.state.solved ? "RIGHT" : "WRONG", saved: next.state.saved },
       }));
       if (!c.correct) setAnswer("");
+      else setPopped(detail.id);
     } catch {
       flash("Could not check the answer. Please try again.");
     }
@@ -695,7 +698,7 @@ export default function Practice({
                     return (
                       <div
                         key={o.choice}
-                        className={`qp-choice ${sel ? "selected" : ""} ${out ? "out" : ""} ${wasWrong ? "wrong" : ""} ${right ? "right" : ""}`}
+                        className={`qp-choice ${sel ? "selected" : ""} ${out ? "out" : ""} ${wasWrong ? "wrong" : ""} ${right ? "right" : ""} ${right && popped === detail.id ? "pop" : ""}`}
                       >
                         <button
                           className="qp-choice-main"

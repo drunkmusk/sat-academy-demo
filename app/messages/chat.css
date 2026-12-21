@@ -58,11 +58,13 @@
 .ct-ro{padding:0.875rem 1.25rem;text-align:center;color:var(--muted);font-size:0.875rem;background:#fff;border-top:1px solid var(--line)}
 
 @media(max-width:700px){
-  .ct-page{padding:0.625rem 0.625rem 0}
-  .ct{grid-template-columns:1fr;height:calc(100dvh - 10rem);border-radius:0.875rem}
+  .ct-page{padding:0.625rem 0.625rem 0.5rem}
+  /* The page itself must not scroll while chatting: iOS otherwise slides it up when the message box is focused and the card runs into the header and bottom menu. */
+  html:has(.ct-page),body:has(.ct-page){overflow:hidden;overscroll-behavior:none}
+  .ct{grid-template-columns:1fr;height:calc(100dvh - 10.5rem);min-height:0;border-radius:0.875rem}
   .ct.thread-open .ct-list,.ct:not(.thread-open) .ct-main{display:none}
   .ct-back{display:block}
-  .ct-page.tm .ct{height:calc(100dvh - 9.25rem)}
+  .ct-page.tm .ct{height:calc(100dvh - 9.75rem)}
   .ct-bwrap{max-width:86%}.ct-egrid{grid-template-columns:repeat(8,1fr)}.ct-sgrid{grid-template-columns:repeat(4,1fr)}.ct-sticker{font-size:4.875rem}
   .ct-down{bottom:5.625rem;right:0.875rem}
 }
@@ -137,3 +139,5 @@
 .ct-qstaff{display:flex;align-items:center;gap:0.625rem;flex-wrap:wrap;padding:0.625rem 0.875rem;background:#fff8e1;border-bottom:1px solid #f0dc9a;font-size:0.875rem}.ct-qstaff span{flex:1 1 16rem}.ct-qstaff button{padding:0.5rem 0.875rem;border-radius:0.625rem;font-weight:700;cursor:pointer}.ct-qstaff small{flex:1 0 100%;color:#1f6b3b;font-weight:700}
 .ct-qbar{display:flex;flex-direction:column;align-items:center;gap:0.5rem;padding:0.875rem}.ct-qbar button{padding:0.75rem 1.25rem;border-radius:0.75rem;font-weight:800;cursor:pointer}.ct-qbar small{color:#667;text-align:center}
 .ct-qopt{display:flex;gap:0.625rem;align-items:flex-start;margin:0.75rem 0;padding:0.75rem;border:1.5px solid var(--line);border-radius:0.75rem;cursor:pointer}.ct-qopt input{margin-top:0.25rem}.ct-qopt b{display:block}.ct-qopt small{display:block;color:#667}
+
+.ct-filewrap{display:flex;align-items:center;gap:.25rem;min-width:13.75rem;max-width:20.5rem;width:100%}.ct-filewrap .ct-file{flex:1;min-width:0}.ct-fbtns{display:flex;flex:none}.ct-fbtn{border:0;background:transparent;color:var(--muted);font-size:1.125rem;min-width:2.75rem;min-height:2.75rem;border-radius:.75rem;cursor:pointer}.ct-fbtn:hover{background:rgba(45,74,64,.1)}

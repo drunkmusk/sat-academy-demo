@@ -9,6 +9,8 @@ export default function FloatingPanel({
   children,
   initial,
   className = "",
+  actions,
+  dock,
 }: {
   title: string;
   open: boolean;
@@ -16,6 +18,9 @@ export default function FloatingPanel({
   children: ReactNode;
   initial: { x: number; y: number; w: number; h: number };
   className?: string;
+  actions?: ReactNode;
+  /** When set, the window is pinned to the left edge between these insets instead of floating. */
+  dock?: { top: number; bottom: number; width: number; onResize: (width: number) => void };
 }) {
   const [pos, setPos] = useState({ x: initial.x, y: initial.y });
   const [size, setSize] = useState({ w: initial.w, h: initial.h });
@@ -30,6 +35,7 @@ export default function FloatingPanel({
   const growMove = (e: React.PointerEvent) => {
     const g = grow.current;
     if (!g) return;
+    if (dock) return dock.onResize(e.clientX);
     setSize({
       w: Math.min(Math.max(280, g.w + e.clientX - g.x), window.innerWidth - pos.x - 4),
       h: Math.min(Math.max(240, g.h + e.clientY - g.y), window.innerHeight - pos.y - 4),
@@ -39,8 +45,10 @@ export default function FloatingPanel({
     grow.current = null;
   };
   const start = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("button")) return;
-    drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y };
+    if (dock || (e.target as HTMLElement).closest("button")) return;
+    // From where the window really is: the screen may have pushed it in from the stored position.
+    const box = (e.currentTarget as HTMLElement).parentElement!.getBoundingClientRect();
+    drag.current = { dx: e.clientX - box.left, dy: e.clientY - box.top };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
   const move = (e: React.PointerEvent) => {
@@ -55,8 +63,19 @@ export default function FloatingPanel({
   };
   return (
     <section
-      className={`bb-float ${className}`}
-      style={{ left: pos.x, top: pos.y, width: size.w, height: size.h, display: open ? "flex" : "none" }}
+      className={`bb-float ${dock ? "docked" : ""} ${className}`}
+      style={{
+        ...(dock
+          ? { left: 0, top: dock.top, bottom: dock.bottom, width: dock.width }
+          : {
+              // Kept inside the screen, also after a phone is turned sideways.
+              left: `min(${pos.x}px, max(0px, 100vw - ${size.w}px))`,
+              top: `min(${pos.y}px, max(0px, 100dvh - ${size.h}px - 8px))`,
+              width: size.w,
+              height: `min(${size.h}px, 100dvh - 16px)`,
+            }),
+        display: open ? "flex" : "none",
+      }}
       role="dialog"
       aria-label={title}
     >
@@ -65,6 +84,7 @@ export default function FloatingPanel({
           ⠿
         </span>
         <strong>{title}</strong>
+        {actions}
         <button onClick={onClose} aria-label={`Close ${title}`}>
           ×
         </button>

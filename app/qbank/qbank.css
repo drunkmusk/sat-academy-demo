@@ -185,3 +185,7 @@
 .qb-access-who{display:grid;gap:.25rem;min-width:0}.qb-access-who b{font-size:1rem}.qb-access-who small{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;font-size:.875rem}
 .qb-access-tag{font-style:normal;font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.125rem .5rem;border-radius:6.1875rem;background:#eef0ea;color:#41503f}.qb-access-tag.test{background:#fbf0d8;color:#7a5a12}
 @media(max-width:560px){.qb-access{padding:1.125rem 1rem}.qb-access-list li{flex-wrap:wrap}.qb-access-btns{width:100%;justify-content:flex-end}}
+
+/* a correct answer, the moment it is checked */
+.qp-choice.right.pop .bb-letter{animation:fxPop .2s var(--ease-out)}
+@media(prefers-reduced-motion:reduce){.qp-choice.right.pop .bb-letter{animation-name:fxFade}}

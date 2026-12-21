@@ -37,6 +37,14 @@ function loadDesmos(): Promise<any> {
 export default function DesmosPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   const calc = useRef<any>(null);
+  // Docked on the left by default, like the question bank; phones always get the floating window, also when they are
+  // turned sideways: the space between header and footer is then too short for a calculator.
+  const [floating, setFloating] = useState(false);
+  const [share, setShare] = useState(0.46);
+  const [area, setArea] = useState({ top: 0, bottom: 0, screen: 0, height: 0 });
+  const canDock = area.screen > 700 && area.height >= 360;
+  const docked = !floating && canDock;
+  const width = Math.round(Math.max(320, area.screen * share));
   const [error, setError] = useState("");
   useEffect(() => {
     if (!open || calc.current || !host.current) return;
@@ -64,6 +72,37 @@ export default function DesmosPanel({ open, onClose }: { open: boolean; onClose:
     ro.observe(host.current);
     return () => ro.disconnect();
   }, []);
+  // The dock fills the space between the test header and footer, and pushes the question to the right.
+  useEffect(() => {
+    if (!open) return;
+    const main = document.querySelector<HTMLElement>(".bb-main");
+    if (!main) return;
+    const measure = () => {
+      const r = main.getBoundingClientRect();
+      setArea({
+        top: r.top,
+        bottom: Math.max(0, window.innerHeight - r.bottom),
+        screen: window.innerWidth,
+        height: r.height,
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(main);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [open]);
+  useEffect(() => {
+    const main = document.querySelector<HTMLElement>(".bb-main");
+    if (!main || !open || !docked) return;
+    main.style.marginLeft = `${width}px`;
+    return () => {
+      main.style.marginLeft = "";
+    };
+  }, [open, docked, width]);
   useEffect(
     () => () => {
       calc.current?.destroy();
@@ -85,6 +124,23 @@ export default function DesmosPanel({ open, onClose }: { open: boolean; onClose:
           : { x: Math.max(16, W - 560), y: 96, w: 520, h: 560 };
       })()}
       className="bb-calc"
+      dock={
+        docked
+          ? {
+              top: area.top,
+              bottom: area.bottom,
+              width,
+              onResize: (w) => setShare(Math.min(0.7, Math.max(0.25, w / area.screen))),
+            }
+          : undefined
+      }
+      actions={
+        canDock && (
+          <button className="bb-float-mode" onClick={() => setFloating(!floating)}>
+            {floating ? "Dock left" : "Pop out"}
+          </button>
+        )
+      }
     >
       {error ? <p className="bb-float-error">{error}</p> : <div ref={host} className="bb-desmos-host" />}
     </FloatingPanel>

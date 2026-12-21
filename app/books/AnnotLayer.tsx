@@ -53,8 +53,19 @@ export default function AnnotLayer({
     return m.p.some((q) => Math.hypot(q[0] - x, q[1] - y) < rad);
   };
 
+  // A second finger means pinch-to-zoom: drop the stroke that the first finger had just started.
+  const fingers = useRef(new Set<number>());
   const down = (e: React.PointerEvent) => {
     if (!drawing || e.button > 0) return;
+    if (e.pointerType === "touch") {
+      fingers.current.add(e.pointerId);
+      if (fingers.current.size > 1) {
+        liveRef.current = null;
+        erased.current = null;
+        setLive(null);
+        return;
+      }
+    }
     e.preventDefault();
     (e.target as Element).setPointerCapture?.(e.pointerId);
     const p = at(e);
@@ -71,7 +82,7 @@ export default function AnnotLayer({
     setLive(m);
   };
   const move = (e: React.PointerEvent) => {
-    if (!drawing) return;
+    if (!drawing || fingers.current.size > 1) return;
     const p = at(e);
     if (tool === "erase") {
       if (e.buttons === 0 || !erased.current) return;
@@ -88,7 +99,12 @@ export default function AnnotLayer({
     liveRef.current = next;
     setLive(next);
   };
-  const up = () => {
+  const up = (e?: React.PointerEvent) => {
+    if (e) {
+      const multi = fingers.current.size > 1;
+      fingers.current.delete(e.pointerId);
+      if (multi) return;
+    }
     erased.current = null;
     const m = liveRef.current;
     liveRef.current = null;

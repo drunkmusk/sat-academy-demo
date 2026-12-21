@@ -4,7 +4,7 @@
 :root,[data-theme="chalk"]{
   --font-sans:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --font-serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
-  --bg:#f6f3ea;--bg-soft:#faf8f2;--white:#fff;--ink:#1e2a26;--muted:#6b756f;--line:#e6e1d3;
+  --bg:#f6f3ea;--bg-soft:#faf8f2;--white:#fff;--ink:#1e2a26;--muted:#5f6963;--line:#e6e1d3;
   --blue:#2d4a40;--navy:#1f2f29;--lav:#e6eee9;--accent:#d8992b;--accent-soft:#fbf0d8;--accent-ink:#8a5a07;
   --green:#2c7a58;--amber:#9a6a12;--danger:#b3402f;
   --shadow-sm:0 1px 2px rgba(31,47,41,.05),0 4px 14px rgba(31,47,41,.04);--shadow-md:0 2px 4px rgba(31,47,41,.05),0 14px 34px rgba(31,47,41,.08);
@@ -135,3 +135,25 @@ html{font-size:16px;font-size:clamp(16px,calc(16px + (100vw - 1100px) * 0.0036),
 
 /* One content width for every workspace page, so titles line up from tab to tab. The dashboard (home) is wider on purpose. */
 .page:not(.ov-page){max-width:70rem}
+
+/* motion: short, and never inside a test player (.bb, .px-center), which copies Bluebook */
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1)}
+@keyframes fxFade{from{opacity:0}}
+@keyframes fxGrow{from{opacity:0;scale:.96}}
+@keyframes fxRise{from{opacity:0;translate:0 .5rem}}
+@keyframes fxSlide{from{translate:100% 0}}
+@keyframes fxPop{from{opacity:0;scale:.9}}
+@keyframes fxLeave{to{opacity:0;scale:.97}}
+
+/* press feedback; :where() keeps the weight low so a component's own transition still wins */
+button:where(:not(.bb *,.px-center *)){transition:scale .16s var(--ease-out)}
+button:where(:not(.bb *,.px-center *)):active:not(:disabled){scale:.97}
+
+/* pop-up windows */
+.modal-back,.lg-back,.ac-back{animation:fxFade .25s var(--ease-out)}
+.modal-back>*,.lg-back>*,.ac-back>*{animation:fxGrow .25s var(--ease-out)}
+
+@media(prefers-reduced-motion:reduce){
+  button:where(:not(.bb *,.px-center *)):active:not(:disabled){scale:none;opacity:.75}
+  .modal-back>*,.lg-back>*,.ac-back>*{animation-name:fxFade}
+}

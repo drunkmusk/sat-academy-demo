@@ -19,9 +19,12 @@ public class BooksApi {
   private final JdbcTemplate db;
   private final AuthService auth;
 
-  public BooksApi(JdbcTemplate db, AuthService auth) {
+  private final BookPages pages;
+
+  public BooksApi(JdbcTemplate db, AuthService auth, BookPages pages) {
     this.db = db;
     this.auth = auth;
+    this.pages = pages;
   }
 
   /** Students only see books shared with them; staff see the whole library. */
@@ -240,6 +243,7 @@ public class BooksApi {
         user.get("name"),
         folderId);
     Long id = db.queryForObject("select max(id) from books", Long.class);
+    pages.enqueue(id);
     return Map.of("id", id, "saved", true);
   }
 
@@ -290,10 +294,18 @@ public class BooksApi {
           HttpStatus.FORBIDDEN, "This book has not been shared with you");
     var rows = db.queryForList("select original_name,stored_name from books where id=?", id);
     if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-    String name = rows.get(0).get("original_name").toString().replace("\"", "");
+    // The file name may be Armenian or Russian: encode it (RFC 5987) so the server does not drop
+    // the header.
+    String disposition =
+        org.springframework.http.ContentDisposition.inline()
+            .filename(
+                rows.get(0).get("original_name").toString().replaceAll("[\\r\\n]", " "),
+                java.nio.charset.StandardCharsets.UTF_8)
+            .build()
+            .toString();
     return ResponseEntity.ok()
         .contentType(MediaType.APPLICATION_PDF)
-        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + name + "\"")
+        .header(HttpHeaders.CONTENT_DISPOSITION, disposition)
         .header(HttpHeaders.ACCEPT_RANGES, "bytes")
         .cacheControl(CacheControl.noCache())
         .body(
@@ -401,11 +413,51 @@ public class BooksApi {
     db.update("delete from book_annotations where book_id=?", id);
     db.update("delete from book_shares where book_id=?", id);
     db.update("delete from books where id=?", id);
+    pages.delete(rows.get(0).get("stored_name").toString());
     Files.deleteIfExists(
         Uploads.DIR.resolve("books").resolve(rows.get(0).get("stored_name").toString()));
     Files.deleteIfExists(
         Uploads.DIR.resolve("books").resolve(rows.get(0).get("stored_name").toString() + ".jpg"));
     return Map.of("deleted", true);
+  }
+
+  // ---------------------------------------------------------------- page pictures
+  /** Whether this book's pages have been prepared as pictures, and their shapes. */
+  @GetMapping("/books/{id}/pages")
+  Map<String, Object> bookPages(
+      @RequestHeader(value = "Authorization", required = false) String authz,
+      @PathVariable long id) {
+    var info = pages.info(readableBook(authz, id));
+    if (info.isEmpty()) return Map.of("ready", false);
+    return Map.of("ready", true, "ratios", info.get().ratios());
+  }
+
+  @GetMapping("/books/{id}/pages/{page}")
+  ResponseEntity<org.springframework.core.io.Resource> bookPage(
+      @RequestHeader(value = "Authorization", required = false) String authz,
+      @PathVariable long id,
+      @PathVariable int page,
+      @RequestParam(value = "size", defaultValue = "s") String size) {
+    String stored = readableBook(authz, id);
+    if (!BookPages.SIZES.containsKey(size)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    Path file = BookPages.picture(stored, size, page);
+    if (!Files.isRegularFile(file)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    // A page never changes, so the reader's own device may keep it; shared caches may not.
+    return ResponseEntity.ok()
+        .contentType(MediaType.IMAGE_JPEG)
+        .cacheControl(CacheControl.maxAge(java.time.Duration.ofDays(1)).cachePrivate())
+        .body(new org.springframework.core.io.FileSystemResource(file));
+  }
+
+  /** The stored file name of a book the signed-in person may read; refuses otherwise. */
+  private String readableBook(String authz, long id) {
+    var viewer = auth.require(authz);
+    if (!bookVisible(viewer, id))
+      throw new ResponseStatusException(
+          HttpStatus.FORBIDDEN, "This book has not been shared with you");
+    var rows = db.queryForList("select stored_name from books where id=?", id);
+    if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    return rows.get(0).get("stored_name").toString();
   }
 
   // ---------------------------------------------------------------- private annotations

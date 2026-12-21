@@ -25,6 +25,8 @@ import { StudentHome } from "./home/Home";
 import { resyncPush, registerWorker } from "./shared/push";
 import { isOwnBack } from "./shared/useBackLayer";
 import "./shell/shell.css";
+import "./tokens.css";
+import "./app-glass.css"; // last on purpose: it layers the Charcoal Glass look over the shell and page styles above
 type User = {
   id: number;
   name: string;
@@ -296,7 +298,9 @@ export default function Home() {
     const h = hashView(),
       v = VIEWS.includes(h) ? h : "home";
     setView(v as View);
-    history.replaceState({ v }, "", `#/${v}`);
+    // keep what a screen put after its name (for example #/practice/results/12)
+    const rest = v === h ? location.hash.replace(/^#\/?[^/]*/, "") : "";
+    history.replaceState({ v }, "", `#/${v}${rest}`);
   }, [data?.user.id]);
   // The browser/phone Back and Forward buttons move between the screens you opened.
   const allowedRef = useRef<(v: string) => boolean>(() => true);
@@ -316,6 +320,19 @@ export default function Home() {
     if (!r.ok) throw Error();
     setData(await r.json());
   }
+  // The Armenian and Russian home pages send visitors here to log in: /?login=1&lang=HY opens the login dialog in that language.
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const lg = q.get("lang");
+    if (lg === "EN" || lg === "HY" || lg === "RU") setLang(lg);
+    if (q.get("login") === "1") setLogin(true);
+    if (lg || q.has("login")) {
+      q.delete("lang");
+      q.delete("login");
+      const rest = q.toString();
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    }
+  }, []);
   // The cookie is the session: ask the server whether we are still signed in.
   // /auth/session always answers 200, so visitors who are not signed in cause no error and no flash.
   const [checking, setChecking] = useState(true);
@@ -557,9 +574,16 @@ export default function Home() {
       ))}
     </nav>
   );
+  // a button, not a #main link: the address after # belongs to the screen router
+  const skip = (
+    <button className="skip-link" onClick={() => document.getElementById("main")?.focus()}>
+      Skip to content
+    </button>
+  );
   if (studentOnly)
     return (
       <div className="stu-shell">
+        {skip}
         <header className="stu-top">
           <button className="stu-logo" onClick={() => goTo("home")} aria-label="Home">
             <Logo compact />
@@ -582,12 +606,15 @@ export default function Home() {
             />
           </div>
         </header>
-        <main className="stu-main">{views}</main>
+        <main className="stu-main" id="main" tabIndex={-1}>
+          {views}
+        </main>
         {mobileNav}
       </div>
     );
   return (
     <main className="app-shell">
+      {skip}
       <aside className="sidebar">
         <button className="brand" onClick={() => goTo("home")} aria-label="Home">
           <Logo />
@@ -621,7 +648,7 @@ export default function Home() {
         </div>
       </aside>
       {mobileNav}
-      <section className="workspace">
+      <section className="workspace" id="main" tabIndex={-1}>
         <header className="topbar">
           <button className="mobile-brand" onClick={() => goTo("home")}>
             <Logo compact />
@@ -630,6 +657,16 @@ export default function Home() {
             <button className="icon-btn" onClick={() => setNotices(!notices)} aria-label={t.notifications}>
               ♢{data.notifications.some((n) => !n.read) && <span />}
             </button>
+            {/* The sidebar (and its profile menu) is hidden on phones, so staff get the menu here */}
+            <span className="top-pm">
+              <ProfileMenu
+                name={data.user.name}
+                role={roleLabel}
+                onAccount={() => goTo("account")}
+                onWebsite={goHome}
+                onLogout={logout}
+              />
+            </span>
           </div>
           {notices && (
             <NotificationPanel

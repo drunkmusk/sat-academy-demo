@@ -168,6 +168,11 @@ public class HomeworkApi {
             db.queryForObject(
                 "select count(*) from qb_banks where id=?", Integer.class, lng(i.get("REF_ID")));
         m.put("available", n != null && n > 0);
+      } else if ("REC".equals(i.get("KIND"))) {
+        Integer n =
+            db.queryForObject(
+                "select count(*) from recordings where id=?", Integer.class, lng(i.get("REF_ID")));
+        m.put("available", n != null && n > 0);
       } else {
         Integer n =
             db.queryForObject(
@@ -232,6 +237,20 @@ public class HomeworkApi {
                 since);
         m.put("answered", n == null ? 0 : n);
         m.put("done", false);
+      } else if ("REC".equals(i.get("KIND"))) {
+        // A recording counts as opened as soon as the student starts it; "watched" tells how much
+        // they really saw.
+        var u =
+            db.queryForList(
+                "select count(*) opens, coalesce(sum(active_seconds),0) active, max(total) total from usage_sessions where user_id=? and kind='RECORDING' and ref_id=? and started_at>=?",
+                student,
+                ref,
+                since);
+        int opens = ((Number) u.get(0).get("OPENS")).intValue();
+        m.put("done", opens > 0);
+        m.put("opens", opens);
+        m.put("activeSeconds", u.get(0).get("ACTIVE"));
+        m.put("totalSeconds", u.get(0).get("TOTAL"));
       } else {
         var bp =
             db.queryForList(
@@ -243,6 +262,22 @@ public class HomeworkApi {
         if (!bp.isEmpty()) m.put("lastPage", bp.get(0).get("LAST_PAGE"));
         var pc = db.queryForList("select page_count from books where id=?", ref);
         m.put("pages", pc.isEmpty() ? null : pc.get(0).get("PAGE_COUNT"));
+        var u =
+            db.queryForList(
+                "select count(*) opens, coalesce(sum(active_seconds),0) active, coalesce(sum(pages_viewed),0) pv from usage_sessions where user_id=? and kind='BOOK' and ref_id=? and started_at>=?",
+                student,
+                ref,
+                since);
+        int opens = ((Number) u.get(0).get("OPENS")).intValue();
+        m.put("opens", opens);
+        m.put("activeSeconds", u.get(0).get("ACTIVE"));
+        if (opens > 0) m.put("done", true);
+        if (opens > 0)
+          m.put(
+              "engagement",
+              AssignmentLogApi.bookEngagement(
+                  ((Number) u.get(0).get("ACTIVE")).intValue(),
+                  ((Number) u.get(0).get("PV")).intValue()));
       }
       out.add(m);
     }
@@ -411,6 +446,10 @@ public class HomeworkApi {
           var b = db.queryForList("select title from books where id=?", ref);
           if (b.isEmpty()) throw bad("A chosen book no longer exists");
           t = str(b.get(0).get("TITLE"));
+        } else if ("REC".equals(k)) {
+          var b = db.queryForList("select title from recordings where id=?", ref);
+          if (b.isEmpty()) throw bad("A chosen recording no longer exists");
+          t = str(b.get(0).get("TITLE"));
         } else if ("TEST".equals(k)) {
           var b = db.queryForList("select name from pt_tests where id=?", ref);
           if (b.isEmpty()) throw bad("A chosen practice test no longer exists");
@@ -427,7 +466,8 @@ public class HomeworkApi {
         if (!dup) its.add(Map.of("kind", k, "refId", ref, "title", t));
       }
     if (its.isEmpty() && instr.isEmpty())
-      throw bad("Add at least one book, practice test or question bank, or write instructions");
+      throw bad(
+          "Add at least one book, recording, practice test or question bank, or write instructions");
     // a title is optional: when it is left empty it is made from the materials (or the date), and
     // the teacher can always rename the text they typed
     if (title.length() < 2) {
@@ -503,19 +543,31 @@ public class HomeworkApi {
               it.get("refId"),
               sid,
               me);
-        if ("BANK".equals(it.get("kind"))) {
-          // Assigning a question bank also opens it for the student (no separate access request
-          // needed).
+        if ("REC".equals(it.get("kind")))
+          JdbcUpsert.write(
+              db,
+              "recording_shares(recording_id,user_id,shared_by)",
+              "recording_id,user_id",
+              "?,?,?",
+              it.get("refId"),
+              sid,
+              me);
+        if ("BANK".equals(it.get("kind")) || "TEST".equals(it.get("kind"))) {
+          // Assigning a question bank or practice test also opens it for the student (no separate
+          // access request needed). Any earlier pending or declined request becomes approved.
+          String kind = (String) it.get("kind");
           int n =
               db.update(
-                  "update access_grants set status='APPROVED',decided_by=?,decided_at=current_timestamp where user_id=? and kind='BANK' and ref_id=?",
+                  "update access_grants set status='APPROVED',decided_by=?,decided_at=current_timestamp where user_id=? and kind=? and ref_id=?",
                   me,
                   sid,
+                  kind,
                   it.get("refId"));
           if (n == 0)
             db.update(
-                "insert into access_grants(user_id,kind,ref_id,status,decided_by,decided_at) values(?,'BANK',?,'APPROVED',?,current_timestamp)",
+                "insert into access_grants(user_id,kind,ref_id,status,decided_by,decided_at) values(?,?,?,'APPROVED',?,current_timestamp)",
                 sid,
+                kind,
                 it.get("refId"),
                 me);
         }

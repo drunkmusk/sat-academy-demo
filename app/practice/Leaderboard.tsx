@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { API } from "../config";
 import { clock } from "./types";
 import "./leaderboard.css";
+import "./practice.css";
 
 type Row = { rank: number; name: string; correct: number; total: number; score?: number; seconds: number; me: boolean };
 type Data = { tests: { id: number; name: string }[]; testId?: number; rows: Row[] };
@@ -20,16 +21,35 @@ export function Leaderboard({
   title?: string;
 }) {
   const [data, setData] = useState<Data | null>(null),
-    [pick, setPick] = useState<number | undefined>(testId);
+    [pick, setPick] = useState<number | undefined>(testId),
+    [failed, setFailed] = useState(false),
+    [attempt, setAttempt] = useState(0);
   useEffect(() => {
     setPick(testId);
   }, [testId]);
   useEffect(() => {
     fetch(`${API}/pt/leaderboard${pick ? `?testId=${pick}` : ""}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then(setData)
-      .catch(() => setData(null));
-  }, [token, pick]);
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
+      .then((d) => {
+        setData(d);
+        setFailed(false);
+      })
+      .catch(() => setFailed(true));
+  }, [token, pick, attempt]);
+  if (failed)
+    return (
+      <section className="lb" aria-label={title}>
+        <p role="alert">
+          Couldn’t load the leaderboard.{" "}
+          <button className="px-retry" onClick={() => setAttempt((x) => x + 1)}>
+            Try again
+          </button>
+        </p>
+      </section>
+    );
   if (!data) return null;
   const shown = data.rows.slice(0, limit),
     me = data.rows.find((r) => r.me),

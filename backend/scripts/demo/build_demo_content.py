@@ -610,7 +610,7 @@ def build():
         {"name": "Demo Practice Test 1", "description": "A short sample test with the real structure: two Reading and Writing modules and two Math modules of original questions.",
          "modules": [mod("READING_WRITING", "Reading and Writing, Module 1", t1r1, 600, 0), mod("READING_WRITING", "Reading and Writing, Module 2", t1r2, 600, 300),
                      mod("MATH", "Math, Module 1", t1m1, 900, 0), mod("MATH", "Math, Module 2", t1m2, 900, 0)]},
-        {"name": "Demo Practice Test 2", "description": "A second short sample test. Questions are original and the answers are computed by the generator script.",
+        {"name": "Demo Practice Test 2", "package": 2, "description": "A second short sample test. Questions are original and the answers are computed by the generator script.",
          "modules": [mod("READING_WRITING", "Reading and Writing, Module 1", t2r1, 600, 0), mod("READING_WRITING", "Reading and Writing, Module 2", t2r2, 600, 300),
                      mod("MATH", "Math, Module 1", t2m1, 900, 0), mod("MATH", "Math, Module 2", t2m2, 900, 0)]},
     ]

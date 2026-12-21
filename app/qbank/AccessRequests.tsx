@@ -3,7 +3,14 @@ import { useCallback, useEffect, useState } from "react";
 import { api, Err } from "../account/lib";
 
 type Paused = { userId: number; name: string; email: string; secondsLeft: number };
-type Req = { id: number; student: string; studentId: number; kind: "BANK" | "TEST"; item: string; requestedAt: string };
+type Req = {
+  id: number;
+  student: string;
+  studentId: number;
+  kind: "BANK" | "TEST" | "RECORDING";
+  item: string;
+  requestedAt: string;
+};
 const ago = (iso: string) => {
   const m = Math.max(0, Math.floor((Date.now() - new Date(iso.replace(" ", "T")).getTime()) / 60000));
   return m < 2
@@ -104,7 +111,7 @@ export default function AccessRequests({
                   <b>{r.student}</b>
                   <small>
                     <em className={`qb-access-tag ${r.kind === "BANK" ? "bank" : "test"}`}>
-                      {r.kind === "BANK" ? "Question bank" : "Practice test"}
+                      {r.kind === "BANK" ? "Question bank" : r.kind === "RECORDING" ? "Recording" : "Practice test"}
                     </em>
                     {r.item} · asked {ago(r.requestedAt)}
                   </small>

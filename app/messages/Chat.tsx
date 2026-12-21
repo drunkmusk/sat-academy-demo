@@ -1,6 +1,9 @@
 "use client";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "./chat.css";
+import "../books/books.css";
+import { createPortal } from "react-dom";
+import PdfViewer from "../books/PdfViewer";
 import { API } from "../config";
 import { api, Avatar, Err, Modal, type Person } from "../account/lib";
 import { AlertSettings, chatState, openRoomEvent } from "./alerts";
@@ -738,9 +741,56 @@ export default function Chat({
     ""
   );
 
+  // On a phone the chat must end exactly where the bottom menu starts. Fixed rem guesses were wrong on real iPhones
+  // (the menu is taller with the home-bar area), so measure the menu and the visible screen instead.
+  const ctRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ctRef.current;
+    if (!el) return;
+    const mq = window.matchMedia("(max-width: 760px)");
+    const fit = () => {
+      if (!mq.matches) {
+        el.style.height = "";
+        return;
+      }
+      const vv = window.visualViewport;
+      const nav = document.querySelector(".mobile-nav");
+      const bottom = Math.min(
+        nav ? nav.getBoundingClientRect().top : window.innerHeight,
+        vv ? vv.offsetTop + vv.height : window.innerHeight,
+      );
+      el.style.height = `${Math.max(280, Math.floor(bottom - el.getBoundingClientRect().top - 8))}px`;
+    };
+    fit();
+    const vv = window.visualViewport;
+    window.addEventListener("resize", fit);
+    window.addEventListener("orientationchange", fit);
+    vv?.addEventListener("resize", fit);
+    vv?.addEventListener("scroll", fit);
+    const nav = document.querySelector(".mobile-nav");
+    const ro = nav && typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    if (nav) ro?.observe(nav);
+    const t = setTimeout(fit, 300);
+    // Focusing the message box makes iOS slide the whole page up; put it back.
+    const settle = () => {
+      if (!mq.matches) return;
+      for (const ms of [50, 250, 600]) setTimeout(() => window.scrollTo(0, 0), ms);
+    };
+    el.addEventListener("focusin", settle);
+    return () => {
+      el.removeEventListener("focusin", settle);
+      clearTimeout(t);
+      ro?.disconnect();
+      window.removeEventListener("resize", fit);
+      window.removeEventListener("orientationchange", fit);
+      vv?.removeEventListener("resize", fit);
+      vv?.removeEventListener("scroll", fit);
+    };
+  }, [open]);
+
   return (
     <div className={`page ct-page ${open ? "tm" : ""}`}>
-      <div className={`ct ${open ? "thread-open" : ""}`}>
+      <div ref={ctRef} className={`ct ${open ? "thread-open" : ""}`}>
         <aside className="ct-list" aria-label="Chats">
           <div className="ct-lhead">
             <h1>Messages</h1>
@@ -1373,6 +1423,7 @@ const Bubble = memo(
                 onOpenTest={onOpenTest}
                 onOpenResult={onOpenResult}
                 onZoom={onZoom}
+                onMenu={onMenu}
               />
             ) : sticker ? (
               <span className="ct-sticker">{m.body}</span>
@@ -1457,6 +1508,7 @@ function Attachment({
   onOpenTest,
   onOpenResult,
   onZoom,
+  onMenu,
 }: {
   m: Msg;
   token: string;
@@ -1464,9 +1516,11 @@ function Attachment({
   onOpenTest?: (id: number) => void;
   onOpenResult?: (id: number) => void;
   onZoom: (url: string) => void;
+  onMenu: () => void;
 }) {
   const a = m.attach!;
   const [url, setUrl] = useState(""),
+    [reading, setReading] = useState(false),
     [busy, setBusy] = useState(false),
     real = m.id > 0;
   const image = a.kind === "FILE" && (a.type ?? "").startsWith("image/");
@@ -1540,23 +1594,78 @@ function Attachment({
       </div>
     );
   const e = extOf(a.name);
+  const isPdf = e === "pdf" && real && !m.pending;
   return (
-    <button
-      className="ct-file"
-      onClick={(ev) => {
-        ev.stopPropagation();
-        download();
-      }}
-      aria-label={`Download ${a.name}`}
-    >
-      <span className="ct-ficon" style={{ background: extColor(e) }}>
-        {m.pending ? <i className="ct-spin" /> : e.toUpperCase()}
-      </span>
-      <span className="ct-finfo">
-        <b>{a.name}</b>
-        <small>{m.pending ? "Uploading…" : busy ? "Downloading…" : `${fsize(a.size)} · tap to download`}</small>
-      </span>
-    </button>
+    <div className="ct-filewrap">
+      <button
+        className="ct-file"
+        onClick={(ev) => {
+          ev.stopPropagation();
+          if (isPdf) setReading(true);
+          else download();
+        }}
+        aria-label={isPdf ? `Open ${a.name}` : `Download ${a.name}`}
+      >
+        <span className="ct-ficon" style={{ background: extColor(e) }}>
+          {m.pending ? <i className="ct-spin" /> : e.toUpperCase()}
+        </span>
+        <span className="ct-finfo">
+          <b>{a.name}</b>
+          <small>
+            {m.pending
+              ? "Uploading…"
+              : busy
+                ? "Downloading…"
+                : `${fsize(a.size)} · tap to ${isPdf ? "open" : "download"}`}
+          </small>
+        </span>
+      </button>
+      {!m.pending && (
+        <span className="ct-fbtns">
+          {isPdf && (
+            <button
+              className="ct-fbtn"
+              onClick={(ev) => {
+                ev.stopPropagation();
+                download();
+              }}
+              aria-label={`Download ${a.name}`}
+              title="Download"
+            >
+              ⬇
+            </button>
+          )}
+          <button
+            className="ct-fbtn"
+            onClick={(ev) => {
+              ev.stopPropagation();
+              onMenu();
+            }}
+            aria-label="Message options"
+            title="More"
+          >
+            ⋯
+          </button>
+        </span>
+      )}
+      {reading &&
+        createPortal(
+          <div onClick={(ev) => ev.stopPropagation()}>
+            <PdfViewer
+              title={a.name}
+              initialPage={1}
+              load={async () => {
+                const r = await fetch(`${API}/chat/files/${m.id}`, { headers: { Authorization: `Bearer ${token}` } });
+                if (!r.ok) throw new Error("file");
+                return r.arrayBuffer();
+              }}
+              onPage={() => {}}
+              onClose={() => setReading(false)}
+            />
+          </div>,
+          document.body,
+        )}
+    </div>
   );
 }
 
@@ -2044,9 +2153,13 @@ function HwCard({
         : i.inProgress
           ? "In progress"
           : "Practice test"
-      : i.done
-        ? "Opened"
-        : "Book";
+      : i.kind === "REC"
+        ? i.done
+          ? "Opened"
+          : "Recording"
+        : i.done
+          ? "Opened"
+          : "Book";
   return (
     <div className="ct-hw">
       <small className="k">
@@ -2066,11 +2179,12 @@ function HwCard({
             e.stopPropagation();
             if (i.kind === "BOOK") onOpenBook(i.refId);
             else if (i.kind === "BANK") location.hash = "#/qbank";
+            else if (i.kind === "REC") location.hash = "#/recordings";
             else onOpenTest?.(i.refId);
           }}
         >
           <span className={`hw-ico ${i.kind.toLowerCase()}`} aria-hidden>
-            {i.kind === "BOOK" ? "📖" : i.kind === "BANK" ? "🗂" : "⏱"}
+            {i.kind === "BOOK" ? "📖" : i.kind === "BANK" ? "🗂" : i.kind === "REC" ? "🎬" : "⏱"}
           </span>
           <span>
             <b>{i.title}</b>

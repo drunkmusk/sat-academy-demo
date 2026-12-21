@@ -1,4 +1,5 @@
 "use client";
+import { preload } from "../shared/preload";
 import { cleanAnswer } from "../shared/AnswerKeys";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./tests.css";
@@ -465,15 +466,18 @@ function Player({
     setTimeout(() => setToast(""), 2600);
   };
 
-  // prefetch neighbouring question images for instant navigation
-  useEffect(() => {
-    [index, index + 1, index - 1].forEach((i) => {
-      const q = questions[i];
-      if (!q) return;
-      get(q.problemImageUrl).catch(() => {});
-      q.options.filter((o) => o.renderMode === "IMAGE").forEach((o) => get(o.imageUrl).catch(() => {}));
-    });
-  }, [index, questions, get]);
+  // load every question's pictures ahead, in small batches
+  useEffect(
+    () =>
+      preload(
+        questions.flatMap((q) => [
+          q.problemImageUrl,
+          ...q.options.filter((o) => o.renderMode === "IMAGE").map((o) => o.imageUrl),
+        ]),
+        get,
+      ),
+    [questions, get],
+  );
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 });
   }, [index, page]);

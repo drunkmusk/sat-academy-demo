@@ -98,8 +98,9 @@ function relay(req, res, origin, path, api) {
   const contentType = String(headers["content-type"] || "");
   const contentJob = /^\/api\/ops\/content(?:\?|$)/.test(path);
   if (!contentJob) delete headers["x-sat-release-key"];
-  // Book PDFs have no size limit (they are streamed to disk by the API); other uploads keep a 26 MB cap.
-  const bookUpload = req.method === "POST" && /^\/api\/books(?:\?|$)/.test(path);
+  // Book PDFs and class recordings have no size limit (the API streams them to disk) and may take a long time to
+  // arrive; other uploads keep a 26 MB cap and a short timeout.
+  const bookUpload = req.method === "POST" && /^\/api\/(?:books|recordings)(?:\?|$)/.test(path);
   const limit =
     contentJob || /^\/api\/qb\/banks\/\d+\/import(?:\?|$)/.test(path)
       ? maxImportBytes
@@ -113,6 +114,8 @@ function relay(req, res, origin, path, api) {
     end(res, 413, "Request is too large");
     return;
   }
+  // Phones stop reading a video or book for a while once they have enough buffered: that quiet must not cut it off.
+  const media = req.method === "GET" && /^\/api\/(?:books|recordings)\/\d+\/file(?:\?|$)/.test(path);
   const transport = origin.protocol === "https:" ? https : http;
   const upstream = transport.request(
     {
@@ -121,12 +124,14 @@ function relay(req, res, origin, path, api) {
       path,
       method: req.method,
       headers,
-      timeout: bookUpload ? 30 * 60_000 : 50_000,
+      timeout: bookUpload ? 30 * 60_000 : media ? 10 * 60_000 : 50_000,
     },
     (response) => {
       const outgoing = { ...response.headers };
       for (const name of hopHeaders) delete outgoing[name];
-      if (api || path === "/health/ready") outgoing["cache-control"] = "no-store";
+      // Book page pictures never change and are marked private by the API: the reader's device may keep them.
+      const bookPage = /^\/api\/books\/\d+\/pages\/\d+(?:\?|$)/.test(path) && response.statusCode === 200;
+      if ((api && !bookPage) || path === "/health/ready") outgoing["cache-control"] = "no-store";
       outgoing["x-content-type-options"] = "nosniff";
       outgoing["x-frame-options"] = "DENY";
       outgoing["referrer-policy"] = "same-origin";
@@ -162,8 +167,11 @@ function relay(req, res, origin, path, api) {
   req.pipe(bounded).pipe(upstream);
 }
 
+// Only the real site may appear in search results. Test and dev copies of the site tell search engines to skip them.
+const indexable = /^(www\.)?satacademyarmenia\.com$/.test(publicOrigin.hostname);
 const server = http.createServer((req, res) => {
   const path = req.url || "/";
+  if (!indexable) res.setHeader("X-Robots-Tag", "noindex, nofollow");
   if (path === "/health/ready" && req.method === "GET") {
     const signal = AbortSignal.timeout(4000);
     Promise.all([fetch(ui, { signal }), fetch(new URL("/health/ready", backend), { signal })])

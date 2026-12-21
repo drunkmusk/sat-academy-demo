@@ -47,6 +47,17 @@ class SecurityComponentsTest {
   }
 
   @Test
+  void onlyFileReadsGetTheMediaAllowance() {
+    assertTrue(ApiGuard.MEDIA.matcher("/api/books/3/file").matches());
+    assertTrue(ApiGuard.MEDIA.matcher("/api/books/3/pages/41").matches());
+    assertTrue(ApiGuard.MEDIA.matcher("/api/recordings/3/poster").matches());
+    assertTrue(ApiGuard.MEDIA.matcher("/api/tests/questions/7/asset/problem-m").matches());
+    assertFalse(ApiGuard.MEDIA.matcher("/api/books").matches());
+    assertFalse(ApiGuard.MEDIA.matcher("/api/books/3/progress").matches());
+    assertFalse(ApiGuard.MEDIA.matcher("/api/tests/questions/7/content").matches());
+  }
+
+  @Test
   void sessionsExpireAndCanBeEndedRemotely() {
     var sessions = new SessionManager(480, 24, false, "Lax", false);
     Map<String, Object> user =

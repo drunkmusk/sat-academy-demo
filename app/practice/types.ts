@@ -14,6 +14,7 @@ export type TestInfo = {
   access?: "APPROVED" | "PENDING" | "DENIED" | "NONE";
   id: number;
   name: string;
+  package: number;
   description: string;
   modules: Mod[];
   questionCount: number;

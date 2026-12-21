@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./books.css";
 import { API } from "../config";
-import PdfViewer from "./PdfViewer";
+import PdfViewer, { type PagePictures } from "./PdfViewer";
 import { api, Avatar, Err, Modal } from "../account/lib";
 
 import BackLayer from "../shared/BackLayer";
@@ -70,7 +70,9 @@ function Cover({
     (async () => {
       try {
         let r = await fetch(`${API}/books/${book.id}/cover`, { headers: auth(token) });
-        if (r.status === 404 && canManage) {
+        // Drawing a cover needs the whole book in memory, which phones and very large books cannot afford.
+        const canDraw = !window.matchMedia("(pointer: coarse)").matches && book.sizeBytes < 80 * 1024 * 1024;
+        if (r.status === 404 && canManage && canDraw) {
           const jpg = await renderCover(await load());
           if (jpg) {
             await fetch(`${API}/books/${book.id}/cover`, {
@@ -131,6 +133,27 @@ export default function Books({
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [reading, setReading] = useState<Book | null>(null);
+  /** Undefined while asking the server; null when this book has no page pictures yet. */
+  const [pictures, setPictures] = useState<PagePictures | null | undefined>(undefined);
+  const readingId = reading?.id;
+  useEffect(() => {
+    setPictures(undefined);
+    if (!readingId) return;
+    let dead = false;
+    api<{ ready: boolean; ratios?: number[] }>(token, `/books/${readingId}/pages`)
+      .then((r) => {
+        if (dead) return;
+        setPictures(
+          r.ready && r.ratios?.length
+            ? { ratios: r.ratios, url: (n, size) => `${API}/books/${readingId}/pages/${n}?size=${size}` }
+            : null,
+        );
+      })
+      .catch(() => !dead && setPictures(null));
+    return () => {
+      dead = true;
+    };
+  }, [readingId, token]);
   const [upload, setUpload] = useState<{ title: string; description: string; file: File | null } | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<Book | null>(null);
@@ -187,6 +210,14 @@ export default function Books({
     }
   }, [autoOpen, books]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** The page not yet written to the server. Sent at once when the book or the tab is closed. */
+  const unsaved = useRef<null | (() => Promise<unknown>)>(null);
+  const flushPage = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    const send = unsaved.current;
+    unsaved.current = null;
+    return send ? send() : Promise.resolve();
+  }, []);
   const savePage = useCallback(
     (book: Book, page: number, total: number) => {
       setBooks((bs) =>
@@ -195,23 +226,25 @@ export default function Books({
         ),
       );
       if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => {
+      unsaved.current = () =>
         fetch(`${API}/books/${book.id}/progress`, {
           method: "PUT",
           headers: { ...auth(token), "Content-Type": "application/json" },
           body: JSON.stringify({ page, pageCount: total }),
           keepalive: true,
         }).catch(() => {});
-      }, 500);
+      timer.current = setTimeout(flushPage, 500);
     },
-    [token],
+    [token, flushPage],
   );
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
+  useEffect(() => {
+    const leave = () => void flushPage();
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      leave();
+    };
+  }, [flushPage]);
 
   async function fetchPdf(book: Book) {
     const r = await fetch(`${API}/books/${book.id}/file`, { headers: auth(token) });
@@ -311,33 +344,38 @@ export default function Books({
   if (reading) {
     const closeReader = () => {
       setReading(null);
-      load();
+      // Save first, then reload, so the list never brings back the previous page.
+      void flushPage().then(load);
     };
     return (
       <>
         <BackLayer onBack={closeReader} />
-        <PdfViewer
-          key={reading.id}
-          title={reading.title}
-          initialPage={reading.lastPage || 1}
-          load={() => fetchPdf(reading)}
-          src={`${API}/books/${reading.id}/file`}
-          headers={auth(token)}
-          annotations={{
-            load: () => api<Record<string, any[]>>(token, `/books/${reading.id}/annotations`),
-            save: (page, items) => {
-              fetch(`${API}/books/${reading.id}/annotations/${page}`, {
-                method: "PUT",
-                headers: { ...auth(token), "Content-Type": "application/json" },
-                body: JSON.stringify({ items }),
-                credentials: "include",
-                keepalive: true,
-              }).catch(() => {});
-            },
-          }}
-          onPage={(p, t) => savePage(reading, p, t)}
-          onClose={closeReader}
-        />
+        {pictures !== undefined && (
+          <PdfViewer
+            key={reading.id}
+            pictures={pictures ?? undefined}
+            title={reading.title}
+            initialPage={reading.lastPage || 1}
+            load={() => fetchPdf(reading)}
+            src={`${API}/books/${reading.id}/file`}
+            headers={auth(token)}
+            track={{ id: reading.id, token }}
+            annotations={{
+              load: () => api<Record<string, any[]>>(token, `/books/${reading.id}/annotations`),
+              save: (page, items) => {
+                fetch(`${API}/books/${reading.id}/annotations/${page}`, {
+                  method: "PUT",
+                  headers: { ...auth(token), "Content-Type": "application/json" },
+                  body: JSON.stringify({ items }),
+                  credentials: "include",
+                  keepalive: true,
+                }).catch(() => {});
+              },
+            }}
+            onPage={(p, t) => savePage(reading, p, t)}
+            onClose={closeReader}
+          />
+        )}
       </>
     );
   }

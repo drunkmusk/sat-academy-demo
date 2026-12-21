@@ -35,14 +35,23 @@ public class AccessApi {
 
   private static String kindOf(Object k) {
     String s = Objects.toString(k, "").toUpperCase();
-    if (!s.equals("BANK") && !s.equals("TEST"))
-      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "kind must be BANK or TEST");
+    if (!s.equals("BANK") && !s.equals("TEST") && !s.equals("RECORDING"))
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "kind must be BANK, TEST or RECORDING");
     return s;
   }
 
   /** True when this user may work on the bank (kind BANK) or practice test (kind TEST). */
   public boolean has(Map<String, Object> user, String kind, long ref) {
     if (!auth.isStudent(user)) return true;
+    // Recordings a teacher already shared with this student stay open without a request.
+    if (kind.equals("RECORDING")
+        && db.queryForObject(
+                "select count(*) from recording_shares where recording_id=? and user_id=?",
+                Integer.class,
+                ref,
+                uid(user))
+            > 0) return true;
     Integer n =
         db.queryForObject(
             "select count(*) from access_grants where user_id=? and kind=? and ref_id=? and status='APPROVED'",
@@ -88,6 +97,7 @@ public class AccessApi {
   /** Status for a student: APPROVED, PENDING, DENIED or NONE. Staff are always APPROVED. */
   public String status(Map<String, Object> user, String kind, long ref) {
     if (!auth.isStudent(user)) return "APPROVED";
+    if (has(user, kind, ref)) return "APPROVED";
     var r =
         db.queryForList(
             "select status from access_grants where user_id=? and kind=? and ref_id=?",
@@ -103,7 +113,9 @@ public class AccessApi {
         db.queryForList(
             kind.equals("BANK")
                 ? "select name from qb_banks where id=?"
-                : "select name from pt_tests where id=?",
+                : kind.equals("RECORDING")
+                    ? "select title from recordings where id=?"
+                    : "select name from pt_tests where id=?",
             String.class,
             ref);
     return r.isEmpty() ? null : r.get(0);
@@ -164,7 +176,9 @@ public class AccessApi {
     String body =
         u.get("name")
             + " asks to open the "
-            + (kind.equals("BANK") ? "question bank" : "practice test")
+            + (kind.equals("BANK")
+                ? "question bank"
+                : kind.equals("RECORDING") ? "recording" : "practice test")
             + " “"
             + name
             + "”";

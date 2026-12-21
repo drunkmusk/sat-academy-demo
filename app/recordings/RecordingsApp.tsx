@@ -5,6 +5,8 @@ import "./recordings.css";
 import { API } from "../config";
 import { api, Modal } from "../account/lib";
 import BackLayer from "../shared/BackLayer";
+import { useUsage } from "../shared/useUsage";
+import { AccessDialog, type Access } from "../shared/AccessRequest";
 import { auth, NameDialog, ShareDialog, size } from "../books/BooksApp";
 
 type Rec = {
@@ -12,10 +14,12 @@ type Rec = {
   title: string;
   description: string;
   fileName: string;
+  hasPoster?: boolean;
   sizeBytes: number;
   uploadedBy: string;
   uploadedAt: string;
   position?: number | null;
+  access?: Access;
 };
 type UserInfo = { id: number; name: string; roles: string[] };
 
@@ -40,6 +44,7 @@ export default function Recordings({ token, user }: { token: string; user: UserI
   const [sharing, setSharing] = useState<Rec | null>(null);
   const [renaming, setRenaming] = useState<Rec | null>(null);
   const [deleting, setDeleting] = useState<Rec | null>(null);
+  const [ask, setAsk] = useState<Rec | null>(null);
   const [toast, setToast] = useState("");
   const flash = (m: string) => {
     setToast(m);
@@ -73,7 +78,9 @@ export default function Recordings({ token, user }: { token: string; user: UserI
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API}/recordings`);
     xhr.withCredentials = true;
-    for (const [k, v] of Object.entries(auth(token))) xhr.setRequestHeader(k, v);
+    // fetch() gets this header from the app's global wrapper; XMLHttpRequest does not, and the API rejects writes without it.
+    xhr.setRequestHeader("X-Requested-With", "SATAcademy");
+    // The session travels in a cookie (withCredentials); the global fetch wrapper strips Authorization for the same reason.
     xhr.upload.onprogress = (e) => e.lengthComputable && setProgress(Math.round((e.loaded / e.total) * 100));
     xhr.onload = async () => {
       setProgress(null);
@@ -142,7 +149,7 @@ export default function Recordings({ token, user }: { token: string; user: UserI
           <p>
             {canManage
               ? "Upload class recordings and choose which students can watch them."
-              : "Watch the class recordings your teacher shared with you. The app remembers where you stopped."}
+              : "See every class recording. Ask your teacher for the ones you want to watch; the app remembers where you stopped."}
           </p>
         </div>
         {canManage && (
@@ -157,8 +164,16 @@ export default function Recordings({ token, user }: { token: string; user: UserI
       <div className="rec-list">
         {items.map((r) => (
           <article className="rec-card" key={r.id}>
-            <button className="rec-play" onClick={() => setWatching(r)} aria-label={`Watch ${r.title}`}>
-              ▶
+            <button
+              className={`rec-play ${r.hasPoster ? "has-cover" : ""}`}
+              onClick={() => (r.access && r.access !== "APPROVED" ? setAsk(r) : setWatching(r))}
+              aria-label={r.access && r.access !== "APPROVED" ? `Ask for access to ${r.title}` : `Watch ${r.title}`}
+            >
+              {r.hasPoster && (
+                // eslint-disable-next-line @next/next/no-img-element -- authenticated, same-origin cover frame
+                <img src={`${API}/recordings/${r.id}/poster`} alt="" />
+              )}
+              <b>{r.access && r.access !== "APPROVED" ? "🔒" : "▶"}</b>
             </button>
             <div className="rec-info">
               <h2>{r.title}</h2>
@@ -166,7 +181,13 @@ export default function Recordings({ token, user }: { token: string; user: UserI
               <div className="bk-meta">
                 <span>{size(r.sizeBytes)}</span>
                 <span>Added {new Date(r.uploadedAt).toLocaleDateString()}</span>
-                {r.position ? <span>Stopped at {clock(r.position)}</span> : <span>Not watched yet</span>}
+                {r.access && r.access !== "APPROVED" ? (
+                  <span>Needs your teacher’s approval</span>
+                ) : r.position ? (
+                  <span>Stopped at {clock(r.position)}</span>
+                ) : (
+                  <span>Not watched yet</span>
+                )}
               </div>
               {canManage && (
                 <button className={`bk-chip ${counts[r.id] ? "on" : ""}`} onClick={() => setSharing(r)}>
@@ -177,9 +198,15 @@ export default function Recordings({ token, user }: { token: string; user: UserI
               )}
             </div>
             <div className="rec-actions">
-              <button className="bk-go" onClick={() => setWatching(r)}>
-                {r.position ? "Continue watching" : "Watch"}
-              </button>
+              {r.access && r.access !== "APPROVED" ? (
+                <button className="bk-go" onClick={() => setAsk(r)}>
+                  {r.access === "PENDING" ? "Request sent" : "Ask for access"}
+                </button>
+              ) : (
+                <button className="bk-go" onClick={() => setWatching(r)}>
+                  {r.position ? "Continue watching" : "Watch"}
+                </button>
+              )}
               {canManage && (
                 <div className="bk-tools">
                   <button onClick={() => setSharing(r)}>Share</button>
@@ -202,7 +229,7 @@ export default function Recordings({ token, user }: { token: string; user: UserI
           <p>
             {canManage
               ? "Upload a class video, then share it with the students who should watch it."
-              : "When your teacher shares a class recording with you, it appears here."}
+              : "Class recordings appear here as soon as your teacher uploads them."}
           </p>
         </div>
       )}
@@ -325,6 +352,17 @@ export default function Recordings({ token, user }: { token: string; user: UserI
           </div>
         </Modal>
       )}
+      {ask && (
+        <AccessDialog
+          token={token}
+          kind="RECORDING"
+          refId={ask.id}
+          name={ask.title}
+          status={ask.access ?? "NONE"}
+          onClose={() => setAsk(null)}
+          onChanged={load}
+        />
+      )}
       {toast && <div className="toast">✓ {toast}</div>}
     </div>
   );
@@ -335,6 +373,8 @@ function Player({ token, rec, onClose }: { token: string; rec: Rec; onClose: () 
   const video = useRef<HTMLVideoElement>(null);
   const last = useRef(0);
   const [failed, setFailed] = useState(false);
+  const usage = useUsage("recording", rec.id, token);
+  const resumed = useRef(false);
   const now = useRef(0);
   const save = useCallback(
     (keepalive = false) => {
@@ -374,9 +414,11 @@ function Player({ token, rec, onClose }: { token: string; rec: Rec; onClose: () 
           <video
             ref={video}
             src={`${API}/recordings/${rec.id}/file`}
+            poster={rec.hasPoster ? `${API}/recordings/${rec.id}/poster` : undefined}
             controls
             playsInline
             autoPlay
+            preload="auto"
             controlsList="nodownload"
             disablePictureInPicture={false}
             onContextMenu={(e) => e.preventDefault()}
@@ -385,8 +427,23 @@ function Player({ token, rec, onClose }: { token: string; rec: Rec; onClose: () 
               if (rec.position && rec.position < (v.duration || Infinity) - 5) v.currentTime = rec.position;
             }}
             onTimeUpdate={(e) => (now.current = e.currentTarget.currentTime)}
-            onPause={() => save()}
-            onEnded={() => save()}
+            onPlaying={(e) => usage.playing(true, e.currentTarget.currentTime, e.currentTarget.duration || 0)}
+            onPause={(e) => {
+              if (!e.currentTarget.ended) usage.playing(false, e.currentTarget.currentTime);
+              save();
+            }}
+            onSeeked={(e) => {
+              // The jump to where the student stopped last time is not a skip.
+              if (!resumed.current) {
+                resumed.current = true;
+                if (rec.position) return;
+              }
+              usage.seek(e.currentTarget.currentTime);
+            }}
+            onEnded={(e) => {
+              usage.ended(e.currentTarget.duration || 0);
+              save();
+            }}
             onError={() => setFailed(true)}
           />
         )}

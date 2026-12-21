@@ -1,0 +1,72 @@
+/* ===== Charcoal Glass design tokens =====
+   Brand colours are taken from the official December 2026 SMM assets.
+   Tokens marked "derived" are tints and shades of those brand colours, made for contrast or depth.
+   Prefix --cg- keeps this layer separate from the older tokens in theme.css; other pages adopt it progressively. */
+:root {
+  /* Brand */
+  --cg-charcoal: #2f3b3a;
+  --cg-cream: #f4efe4;
+  --cg-gold: #c3913a;
+  --cg-white: #ffffff;
+  --cg-gray: #727974;
+  --cg-border: #d8d4c6;
+
+  /* Derived: depth and contrast */
+  --cg-charcoal-deep: #1f2928; /* gold text on this passes 4.5:1; used for dark sections */
+  --cg-charcoal-raise: #3a4846; /* raised surface on charcoal */
+  --cg-ink: #1b2423; /* text on gold buttons: 5.6:1 */
+  --cg-ink-soft: #55605d; /* secondary text on cream: 5.7:1 (brand gray is 3.9:1, so it is for large text and decoration only) */
+  --cg-gold-bright: #dcb067; /* highlights and light edges on dark glass */
+  --cg-gold-deep: #835f1d; /* gold text on cream: 5.0:1 */
+  --cg-cream-soft: #faf7ef; /* paper behind exam content */
+
+  /* Semantic application states (kept from the existing app) */
+  --cg-correct: #2c7a58;
+  --cg-incorrect: #b3402f;
+  --cg-warning: #9a6a12;
+  --cg-info: #2f5d8a;
+
+  /* Typography */
+  --cg-font-sans: "Inter", "Noto Sans Armenian", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --cg-font-serif: "Source Serif 4", "Noto Serif Armenian", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --cg-text-xs: 0.75rem;
+  --cg-text-sm: 0.875rem;
+  --cg-text-md: 1rem;
+  --cg-text-lg: 1.125rem;
+  --cg-text-xl: 1.375rem;
+  --cg-text-2xl: 1.75rem;
+  --cg-text-3xl: clamp(2rem, 1.4rem + 2.2vw, 2.75rem);
+  --cg-text-hero: clamp(2.5rem, 1.5rem + 4.2vw, 4.5rem);
+
+  /* Spacing: 4px base */
+  --cg-s1: 0.25rem;
+  --cg-s2: 0.5rem;
+  --cg-s3: 0.75rem;
+  --cg-s4: 1rem;
+  --cg-s5: 1.5rem;
+  --cg-s6: 2rem;
+  --cg-s7: 3rem;
+  --cg-s8: 4rem;
+  --cg-s9: 6rem;
+
+  /* Radii: flat surfaces stay tight, glass is rounder */
+  --cg-r-sm: 8px;
+  --cg-r-md: 12px;
+  --cg-r-lg: 20px;
+  --cg-r-glass: 28px;
+  --cg-r-pill: 999px;
+
+  /* Glass */
+  --cg-glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
+  --cg-glass-border: rgba(255, 255, 255, 0.16);
+  --cg-glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+  --cg-glass-blur: blur(20px) saturate(135%);
+  --cg-glass-solid: #34413f; /* fallback when blur is not available or transparency is reduced */
+  --cg-shadow-glass: 0 1px 2px rgba(0, 0, 0, 0.2), 0 28px 60px -24px rgba(0, 0, 0, 0.55);
+  --cg-shadow-card: 0 1px 2px rgba(47, 59, 58, 0.06), 0 12px 32px -16px rgba(47, 59, 58, 0.18);
+
+  /* Motion */
+  --cg-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --cg-fast: 160ms;
+  --cg-base: 280ms;
+}

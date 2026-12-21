@@ -51,6 +51,7 @@ yarn-error.log*
 .idea/
 .vscode/
 /public/pdf.worker.min.mjs
+/public/pdfjs/
 .next/
 .vinext/
 # never commit secrets

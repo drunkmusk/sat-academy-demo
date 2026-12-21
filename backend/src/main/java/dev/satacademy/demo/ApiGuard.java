@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -49,6 +50,16 @@ public class ApiGuard extends OncePerRequestFilter {
   private static final Set<String> OPTIONAL_MODULES =
       Set.of("books", "book-folders", "recordings", "chat", "hw", "att", "fin", "pay", "notify");
 
+  /**
+   * Files a page loads in many pieces (book and video ranges, covers, question images). A signed-in
+   * reader gets a separate, larger allowance for them, so that scrolling a book never stops
+   * halfway.
+   */
+  static final Pattern MEDIA =
+      Pattern.compile(
+          "^/api/(books/\\d+/(file|cover|pages/\\d+)|recordings/\\d+/(file|poster)|tests/questions/\\d+/asset/[a-zA-Z0-9-]+)$");
+
+  private final RateLimiter media = new RateLimiter(3000, 60_000);
   private final SessionManager sessions;
   private final AntiScrape antiScrape;
   private final Set<String> allowedOrigins;
@@ -124,9 +135,19 @@ public class ApiGuard extends OncePerRequestFilter {
 
     var session = sessions.peek(token);
     String who = session.isPresent() ? "session:" + SessionManager.fingerprint(token) : "ip:" + ip;
-    if (!perAddress.tryAcquire(ip) || !perSession.tryAcquire(who)) {
+    boolean mediaRead =
+        session.isPresent()
+            && SAFE_METHODS.contains(req.getMethod())
+            && MEDIA.matcher(path).matches();
+    if (mediaRead
+        ? !media.tryAcquire(who)
+        : !perAddress.tryAcquire(ip) || !perSession.tryAcquire(who)) {
       deny(
-          req, res, 429, "Too many requests. Please slow down.", perSession.retryAfterSeconds(who));
+          req,
+          res,
+          429,
+          "Too many requests. Please slow down.",
+          (mediaRead ? media : perSession).retryAfterSeconds(who));
       return;
     }
     if (!toolRequest && AntiScrape.isAutomation(req.getHeader("User-Agent"))) {

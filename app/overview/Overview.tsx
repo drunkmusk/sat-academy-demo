@@ -61,10 +61,8 @@ const DEFAULT: Record<string, Size> = {
   payments: "M",
   difficulty: "S",
   active: "S",
-  recent: "M",
+  recent: "S",
 };
-const NEXT: Record<Size, Size> = { S: "M", M: "L", L: "S" };
-const SIZE_LABEL: Record<Size, string> = { S: "Small", M: "Medium", L: "Wide" };
 
 const fmtN = (n: number) => n.toLocaleString();
 const ago = (ms: number) => {
@@ -189,7 +187,6 @@ function Widget({
   hint,
   size,
   collapsed,
-  onSize,
   onCollapse,
   children,
   to,
@@ -199,7 +196,6 @@ function Widget({
   hint?: ReactNode;
   size: Size;
   collapsed: boolean;
-  onSize: () => void;
   onCollapse: () => void;
   children: ReactNode;
   to?: { label: string; run: () => void };
@@ -217,17 +213,6 @@ function Widget({
               {to.label} <span aria-hidden>›</span>
             </button>
           )}
-          <button
-            onClick={onSize}
-            title={`Size: ${SIZE_LABEL[size]} (click to change)`}
-            aria-label={`Change size of ${title}, now ${SIZE_LABEL[size]}`}
-          >
-            <svg viewBox="0 0 16 16" aria-hidden>
-              <rect x="1.5" y="1.5" width="5" height="5" rx="1" className={size !== "S" ? "dim" : ""} />
-              <rect x="9.5" y="1.5" width="5" height="5" rx="1" className={size === "L" ? "" : "dim"} />
-              <rect x="1.5" y="9.5" width="13" height="5" rx="1" className={size === "L" ? "" : "dim"} />
-            </svg>
-          </button>
           <button
             onClick={onCollapse}
             aria-expanded={!collapsed}
@@ -320,12 +305,11 @@ export default function Overview({
       /* ignore */
     }
   };
-  const sizeOf = (id: string): Size => layout.sizes[id] ?? DEFAULT[id];
+  const sizeOf = (id: string): Size => DEFAULT[id];
   const widget = (id: string) => ({
     id,
     size: sizeOf(id),
     collapsed: layout.collapsed.includes(id),
-    onSize: () => save({ ...layout, sizes: { ...layout.sizes, [id]: NEXT[sizeOf(id)] } }),
     onCollapse: () =>
       save({
         ...layout,
@@ -456,7 +440,6 @@ export default function Overview({
   const k = d?.kpi;
   const actSeries = d?.activity.series ?? [];
   const resetLayout = () => save({ sizes: {}, collapsed: [] });
-  const customized = Object.keys(layout.sizes).length > 0 || layout.collapsed.length > 0;
   void tick;
 
   return (
@@ -641,18 +624,12 @@ export default function Overview({
             </section>
           )}
 
-          <div className="ov-bar">
-            <span>
-              Cards: click{" "}
-              <svg viewBox="0 0 16 16" className="mini" aria-hidden>
-                <rect x="1.5" y="1.5" width="5" height="5" rx="1" />
-                <rect x="9.5" y="1.5" width="5" height="5" rx="1" />
-                <rect x="1.5" y="9.5" width="13" height="5" rx="1" />
-              </svg>{" "}
-              to resize and ⌄ to collapse. Your layout is remembered.
-            </span>
-            {customized && <button onClick={resetLayout}>Reset layout</button>}
-          </div>
+          {layout.collapsed.length > 0 && (
+            <div className="ov-bar">
+              <span>Some cards are collapsed. Use ⌄ on a card to open it again.</span>
+              <button onClick={resetLayout}>Show all cards</button>
+            </div>
+          )}
 
           <div className="ov-grid">
             <Widget

@@ -5,12 +5,14 @@ import "../tests/tests.css";
 import "./practice.css";
 import { API } from "../config";
 import { Asset, useAssets } from "../shared/assets";
+import { preload } from "../shared/preload";
 import { ChoiceBody, Stem } from "../shared/QContent";
 import DesmosPanel from "../tests/DesmosPanel";
 import ReferencePanel from "../tests/ReferencePanel";
 import { type Ans, type ExamState, type Mod, type PQuestion, clock, sectionNo } from "./types";
 
 import { useLockPage } from "../shared/useLockPage";
+import { arrowNav, useDialog } from "../shared/useDialog";
 const H = (t: string) => ({ Authorization: `Bearer ${t}` });
 const J = (t: string) => ({ ...H(t), "Content-Type": "application/json" });
 const BLANK: Ans = { answer: "", marked: false, eliminated: [] };
@@ -154,23 +156,27 @@ function Countdown({
     started.current = true;
     onStart(fs);
   };
-  // An installed app (or a browser without the Fullscreen API) is already full screen, so there is nothing to choose
-  const already =
-    typeof document !== "undefined" &&
-    (document.documentElement.dataset.standalone === "1" || !document.fullscreenEnabled);
+  // An installed app is already full screen and iPhone Safari cannot switch to it: neither has anything to choose
+  const installed = typeof document !== "undefined" && document.documentElement.dataset.standalone === "1";
+  const already = installed || (typeof document !== "undefined" && !document.fullscreenEnabled);
   return (
     <div className="px-center px-count" role="dialog" aria-label="Test starting">
-      <div className="px-num" aria-live="polite">
+      <div className="px-num" aria-hidden="true">
         {Math.max(0, n)}
       </div>
+      <span className="px-sr" aria-live="polite">
+        {n === 10 || n === 5 || (n > 0 && n <= 3) ? `${n} seconds` : ""}
+      </span>
       <h1>{name}</h1>
       <h2>
         Your test starts in {Math.max(0, n)} second{n === 1 ? "" : "s"}
       </h2>
       <p>
-        {already
+        {installed
           ? "The app is already full screen, like the real Digital SAT. "
-          : "This test runs full screen, like the real Digital SAT. "}
+          : already
+            ? "This browser cannot go full screen. Add the app to your Home Screen to get it. "
+            : "This test runs full screen, like the real Digital SAT. "}
         There is no Check button and no explanations until the end. The timer starts when the first question appears.
       </p>
       <div className="px-actions">
@@ -351,6 +357,25 @@ function ModuleView({
   const [confirm, setConfirm] = useState<null | "submit" | "exit">(null);
   const [busy, setBusy] = useState(false),
     [toast, setToast] = useState("");
+  const [reporting, setReporting] = useState(false),
+    [report, setReport] = useState({ category: "WRONG_KEY", note: "" });
+  const reportBox = useDialog<HTMLElement>(reporting, () => setReporting(false));
+  async function sendReport(questionId: number) {
+    setReporting(false);
+    try {
+      const r = await fetch(`${API}/qb/questions/${questionId}/report`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify(report),
+        credentials: "include",
+      });
+      setToast(r.ok ? "Thanks, we’ll review this question." : "Could not send the report.");
+    } catch {
+      setToast("Could not send the report.");
+    }
+    setReport({ category: "WRONG_KEY", note: "" });
+    setTimeout(() => setToast(""), 3000);
+  }
   const now = useNow(offsetRef);
   const latest = useRef(answers);
   latest.current = answers;
@@ -514,14 +539,20 @@ function ModuleView({
     window.addEventListener("pagehide", h);
     return () => window.removeEventListener("pagehide", h);
   }, [st.attempt.id, token]);
-  useEffect(() => {
-    [index + 1, index - 1].forEach((i) => {
-      const x = cur.questions[i];
-      if (!x || x.content) return;
-      get(x.problemImageUrl).catch(() => {});
-      x.options.filter((o) => o.renderMode === "IMAGE").forEach((o) => get(o.imageUrl).catch(() => {}));
-    });
-  }, [index, cur.questions, get]);
+  // load every picture question of the module ahead, in small batches
+  useEffect(
+    () =>
+      preload(
+        cur.questions
+          .filter((x) => !x.content)
+          .flatMap((x) => [
+            x.problemImageUrl,
+            ...x.options.filter((o) => o.renderMode === "IMAGE").map((o) => o.imageUrl),
+          ]),
+        get,
+      ),
+    [cur.questions, get],
+  );
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -555,6 +586,8 @@ function ModuleView({
     review: !!answers[x.id]?.marked,
   });
 
+  const submitBox = useDialog<HTMLElement>(confirm === "submit", () => setConfirm(null));
+  const exitBox = useDialog<HTMLElement>(confirm === "exit", () => setConfirm(null));
   useLockPage(true);
   return (
     <div
@@ -593,10 +626,10 @@ function ModuleView({
             {timerHidden ? "Show" : "Hide"}
           </button>
         </div>
-        <div className="bb-tools">
+        <div className={`bb-tools${isMath ? "" : " solo"}`}>
           {isMath && (
             <button className={calcOpen ? "on" : ""} onClick={() => setCalcOpen(!calcOpen)} aria-pressed={calcOpen}>
-              <svg viewBox="0 0 24 24">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="4" y="2.5" width="16" height="19" rx="2.5" />
                 <rect x="7" y="5.5" width="10" height="4" />
                 <circle cx="8.5" cy="13" r="1" />
@@ -611,7 +644,7 @@ function ModuleView({
           )}
           {isMath && (
             <button className={refOpen ? "on" : ""} onClick={() => setRefOpen(!refOpen)} aria-pressed={refOpen}>
-              <svg viewBox="0 0 24 24">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 20V4h16v16z" />
                 <path d="M8 9l3 3-3 3M13 15h4" />
               </svg>
@@ -630,7 +663,7 @@ function ModuleView({
               aria-haspopup="menu"
               aria-expanded={moreOpen}
             >
-              <svg viewBox="0 0 24 24">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="5" r="1.6" />
                 <circle cx="12" cy="12" r="1.6" />
                 <circle cx="12" cy="19" r="1.6" />
@@ -705,10 +738,17 @@ function ModuleView({
                 onClick={() => change({ marked: !a.marked })}
                 aria-pressed={a.marked}
               >
-                <svg viewBox="0 0 24 24">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M6 3h12v18l-6-4.5L6 21z" />
                 </svg>
                 Mark for Review
+              </button>
+              <button
+                className="bb-report"
+                onClick={() => setReporting(true)}
+                title="Report a problem with this question"
+              >
+                ⚑ Report
               </button>
               {q.answerType === "MULTIPLE_CHOICE" && (
                 <button
@@ -729,7 +769,15 @@ function ModuleView({
               )}
             </div>
             {q.answerType === "MULTIPLE_CHOICE" ? (
-              <div className="bb-choices" role="radiogroup" aria-label="Answer choices">
+              <div
+                className="bb-choices"
+                role="radiogroup"
+                aria-label="Answer choices"
+                onKeyDown={(e) => {
+                  const next = arrowNav(e, ".bb-choice:not(.out) .bb-choice-main");
+                  if (next?.getAttribute("aria-checked") === "false") next.click();
+                }}
+              >
                 {q.options.map((o) => {
                   const out = a.eliminated.includes(o.choice),
                     sel = a.answer === o.choice;
@@ -776,6 +824,7 @@ function ModuleView({
               <label className="bb-numeric">
                 <span>Enter your answer</span>
                 <input
+                  name="answer"
                   value={a.answer}
                   inputMode="decimal"
                   autoComplete="off"
@@ -955,9 +1004,69 @@ function ModuleView({
           {toast}
         </div>
       )}
+      {reporting && (
+        <div className="bb-modal-back" onClick={() => setReporting(false)}>
+          <section
+            className="bb-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Report question"
+            tabIndex={-1}
+            ref={reportBox}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <header>
+              <h2>Report this question</h2>
+              <button onClick={() => setReporting(false)} aria-label="Close">
+                ×
+              </button>
+            </header>
+            <div className="bb-report-form">
+              {[
+                ["WRONG_KEY", "The answer key looks wrong"],
+                ["TYPO", "Typo or unclear wording"],
+                ["IMAGE", "Image is missing or unreadable"],
+                ["OTHER", "Something else"],
+              ].map(([v, l]) => (
+                <label key={v}>
+                  <input
+                    type="radio"
+                    name="exam-report"
+                    checked={report.category === v}
+                    onChange={() => setReport({ ...report, category: v })}
+                  />{" "}
+                  {l}
+                </label>
+              ))}
+              <textarea
+                value={report.note}
+                onChange={(e) => setReport({ ...report, note: e.target.value })}
+                placeholder="Tell us more (optional)"
+                maxLength={1000}
+              />
+            </div>
+            <div className="bb-modal-actions">
+              <button className="bb-btn ghost" onClick={() => setReporting(false)}>
+                Cancel
+              </button>
+              <button className="bb-btn solid" onClick={() => sendReport(q.id)}>
+                Send report
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
       {confirm === "submit" && (
         <div className="bb-modal-back" onClick={() => setConfirm(null)}>
-          <section className="bb-modal" role="dialog" aria-label="Submit module" onClick={(e) => e.stopPropagation()}>
+          <section
+            className="bb-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Submit module"
+            tabIndex={-1}
+            ref={submitBox}
+            onClick={(e) => e.stopPropagation()}
+          >
             <header>
               <h2>Submit this module?</h2>
               <button onClick={() => setConfirm(null)} aria-label="Close">
@@ -983,7 +1092,15 @@ function ModuleView({
       )}
       {confirm === "exit" && (
         <div className="bb-modal-back" onClick={() => setConfirm(null)}>
-          <section className="bb-modal" role="dialog" aria-label="Save and exit" onClick={(e) => e.stopPropagation()}>
+          <section
+            className="bb-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Save and exit"
+            tabIndex={-1}
+            ref={exitBox}
+            onClick={(e) => e.stopPropagation()}
+          >
             <header>
               <h2>Save and exit?</h2>
               <button onClick={() => setConfirm(null)} aria-label="Close">

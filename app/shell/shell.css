@@ -10,7 +10,7 @@
 /* student shell: top navigation, no sidebar */
 .stu-shell{min-height:100vh;min-height:100dvh;min-height:100dvh;background:var(--bg)}
 .stu-top{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.75rem;padding:0.75rem max(4vw,1.25rem);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.stu-logo{border:0;background:none;padding:0}
+.stu-logo{border:0;background:none;padding:0}.stu-logo img{max-width:none}
 .stu-nav{display:flex;gap:0.25rem}.stu-nav button{padding:0.5625rem 1rem;border:0;border-radius:0.625rem;background:none;color:var(--muted);font-size:0.9375rem;font-weight:600}.stu-nav button:hover{color:var(--ink);background:rgba(0,0,0,.03)}.stu-nav button.active{color:var(--ink);background:#fff;box-shadow:var(--shadow-sm)}
 .stu-right{display:flex;align-items:center;gap:0.75rem}.stu-right .pm-trigger{width:auto}
 .stu-main{max-width:70rem;margin:0 auto;padding-bottom:2.5rem}
@@ -27,3 +27,15 @@
   .sidebar .nav-item.active{font-size:0}.sidebar .nav-label{display:none}
   .sidebar .pm-menu.up{left:0;width:15rem}
 }
+
+/* tablets and narrow windows: the top navigation has to fit beside the logo and profile */
+@media(min-width:761px) and (max-width:1180px){
+  .stu-top{gap:0.75rem;padding-inline:1rem}.stu-nav{min-width:0;overflow-x:auto;gap:0}.stu-nav button{padding:0.5625rem 0.5rem;font-size:0.8125rem}
+  .stu-right .pm-id,.stu-right .pm-trigger i{display:none}.stu-right .pm-trigger{padding:0.25rem;border-radius:50%}
+}
+.skip-link{position:fixed;top:0.5rem;left:0.5rem;z-index:200;padding:0.625rem 1rem;border:0;border-radius:0.625rem;background:var(--navy);color:#fff;font-weight:700;transform:translateY(-200%)}
+.skip-link:focus-visible{transform:none}
+
+/* the profile menu grows out of its button */
+.pm-menu{animation:fxGrow .18s var(--ease-out)}.pm-menu.down{transform-origin:top right}.pm-menu.up{transform-origin:bottom left}
+@media(prefers-reduced-motion:reduce){.pm-menu{animation-name:fxFade}}

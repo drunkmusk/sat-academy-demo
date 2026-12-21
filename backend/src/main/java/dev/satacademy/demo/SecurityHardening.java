@@ -18,6 +18,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
@@ -111,6 +112,16 @@ public class SecurityHardening extends OncePerRequestFilter {
     ResponseEntity<Map<String, Object>> wrongType(Exception e) {
       return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
           .body(Map.of("status", 415, "message", "Unsupported content type"));
+    }
+
+    /**
+     * The reader closed the page or skipped ahead while a book or video was still streaming.
+     * Nothing is wrong, and there is no one left to send an error to, so this is not logged as a
+     * failure.
+     */
+    @ExceptionHandler(AsyncRequestNotUsableException.class)
+    void clientLeft(AsyncRequestNotUsableException e) {
+      log.debug("Client disconnected while streaming");
     }
 
     /** Anything unexpected: logged in full on the server, opaque to the caller. */

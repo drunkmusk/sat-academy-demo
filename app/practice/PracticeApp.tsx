@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "../tests/tests.css";
+import "../qbank/qbank.css";
 import "./practice.css";
 import { API } from "../config";
 import KeyEditor from "../shared/KeyEditor";
@@ -12,13 +13,21 @@ import { AccessDialog } from "../shared/AccessRequest";
 import { type Mod, type Results, type TestInfo, clock, hm } from "./types";
 
 import BackLayer from "../shared/BackLayer";
+import { arrowNav, useDialog } from "../shared/useDialog";
 import AccessRequests from "../qbank/AccessRequests";
 const H = (t: string) => ({ Authorization: `Bearer ${t}` });
 const J = (t: string) => ({ ...H(t), "Content-Type": "application/json" });
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 const when = (ms: number) => (ms ? new Date(ms).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—");
 type UserInfo = { id: number; name: string; roles: string[] };
-type View = { kind: "list" } | { kind: "exam"; id: number } | { kind: "results"; id: number };
+type View = { kind: "list" } | { kind: "exam"; id: number } | { kind: "results"; id: number; fresh?: boolean };
+type Tab = "tests" | "attempts" | "access";
+const PACKAGES = [
+  { no: 1, name: "Package 1", about: "Full-length practice tests." },
+  { no: 2, name: "Package 2", about: "Past exams, named by month and year." },
+];
+/** The part of the address after #/practice, so a refresh keeps the open tab or results page. */
+const fromHash = () => location.hash.replace(/^#\/?/, "").split("/").slice(1);
 
 export default function Practice({
   token,
@@ -32,9 +41,30 @@ export default function Practice({
   onAuto?: () => void;
 }) {
   const isStudent = user.roles.includes("STUDENT");
-  const [view, setView] = useState<View>({ kind: "list" });
+  const [view, setView] = useState<View>(() => {
+    const [page, id] = fromHash();
+    return page === "results" && Number(id) ? { kind: "results", id: Number(id) } : { kind: "list" };
+  });
   const [tests, setTests] = useState<TestInfo[] | null>(null);
-  const [tab, setTab] = useState<"tests" | "attempts" | "access">("tests");
+  const [pack, setPack] = useState(() => (localStorage.getItem("pt-package") === "2" ? 2 : 1));
+  const pickPack = useCallback((no: number) => {
+    setPack(no);
+    localStorage.setItem("pt-package", String(no));
+  }, []);
+  const [tab, setTab] = useState<Tab>(() => {
+    const [page] = fromHash();
+    return !isStudent && (page === "attempts" || page === "access") ? page : "tests";
+  });
+  useEffect(() => {
+    const write = () => {
+      if (!location.hash.startsWith("#/practice")) return;
+      const rest = view.kind === "results" ? `/results/${view.id}` : tab === "tests" ? "" : `/${tab}`;
+      history.replaceState(history.state, "", `#/practice${rest}`);
+    };
+    write();
+    window.addEventListener("popstate", write);
+    return () => window.removeEventListener("popstate", write);
+  }, [view, tab]);
   const [dialog, setDialog] = useState<TestInfo | null>(null),
     [ask, setAsk] = useState<TestInfo | null>(null);
   const [error, setError] = useState("");
@@ -47,7 +77,7 @@ export default function Practice({
       setTests(await r.json());
       setError("");
     } catch {
-      setError("Could not load practice tests. Is the server running?");
+      setError("We couldn’t load the practice tests. Check your connection.");
       setTests([]);
     }
   }, [token]);
@@ -81,6 +111,7 @@ export default function Practice({
     if (!tests) return;
     const t = tests.find((x) => x.id === auto.id);
     if (t) {
+      pickPack(t.package);
       setDialog(t);
       onAuto?.();
     }
@@ -114,7 +145,7 @@ export default function Practice({
           user={user}
           attemptId={view.id}
           onExit={() => setView({ kind: "list" })}
-          onDone={(id) => setView({ kind: "results", id })}
+          onDone={(id) => setView({ kind: "results", id, fresh: true })}
         />
       </>
     );
@@ -123,6 +154,7 @@ export default function Practice({
       <>
         <BackLayer onBack={() => setView({ kind: "list" })} />
         <ResultsView
+          fresh={view.fresh}
           token={token}
           isAdmin={user.roles.includes("ADMIN")}
           id={view.id}
@@ -130,6 +162,8 @@ export default function Practice({
         />
       </>
     );
+
+  const shown = tests?.filter((t) => t.package === pack);
 
   return (
     <div className="page tests-page">
@@ -144,7 +178,7 @@ export default function Practice({
         </div>
       </div>
       {!isStudent && (
-        <div className="px-tabs" role="tablist">
+        <div className="px-tabs" role="tablist" onKeyDown={(e) => arrowNav(e, '[role="tab"]')?.click()}>
           {(
             [
               ["tests", "Tests"],
@@ -164,65 +198,104 @@ export default function Practice({
           ))}
         </div>
       )}
-      {error && <div className="bb-banner-error">{error}</div>}
+      {error && (
+        <div className="bb-banner-error" role="alert">
+          {error}{" "}
+          <button className="px-retry" onClick={load}>
+            Try again
+          </button>
+        </div>
+      )}
       {tab === "access" && !isStudent ? (
         <AccessRequests token={token} isAdmin={user.roles.includes("ADMIN")} onChanged={load} />
       ) : tab === "attempts" && !isStudent ? (
         <Attempts token={token} onOpen={(id) => setView({ kind: "results", id })} />
       ) : (
-        <div className="px-list">
-          {tests?.map((t) => {
-            const active = t.attempts.find((a) => a.status === "IN_PROGRESS"),
-              done = t.attempts.filter((a) => a.status === "COMPLETED");
-            const sections = [...new Set(t.modules.map((m) => m.sectionName))];
-            return (
-              <article className="px-card" key={t.id}>
-                <div>
-                  <span className="ts-kicker">FULL-LENGTH PRACTICE TEST</span>
-                  <h2>{t.name}</h2>
-                  <p>{t.description}</p>
-                  <ul className="px-meta">
-                    <li>{sections.join(" + ")}</li>
-                    <li>{t.modules.length} modules</li>
-                    <li>{t.questionCount} questions</li>
-                    <li>{hm(t.totalSeconds)} timed</li>
-                  </ul>
-                  {done.length > 0 && (
-                    <div className="px-past">
-                      <small>Past attempts</small>
-                      {done.slice(0, 3).map((a) => (
-                        <button key={a.id} onClick={() => setView({ kind: "results", id: a.id })}>
-                          <span>
-                            {when(a.finishedAt || a.startedAt)} · {a.mode === "TIMED" ? "Timed" : "Untimed"}
-                          </span>
-                          <b>View results →</b>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div className="px-side">
-                  {active && <div className="px-note">You have a test in progress.</div>}
-                  {active ? (
-                    <button className="tp-open" onClick={() => setView({ kind: "exam", id: active.id })}>
-                      Continue test
+        <>
+          {!!tests?.length && (
+            <div className="qb-banks px-packs" role="group" aria-label="Test packages">
+              {PACKAGES.map((p) => {
+                const inside = tests.filter((t) => t.package === p.no);
+                const completed = inside.filter((t) => t.attempts.some((a) => a.status === "COMPLETED")).length;
+                return (
+                  <div className={`qb-bank${pack === p.no ? " on" : ""}`} key={p.no}>
+                    <button className="qb-bank-main" aria-pressed={pack === p.no} onClick={() => pickPack(p.no)}>
+                      <span className="qb-bank-top">
+                        <b>{p.name}</b>
+                        {pack === p.no && <i aria-hidden="true">✓</i>}
+                      </span>
+                      <small>{p.about}</small>
+                      <span className="qb-bank-stat">
+                        <strong>{inside.length}</strong> test{inside.length === 1 ? "" : "s"}
+                        {isStudent && completed > 0 && ` · ${completed} completed`}
+                      </span>
                     </button>
-                  ) : null}
-                  {isStudent && t.access && t.access !== "APPROVED" ? (
-                    <button className="tp-open" onClick={() => setAsk(t)}>
-                      {t.access === "PENDING" ? "🔒 Request sent" : "🔒 Ask for access"}
-                    </button>
-                  ) : (
-                    <button className={active ? "secondary" : "tp-open"} onClick={() => setDialog(t)}>
-                      {active ? "Start a new attempt" : done.length ? "Take it again" : "Start test"}
-                    </button>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-          {tests && !tests.length && !error && <div className="empty">No practice tests are available yet.</div>}
-        </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <div className="px-list">
+            {shown?.map((t) => {
+              const active = t.attempts.find((a) => a.status === "IN_PROGRESS"),
+                done = t.attempts.filter((a) => a.status === "COMPLETED");
+              const sections = [...new Set(t.modules.map((m) => m.sectionName))];
+              // no approval for a new attempt; an unfinished one can still be continued
+              const locked = isStudent && !!t.access && t.access !== "APPROVED";
+              return (
+                <article className="px-card" key={t.id}>
+                  <div>
+                    <span className="ts-kicker">FULL-LENGTH PRACTICE TEST</span>
+                    <h2>{t.name}</h2>
+                    <p>{t.description}</p>
+                    <ul className="px-meta">
+                      <li>{sections.join(" + ")}</li>
+                      <li>{t.modules.length} modules</li>
+                      <li>{t.questionCount} questions</li>
+                      <li>{hm(t.totalSeconds)} timed</li>
+                    </ul>
+                    {done.length > 0 && (
+                      <div className="px-past">
+                        <small>Past attempts</small>
+                        {done.slice(0, 3).map((a) => (
+                          <button key={a.id} onClick={() => setView({ kind: "results", id: a.id })}>
+                            <span>
+                              {when(a.finishedAt || a.startedAt)} · {a.mode === "TIMED" ? "Timed" : "Untimed"}
+                            </span>
+                            <b>View results →</b>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="px-side">
+                    {active && !locked && <div className="px-note">You have a test in progress.</div>}
+                    {active ? (
+                      <button className="tp-open" onClick={() => setView({ kind: "exam", id: active.id })}>
+                        Continue test
+                      </button>
+                    ) : null}
+                    {active && locked && (
+                      <p className="px-hint">You can finish this attempt. A new one needs approval.</p>
+                    )}
+                    {locked ? (
+                      <button className={active ? "secondary" : "tp-open"} onClick={() => setAsk(t)}>
+                        {!active && <span aria-hidden="true">🔒</span>}
+                        {t.access === "PENDING" ? "Request sent" : "Ask for access"}
+                      </button>
+                    ) : (
+                      <button className={active ? "secondary" : "tp-open"} onClick={() => setDialog(t)}>
+                        {active ? "Start a new attempt" : done.length ? "Take it again" : "Start test"}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+            {tests && !tests.length && !error && <div className="empty">No practice tests are available yet.</div>}
+            {!!tests?.length && !shown?.length && <div className="empty">No tests in this package yet.</div>}
+          </div>
+        </>
       )}
       {ask && (
         <AccessDialog
@@ -239,6 +312,7 @@ export default function Practice({
         <StartDialog
           test={dialog}
           busy={busy}
+          error={error}
           hasActive={dialog.attempts.some((a) => a.status === "IN_PROGRESS")}
           onClose={() => setDialog(null)}
           onStart={(mode, ids) => start(dialog, mode, ids)}
@@ -251,12 +325,14 @@ export default function Practice({
 function StartDialog({
   test,
   busy,
+  error,
   hasActive,
   onClose,
   onStart,
 }: {
   test: TestInfo;
   busy: boolean;
+  error: string;
   hasActive: boolean;
   onClose: () => void;
   onStart: (mode: "TIMED" | "UNTIMED", ids: number[]) => void;
@@ -285,16 +361,19 @@ function StartDialog({
       mods.forEach((m) => (all ? n.delete(m.id) : n.add(m.id)));
       return n;
     });
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [onClose]);
+  const [armed, setArmed] = useState(false);
+  const box = useDialog<HTMLElement>(true, onClose);
   return (
     <div className="modal-back px-dialog" onClick={onClose}>
-      <section className="editor" role="dialog" aria-label={`Start ${test.name}`} onClick={(e) => e.stopPropagation()}>
+      <section
+        className="editor"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Start ${test.name}`}
+        tabIndex={-1}
+        ref={box}
+        onClick={(e) => e.stopPropagation()}
+      >
         <button className="modal-x" onClick={onClose} aria-label="Close">
           ×
         </button>
@@ -354,17 +433,24 @@ function StartDialog({
             Starting a new attempt closes your unfinished one.
           </div>
         )}
+        {error && (
+          <div className="bb-banner-error" role="alert">
+            {error}
+          </div>
+        )}
         <button
           className="primary full"
           disabled={!chosen.length || busy}
-          onClick={() =>
+          onClick={() => {
+            // closing an unfinished attempt cannot be undone, so it takes a second tap
+            if (hasActive && !armed) return setArmed(true);
             onStart(
               mode,
               chosen.map((m) => m.id),
-            )
-          }
+            );
+          }}
         >
-          {busy ? "Starting…" : "Start"}
+          {busy ? "Starting…" : armed ? "Close unfinished attempt and start" : "Start"}
         </button>
       </section>
     </div>
@@ -373,12 +459,19 @@ function StartDialog({
 
 function Attempts({ token, onOpen }: { token: string; onOpen: (id: number) => void }) {
   const [rows, setRows] = useState<any[] | null>(null);
-  useEffect(() => {
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(() => {
+    setFailed(false);
+    setRows(null);
     fetch(`${API}/pt/attempts`, { headers: H(token) })
-      .then((r) => (r.ok ? r.json() : []))
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
       .then(setRows)
-      .catch(() => setRows([]));
+      .catch(() => setFailed(true));
   }, [token]);
+  useEffect(load, [load]);
   return (
     <section className="panel tp-results">
       <div className="panel-head">
@@ -396,11 +489,22 @@ function Attempts({ token, onOpen }: { token: string; onOpen: (id: number) => vo
             <th>Status</th>
             <th>Score</th>
             <th>Started</th>
-            <th />
+            <th>
+              <span className="px-sr">Actions</span>
+            </th>
           </tr>
         </thead>
         <tbody>
-          {rows === null ? (
+          {failed ? (
+            <tr>
+              <td colSpan={7} className="tp-empty" role="alert">
+                Couldn’t load attempts.{" "}
+                <button className="px-retry" onClick={load}>
+                  Try again
+                </button>
+              </td>
+            </tr>
+          ) : rows === null ? (
             <tr>
               <td colSpan={7} className="tp-empty">
                 Loading…
@@ -422,7 +526,7 @@ function Attempts({ token, onOpen }: { token: string; onOpen: (id: number) => vo
                       {r.status === "COMPLETED" ? "Completed" : r.status === "ABANDONED" ? "Closed" : "In progress"}
                     </span>
                   </td>
-                  <td>{t ? `${c} / ${t} (${pct(c, t)}%)` : "—"}</td>
+                  <td>{r.status === "COMPLETED" && t ? `${c} / ${t} (${pct(c, t)}%)` : "—"}</td>
                   <td>{when(r.startedAt)}</td>
                   <td>
                     {r.status === "COMPLETED" && (
@@ -448,16 +552,26 @@ function Attempts({ token, onOpen }: { token: string; onOpen: (id: number) => vo
   );
 }
 
-function ResultsView({
+export function ResultsView({
   token,
   isAdmin = false,
   id,
+  fresh = false,
   onBack,
+  trial = false,
+  after,
+  backLabel = "← Practice Tests",
 }: {
   token: string;
   isAdmin?: boolean;
   id: number;
+  fresh?: boolean;
   onBack: () => void;
+  /** Free website test: no leaderboard of other students. */
+  trial?: boolean;
+  /** Shown right under the score (the website uses it for the sign-up message). */
+  after?: React.ReactNode;
+  backLabel?: string;
 }) {
   const [res, setRes] = useState<Results | null>(null),
     [wrongOnly, setWrongOnly] = useState(false),
@@ -466,6 +580,7 @@ function ResultsView({
     [keyFor, setKeyFor] = useState<{ id: number; n: number } | null>(null),
     [reload, setReload] = useState(0);
   const { get } = useAssets(token);
+  const panel = useDialog<HTMLElement>(!!exp, () => setExp(null));
   useEffect(() => {
     fetch(`${API}/pt/attempts/${id}/results`, { headers: H(token) })
       .then((r) => {
@@ -508,7 +623,7 @@ function ResultsView({
   return (
     <div className="page tests-page px-res">
       <button className="back" onClick={onBack}>
-        ← Practice Tests
+        {backLabel}
       </button>
       <div className="page-title">
         <div>
@@ -519,7 +634,7 @@ function ResultsView({
         </div>
       </div>
       {res.scores && res.scores.sections.length > 0 && (
-        <section className="px-score" aria-label="Estimated score">
+        <section className={`px-score${fresh ? " fresh" : ""}`} aria-label="Estimated score">
           <div className="px-score-main">
             <small>{res.scores.total ? "ESTIMATED SAT SCORE" : "ESTIMATED SECTION SCORE"}</small>
             <strong>{res.scores.total ?? res.scores.sections[0].scaled}</strong>
@@ -543,6 +658,7 @@ function ResultsView({
           </p>
         </section>
       )}
+      {after}
       <div className="report-stats">
         <article>
           <small>RAW SCORE</small>
@@ -588,7 +704,7 @@ function ResultsView({
           })}
         </section>
       )}
-      <Leaderboard token={token} testId={res.testId} title="Leaderboard" />
+      {!trial && <Leaderboard token={token} testId={res.testId} title="Leaderboard" />}
       <section className="panel">
         <div
           className="panel-head"
@@ -615,7 +731,10 @@ function ResultsView({
             {m.questions
               ?.filter((q) => !wrongOnly || !q.correct)
               .map((q) => (
-                <div key={q.questionId} className={`px-qrow ${q.correct ? "ok" : q.yourAnswer ? "bad" : "skip"}`}>
+                <div
+                  key={q.questionId}
+                  className={`px-qrow ${q.correct ? "ok" : q.yourAnswer ? "bad" : "skip"}${isAdmin ? " adm" : ""}`}
+                >
                   <b>{q.ordinal}</b>
                   <span>{q.skill || "—"}</span>
                   <span>
@@ -628,18 +747,18 @@ function ResultsView({
                     {q.correct ? "Correct" : q.yourAnswer ? "Incorrect" : "Blank"}
                     {q.marked ? " ⚑" : ""}
                   </span>
-                  {q.hasExplanation ? (
-                    <button className="px-exp" onClick={() => setExp({ id: q.questionId, n: q.ordinal })}>
-                      Explanation
-                    </button>
-                  ) : (
-                    <span />
-                  )}
-                  {isAdmin && (
-                    <button className="px-exp" onClick={() => setKeyFor({ id: q.questionId, n: q.ordinal })}>
-                      ✎ Key
-                    </button>
-                  )}
+                  <span className="px-acts">
+                    {q.hasExplanation && (
+                      <button className="px-exp" onClick={() => setExp({ id: q.questionId, n: q.ordinal })}>
+                        Explanation
+                      </button>
+                    )}
+                    {isAdmin && (
+                      <button className="px-exp" onClick={() => setKeyFor({ id: q.questionId, n: q.ordinal })}>
+                        ✎ Key
+                      </button>
+                    )}
+                  </span>
                 </div>
               ))}
           </div>
@@ -658,13 +777,15 @@ function ResultsView({
         />
       )}
       {exp && (
-        <div
-          className="px-exp-panel"
-          role="dialog"
-          aria-label={`Explanation for question ${exp.n}`}
-          onClick={() => setExp(null)}
-        >
-          <aside onClick={(e) => e.stopPropagation()}>
+        <div className="px-exp-panel" onClick={() => setExp(null)}>
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Explanation for question ${exp.n}`}
+            tabIndex={-1}
+            ref={panel}
+            onClick={(e) => e.stopPropagation()}
+          >
             <header>
               <h3>
                 Question {exp.n}

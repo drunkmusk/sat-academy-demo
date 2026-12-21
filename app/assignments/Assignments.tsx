@@ -7,9 +7,13 @@ import type { Group } from "../people/Groups";
 
 type User = { id: number; name: string; roles: string[] };
 export type HwItem = {
-  kind: "BOOK" | "TEST" | "BANK";
+  kind: "BOOK" | "TEST" | "BANK" | "REC";
   refId: number;
   title: string;
+  opens?: number;
+  activeSeconds?: number;
+  totalSeconds?: number | null;
+  engagement?: "READ" | "SKIMMED" | "OPENED_ONLY";
   answered?: number;
   done?: boolean;
   pct?: number;
@@ -68,12 +72,16 @@ export function itemNote(i: HwItem) {
       : i.inProgress
         ? "In progress"
         : "Not started";
+  if (i.kind === "REC")
+    return i.done
+      ? `Opened${i.opens && i.opens > 1 ? ` ${i.opens} times` : ""} · watched ${minsOf(i.activeSeconds)}${i.totalSeconds ? ` of ${minsOf(i.totalSeconds)}` : ""}`
+      : "Not opened";
   return i.done
-    ? i.lastPage
-      ? `Opened · page ${i.lastPage}${i.pages ? ` of ${i.pages}` : ""}`
-      : "Opened"
+    ? `${i.lastPage ? `Opened · page ${i.lastPage}${i.pages ? ` of ${i.pages}` : ""}` : "Opened"}${i.engagement ? ` · ${ENGAGE[i.engagement]}` : ""}`
     : "Not opened";
 }
+const ENGAGE = { READ: "read", SKIMMED: "skimmed", OPENED_ONLY: "opened only" } as const;
+const minsOf = (s = 0) => (s < 60 ? `${s} s` : `${Math.round(s / 60)} min`);
 /** "Mark as done" tells the teacher straight away, so it asks once more and sits apart from the materials. */
 export function DoneButton({ busy, onConfirm }: { busy?: boolean; onConfirm: () => void }) {
   const [ask, setAsk] = useState(false);
@@ -125,7 +133,7 @@ export function DoneButton({ busy, onConfirm }: { busy?: boolean; onConfirm: () 
 }
 export const ItemIcon = ({ kind }: { kind: string }) => (
   <span className={`hw-ico ${kind.toLowerCase()}`} aria-hidden>
-    {kind === "BOOK" ? "📖" : kind === "BANK" ? "🗂" : "⏱"}
+    {kind === "BOOK" ? "📖" : kind === "BANK" ? "🗂" : kind === "REC" ? "🎬" : "⏱"}
   </span>
 );
 
@@ -149,7 +157,8 @@ function StudentView({ token, go }: { token: string; go: (v: string, arg?: { id?
   const [list, setList] = useState<Hw[] | null>(null),
     [err, setErr] = useState(""),
     [tab, setTab] = useState<"open" | "done">("open"),
-    [busy, setBusy] = useState(0);
+    [busy, setBusy] = useState(0),
+    [leaving, setLeaving] = useState(0);
   const load = useCallback(async () => {
     try {
       setList(await api<Hw[]>(token, "/hw"));
@@ -168,12 +177,19 @@ function StudentView({ token, go }: { token: string; go: (v: string, arg?: { id?
     setBusy(h.id);
     try {
       await api(token, `/hw/${h.id}/done`, "POST", { done });
+      if (done) {
+        // let the check mark be seen before the card moves to Done
+        setLeaving(h.id);
+        await new Promise((r) => setTimeout(r, 550));
+      }
       await load();
     } catch (e: any) {
       setErr(e.message);
     }
+    setLeaving(0);
     setBusy(0);
   }
+  const [logFor, setLogFor] = useState<{ hw: Hw } | null>(null);
   const open = (list ?? []).filter((h) => !h.done),
     done = (list ?? []).filter((h) => h.done),
     shown = tab === "open" ? open : done;
@@ -182,7 +198,9 @@ function StudentView({ token, go }: { token: string; go: (v: string, arg?: { id?
       ? go("books", { id: i.refId })
       : i.kind === "BANK"
         ? go("qbank")
-        : go("practice", { id: i.refId });
+        : i.kind === "REC"
+          ? go("recordings")
+          : go("practice", { id: i.refId });
   return (
     <div className="page hw-page">
       <div className="page-title">
@@ -227,7 +245,7 @@ function StudentView({ token, go }: { token: string; go: (v: string, arg?: { id?
         {shown.map((h) => {
           const d = dueInfo(h.due, !!h.done);
           return (
-            <article className={`hw-card ${h.done ? "isdone" : ""}`} key={h.id}>
+            <article className={`hw-card ${h.done ? "isdone" : ""}${leaving === h.id ? " leaving" : ""}`} key={h.id}>
               <header>
                 <b>{h.title}</b>
                 {d && (
@@ -251,8 +269,14 @@ function StudentView({ token, go }: { token: string; go: (v: string, arg?: { id?
                     <span>
                       <b>{i.title}</b>
                       <small>
-                        {i.kind === "BOOK" ? "Book" : i.kind === "BANK" ? "Question bank" : "Practice test"} ·{" "}
-                        {itemNote(i)}
+                        {i.kind === "BOOK"
+                          ? "Book"
+                          : i.kind === "BANK"
+                            ? "Question bank"
+                            : i.kind === "REC"
+                              ? "Recording"
+                              : "Practice test"}{" "}
+                        · {itemNote(i)}
                       </small>
                     </span>
                     <i>{i.done ? "✓" : "Open"}</i>
@@ -260,6 +284,11 @@ function StudentView({ token, go }: { token: string; go: (v: string, arg?: { id?
                 ))}
               </div>
               <footer>
+                {h.items.length > 0 && (
+                  <button className="ac-link" onClick={() => setLogFor({ hw: h })}>
+                    My activity
+                  </button>
+                )}
                 {h.done ? (
                   <button className="hw-donebtn" onClick={() => mark(h, false)} disabled={busy === h.id}>
                     Not done after all
@@ -272,6 +301,9 @@ function StudentView({ token, go }: { token: string; go: (v: string, arg?: { id?
           );
         })}
       </div>
+      {logFor && (
+        <AssignmentLog token={token} hwId={logFor.hw.id} title={logFor.hw.title} onClose={() => setLogFor(null)} />
+      )}
     </div>
   );
 }
@@ -449,7 +481,8 @@ function DetailModal({
   const [d, setD] = useState<Detail | null>(null),
     [err, setErr] = useState(""),
     [busy, setBusy] = useState(false),
-    [sure, setSure] = useState(false);
+    [sure, setSure] = useState(false),
+    [logOf, setLogOf] = useState<{ id: number; name: string } | null>(null);
   const load = useCallback(async () => {
     try {
       setD(await api<Detail>(token, `/hw/${id}`));
@@ -516,7 +549,7 @@ function DetailModal({
                 <span className="hw-prog-items">
                   {s.items.map((i, k) => (
                     <span key={k} className={i.done ? "ok" : ""} title={i.title}>
-                      {i.kind === "BOOK" ? "📖" : i.kind === "BANK" ? "🗂" : "⏱"} {itemNote(i)}
+                      {i.kind === "BOOK" ? "📖" : i.kind === "BANK" ? "🗂" : i.kind === "REC" ? "🎬" : "⏱"} {itemNote(i)}
                       {i.kind === "TEST" && i.attemptId ? (
                         <button className="ac-link" onClick={() => go("practice", { id: i.attemptId, tab: "result" })}>
                           Results
@@ -527,7 +560,10 @@ function DetailModal({
                   {!s.items.length && <em className="ac-muted">Instructions only</em>}
                 </span>
                 <span>
-                  {s.done ? <span className="ac-pill ok">Done</span> : <span className="ac-pill wait">To do</span>}
+                  {s.done ? <span className="ac-pill ok">Done</span> : <span className="ac-pill wait">To do</span>}{" "}
+                  <button className="ac-link" onClick={() => setLogOf(s)}>
+                    Activity log
+                  </button>
                 </span>
               </div>
             ))}
@@ -552,6 +588,15 @@ function DetailModal({
               {pending ? `Remind ${pending} student${pending === 1 ? "" : "s"}` : "Everyone is done"}
             </button>
           </div>
+          {logOf && (
+            <AssignmentLog
+              token={token}
+              hwId={id}
+              studentId={logOf.id}
+              title={`${logOf.name} · ${d.title}`}
+              onClose={() => setLogOf(null)}
+            />
+          )}
         </>
       )}
     </Modal>
@@ -578,10 +623,11 @@ function Create({
     [tests, setTests] = useState<Test[]>([]),
     [groups, setGroups] = useState<Group[]>([]),
     [people, setPeople] = useState<Person[]>([]);
-  const [items, setItems] = useState<{ kind: "BOOK" | "TEST" | "BANK"; refId: number }[]>([]),
+  const [items, setItems] = useState<{ kind: "BOOK" | "TEST" | "BANK" | "REC"; refId: number }[]>([]),
     [gsel, setGsel] = useState<number[]>(pre ? [pre] : []),
     [ssel, setSsel] = useState<number[]>([]);
-  const [mat, setMat] = useState<"TEST" | "BOOK" | "BANK">("TEST"),
+  const [mat, setMat] = useState<"TEST" | "BOOK" | "BANK" | "REC">("TEST"),
+    [recs, setRecs] = useState<{ id: number; title: string; sizeBytes: number }[]>([]),
     [banks, setBanks] = useState<{ id: number; name: string; total: number }[]>([]),
     [q, setQ] = useState(""),
     [sq, setSq] = useState(""),
@@ -590,6 +636,9 @@ function Create({
   useEffect(() => {
     api<Book[]>(token, "/books")
       .then(setBooks)
+      .catch(() => {});
+    api<{ id: number; title: string; sizeBytes: number }[]>(token, "/recordings")
+      .then(setRecs)
       .catch(() => {});
     api<Test[]>(token, "/pt/tests")
       .then(setTests)
@@ -613,7 +662,9 @@ function Create({
           ? tests.find((t) => t.id === i.refId)?.name
           : i.kind === "BANK"
             ? banks.find((b) => b.id === i.refId)?.name
-            : books.find((b) => b.id === i.refId)?.title,
+            : i.kind === "REC"
+              ? recs.find((b) => b.id === i.refId)?.title
+              : books.find((b) => b.id === i.refId)?.title,
       )
       .filter(Boolean) as string[];
     return !names.length
@@ -621,12 +672,12 @@ function Create({
       : names.length === 1
         ? names[0]
         : `${names[0]} + ${names.length - 1} more`;
-  }, [items, tests, books, banks]);
+  }, [items, tests, books, banks, recs]);
   useEffect(() => {
     if (!touched) setTitle(suggestion);
   }, [suggestion, touched]);
   const has = (k: string, id: number) => items.some((i) => i.kind === k && i.refId === id);
-  const toggleItem = (kind: "BOOK" | "TEST" | "BANK", refId: number) =>
+  const toggleItem = (kind: "BOOK" | "TEST" | "BANK" | "REC", refId: number) =>
     setItems((v) =>
       has(kind, refId) ? v.filter((i) => !(i.kind === kind && i.refId === refId)) : [...v, { kind, refId }],
     );
@@ -646,7 +697,9 @@ function Create({
         }))
       : mat === "BANK"
         ? banks.map((b) => ({ id: b.id, title: b.name, sub: `${b.total} questions` }))
-        : books.map((b) => ({ id: b.id, title: b.title, sub: b.pageCount ? `${b.pageCount} pages` : "PDF" }))
+        : mat === "REC"
+          ? recs.map((r) => ({ id: r.id, title: r.title, sub: "Class recording" }))
+          : books.map((b) => ({ id: b.id, title: b.title, sub: b.pageCount ? `${b.pageCount} pages` : "PDF" }))
   ).filter((x) => !q.trim() || x.title.toLowerCase().includes(q.trim().toLowerCase()));
   const pl = people.filter((p) => !sq.trim() || p.name.toLowerCase().includes(sq.trim().toLowerCase()));
   async function send() {
@@ -710,7 +763,7 @@ function Create({
       <div className="hw-sec">
         <b>1. Materials</b>
         <span className="ac-muted">
-          {items.length ? `${items.length} selected` : "Pick practice tests, question banks and/or books"}
+          {items.length ? `${items.length} selected` : "Pick practice tests, question banks, books and/or recordings"}
         </span>
       </div>
       <div className="ac-seg" role="tablist">
@@ -723,12 +776,21 @@ function Create({
         <button role="tab" className={mat === "BOOK" ? "on" : ""} onClick={() => setMat("BOOK")}>
           Books
         </button>
+        <button role="tab" className={mat === "REC" ? "on" : ""} onClick={() => setMat("REC")}>
+          Recordings
+        </button>
       </div>
       <input
         className="gp-search"
         type="search"
         placeholder={
-          mat === "TEST" ? "Search practice tests" : mat === "BANK" ? "Search question banks" : "Search books"
+          mat === "TEST"
+            ? "Search practice tests"
+            : mat === "BANK"
+              ? "Search question banks"
+              : mat === "REC"
+                ? "Search recordings"
+                : "Search books"
         }
         value={q}
         onChange={(e) => setQ(e.target.value)}
@@ -754,13 +816,25 @@ function Create({
               ? "No practice tests found."
               : mat === "BANK"
                 ? "No question banks found."
-                : "No books found."}
+                : mat === "REC"
+                  ? "No recordings found."
+                  : "No books found."}
           </p>
         )}
       </div>
       {mat === "BOOK" && (
         <p className="ac-muted" style={{ margin: "6px 0 0", fontSize: 13 }}>
           Books you assign are shared with those students automatically.
+        </p>
+      )}
+      {mat === "TEST" && (
+        <p className="ac-muted" style={{ margin: "6px 0 0", fontSize: 13 }}>
+          Practice tests you assign are opened for those students automatically.
+        </p>
+      )}
+      {mat === "REC" && (
+        <p className="ac-muted" style={{ margin: "6px 0 0", fontSize: 13 }}>
+          Recordings you assign are shared with those students automatically.
         </p>
       )}
       {mat === "BANK" && (
@@ -832,6 +906,215 @@ function Create({
               : "Send"}
         </button>
       </div>
+    </Modal>
+  );
+}
+
+/* ================= activity log of one assignment ================= */
+type Entry = {
+  event: string;
+  start: number;
+  end: number | null;
+  openSeconds?: number;
+  activeSeconds?: number;
+  pagesRead?: number;
+  furthestPage?: number | null;
+  totalPages?: number | null;
+  avgSecondsPerPage?: number | null;
+  pageSeconds?: { page: number; seconds: number }[];
+  engagement?: "READ" | "SKIMMED" | "OPENED_ONLY" | "WATCHED" | "PARTLY";
+  watchedSeconds?: number;
+  durationSeconds?: number | null;
+  furthestSecond?: number;
+  plays?: number;
+  skips?: number;
+  finished?: boolean;
+  attemptId?: number;
+  mode?: string;
+  pct?: number;
+  correct?: number;
+  totalQuestions?: number;
+  seconds?: number;
+  attempts?: number;
+  questionsAnswered?: number;
+};
+type LogData = {
+  student: { id: number; name: string };
+  assignedAt: number;
+  items: { kind: HwItem["kind"]; refId: number; title: string; entries: Entry[] }[];
+};
+const when = (t: number | null | undefined) =>
+  t
+    ? new Date(t).toLocaleString([], {
+        weekday: "long",
+        hour: "numeric",
+        minute: "2-digit",
+        day: "numeric",
+        month: "short",
+      })
+    : "—";
+const span = (s = 0) => {
+  const h = Math.floor(s / 3600),
+    m = Math.floor((s % 3600) / 60),
+    sec = Math.round(s % 60);
+  return h ? `${h} h ${m} min` : m ? `${m} min${sec ? ` ${sec} s` : ""}` : `${sec} s`;
+};
+const clockOf = (s = 0) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const BADGE: Record<string, [string, string]> = {
+  READ: ["Read it", "ok"],
+  SKIMMED: ["Skimmed", "wait"],
+  OPENED_ONLY: ["Opened and left", "wait"],
+  WATCHED: ["Watched", "ok"],
+  PARTLY: ["Partly watched", "wait"],
+};
+
+/** What the student did on each book, recording, test and question bank of one assignment, newest events last. */
+function AssignmentLog({
+  token,
+  hwId,
+  studentId,
+  title,
+  onClose,
+}: {
+  token: string;
+  hwId: number;
+  studentId?: number;
+  title: string;
+  onClose: () => void;
+}) {
+  const [d, setD] = useState<LogData | null>(null),
+    [err, setErr] = useState("");
+  useEffect(() => {
+    api<LogData>(token, `/hw/${hwId}/log${studentId ? `?studentId=${studentId}` : ""}`)
+      .then(setD)
+      .catch((e) => setErr(e.message));
+  }, [token, hwId, studentId]);
+  return (
+    <Modal title={`Activity: ${title}`} onClose={onClose} wide>
+      <Err msg={err} />
+      {!d && !err && <p className="ac-muted">Loading…</p>}
+      {d && (
+        <div className="hw-log">
+          <p className="ac-muted" style={{ marginTop: 0 }}>
+            Everything since the assignment was given on {when(d.assignedAt)}.
+          </p>
+          {d.items.map((it, k) => (
+            <section key={k} className="hw-log-item">
+              <h4>
+                <ItemIcon kind={it.kind} /> {it.title}
+              </h4>
+              {!it.entries.length && (
+                <p className="ac-muted">Nothing yet. {it.kind === "BANK" ? "No questions answered." : "Not opened."}</p>
+              )}
+              {it.entries.map((e, j) => (
+                <dl key={j} className="hw-log-entry">
+                  <div>
+                    <dt>Event</dt>
+                    <dd>
+                      <b>{e.event}</b>
+                      {e.engagement && (
+                        <span className={`ac-pill ${BADGE[e.engagement][1]}`}>{BADGE[e.engagement][0]}</span>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Start time</dt>
+                    <dd>{when(e.start)}</dd>
+                  </div>
+                  {e.end && (
+                    <div>
+                      <dt>End time</dt>
+                      <dd>{when(e.end)}</dd>
+                    </div>
+                  )}
+                  {it.kind === "BOOK" && (
+                    <>
+                      <div>
+                        <dt>Time open</dt>
+                        <dd>
+                          {span(e.openSeconds)}{" "}
+                          <small className="ac-muted">({span(e.activeSeconds)} actively reading)</small>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Pages read</dt>
+                        <dd>
+                          {e.pagesRead}
+                          {e.furthestPage
+                            ? ` · furthest page ${e.furthestPage}${e.totalPages ? ` of ${e.totalPages}` : ""}`
+                            : ""}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Average time per page</dt>
+                        <dd>{e.avgSecondsPerPage != null ? span(e.avgSecondsPerPage) : "—"}</dd>
+                      </div>
+                      {!!e.pageSeconds?.length && (
+                        <div>
+                          <dt>Time on each page</dt>
+                          <dd className="hw-log-pages">
+                            {e.pageSeconds.map((p) => (
+                              <span key={p.page}>
+                                p.{p.page} · {span(p.seconds)}
+                              </span>
+                            ))}
+                          </dd>
+                        </div>
+                      )}
+                    </>
+                  )}
+                  {it.kind === "REC" && (
+                    <>
+                      <div>
+                        <dt>Time open</dt>
+                        <dd>{span(e.openSeconds)}</dd>
+                      </div>
+                      <div>
+                        <dt>Actually watched</dt>
+                        <dd>
+                          {span(e.watchedSeconds)}
+                          {e.durationSeconds ? ` of ${span(e.durationSeconds)}` : ""}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Furthest point</dt>
+                        <dd>{clockOf(e.furthestSecond)}</dd>
+                      </div>
+                      <div>
+                        <dt>Pressed play / skipped ahead</dt>
+                        <dd>
+                          {e.plays} / {e.skips}
+                          {e.finished ? " · reached the end" : ""}
+                        </dd>
+                      </div>
+                    </>
+                  )}
+                  {it.kind === "TEST" && (
+                    <div>
+                      <dt>Result</dt>
+                      <dd>
+                        {e.finished
+                          ? `${e.pct}% (${e.correct} of ${e.totalQuestions}) in ${span(e.seconds)}`
+                          : "Not finished yet"}
+                        {e.mode ? ` · ${e.mode === "TIMED" ? "timed" : "untimed"}` : ""}
+                      </dd>
+                    </div>
+                  )}
+                  {it.kind === "BANK" && (
+                    <div>
+                      <dt>Answered</dt>
+                      <dd>
+                        {e.questionsAnswered} question{e.questionsAnswered === 1 ? "" : "s"} · {e.correct} of{" "}
+                        {e.attempts} answers right
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              ))}
+            </section>
+          ))}
+        </div>
+      )}
     </Modal>
   );
 }

@@ -57,6 +57,7 @@
  },
  {
   "name": "Demo Practice Test 2",
+  "package": 2,
   "description": "A second short sample test. Questions are original and the answers are computed by the generator script.",
   "modules": [
    {

@@ -125,7 +125,7 @@ public class PracticeApi {
     long userId = uid(user);
     var list =
         db.query(
-            "select id,name,description from pt_tests order by id",
+            "select id,name,description,package_no from pt_tests order by id",
             (rs, n) -> {
               var m = new LinkedHashMap<String, Object>();
               long id = rs.getLong("id");
@@ -133,6 +133,7 @@ public class PracticeApi {
               m.put("access", access.status(user, "TEST", id));
               m.put("id", id);
               m.put("name", rs.getString("name"));
+              m.put("package", rs.getInt("package_no"));
               m.put("description", Objects.toString(rs.getString("description"), ""));
               m.put("modules", mods);
               m.put(
@@ -190,6 +191,27 @@ public class PracticeApi {
     return writeTest(in);
   }
 
+  private static final String MONTHS =
+      "(jan|january|feb|february|mar|march|apr|april|may|jun|june|jul|july|aug|august|sep|sept|september|oct|october|nov|november|dec|december)";
+  private static final java.util.regex.Pattern SITTING =
+      java.util.regex.Pattern.compile(
+          "(?i)((^|[^a-z])"
+              + MONTHS
+              + "[ ._-]*20\\d\\d(\\D|$))|((^|\\D)20\\d\\d[ ._-]*"
+              + MONTHS
+              + "([^a-z]|$))");
+
+  /**
+   * Package 2 holds tests named after a sitting, such as "Aug 2024"; a manifest may also name the
+   * package.
+   */
+  static int packageOf(String name, Object requested) {
+    if (requested == null) return SITTING.matcher(name).find() ? 2 : 1;
+    if (requested instanceof Number n && (n.intValue() == 1 || n.intValue() == 2))
+      return n.intValue();
+    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A test package must be 1 or 2");
+  }
+
   Map<String, Object> writeTest(Map<String, Object> in) {
     String name = Objects.toString(in.get("name"), "").trim();
     if (name.isEmpty() || name.length() > 200)
@@ -235,13 +257,15 @@ public class PracticeApi {
             + UUID.randomUUID().toString().substring(0, 8);
     String description = Objects.toString(in.get("description"), "");
     if (description.length() > 1000) throw bad("The description is too long");
+    int testPackage = packageOf(name, in.get("package"));
     long testId =
         JdbcInserts.id(
             db,
-            "insert into pt_tests(slug,name,description) values(?,?,?)",
+            "insert into pt_tests(slug,name,description,package_no) values(?,?,?,?)",
             slug,
             name,
-            description);
+            description,
+            testPackage);
     for (int i = 0; i < plan.size(); i++) {
       var m = plan.get(i);
       long mid =
@@ -916,7 +940,7 @@ public class PracticeApi {
     var best = new LinkedHashMap<Long, Map<String, Object>>();
     for (var r :
         db.queryForList(
-            "select a.id,a.user_id,u.name from pt_attempts a join users u on u.id=a.user_id where a.test_id=? and a.status='COMPLETED' and u.status='ACTIVE' and u.roles like '%STUDENT%'",
+            "select a.id,a.user_id,u.name from pt_attempts a join users u on u.id=a.user_id where a.test_id=? and a.status='COMPLETED' and u.status='ACTIVE' and u.roles like '%STUDENT%' and u.roles not like '%TRIAL%'",
             tid)) {
       var mods = score(((Number) r.get("id")).longValue(), false);
       if (mods.size() < nMods

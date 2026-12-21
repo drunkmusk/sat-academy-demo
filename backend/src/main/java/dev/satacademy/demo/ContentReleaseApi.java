@@ -109,8 +109,20 @@ class ContentReleaseApi {
       if (!digest.equals(previous.get("digest")))
         throw new ResponseStatusException(
             HttpStatus.CONFLICT, "This release ID was already used for different content");
-      return result(
-          id, ((Number) previous.get("bank_id")).longValue(), (Long) previous.get("test_id"), true);
+      var again =
+          result(
+              id,
+              ((Number) previous.get("bank_id")).longValue(),
+              (Long) previous.get("test_id"),
+              true);
+      if (previous.get("test_id") != null)
+        again.put(
+            "testPackage",
+            db.queryForObject(
+                "select package_no from pt_tests where id=?",
+                Integer.class,
+                previous.get("test_id")));
+      return again;
     }
     long bankId = releaseBank(name, description, hasTest);
     var validation = banks.importQuestions(bankId, true, questions);
@@ -132,7 +144,11 @@ class ContentReleaseApi {
     }
     if (dryRun) {
       TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-      return Map.of("validated", true, "questionCount", questions.size());
+      var checked = new LinkedHashMap<String, Object>();
+      checked.put("validated", true);
+      checked.put("questionCount", questions.size());
+      if (hasTest) checked.put("testPackage", testPackage(test));
+      return checked;
     }
     db.update(
         "insert into content_releases(release_id,digest,bank_id,test_id) values(?,?,?,?)",
@@ -145,7 +161,14 @@ class ContentReleaseApi {
         .addKeyValue("questions", questions.size())
         .addKeyValue("test", hasTest)
         .log("Content released");
-    return result(id, bankId, testId, false);
+    var response = result(id, bankId, testId, false);
+    if (hasTest) response.put("testPackage", testPackage(test));
+    return response;
+  }
+
+  private static int testPackage(JsonNode test) {
+    Object requested = test.hasNonNull("package") ? test.path("package").numberValue() : null;
+    return PracticeApi.packageOf(test.path("name").asText("").strip(), requested);
   }
 
   private long releaseBank(String name, String description, boolean hidden) {
