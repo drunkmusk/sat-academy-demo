@@ -1,32 +1,55 @@
 "use client";
+// Every stylesheet is imported here, in this order, so that loading screens later cannot change which rule wins.
+// app-glass.css stays last: it layers the Charcoal Glass look over the shell and page styles above.
+import "./account/account.css";
+import "./tests/tests.css";
+import "./qbank/qbank.css";
+import "./shared/qcontent.css";
+import "./practice/practice.css";
+import "./practice/leaderboard.css";
+import "./books/books.css";
+import "./recordings/recordings.css";
+import "./landing/landing.css";
+import "./fonts.css";
+import "./tokens.css";
+import "./landing/home.css";
+import "./auth/login.css";
+import "./messages/chat.css";
+import "./shared/calendar.css";
+import "./assignments/assignments.css";
+import "./finance/finance.css";
+import "./overview/overview.css";
+import "./attendance/attendance.css";
+import "./home/home.css";
+import "./shell/shell.css";
+import "./app-glass.css";
 import { resetSessionKey } from "./shared/http";
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import QBank from "./qbank/QBankApp";
-import Practice from "./practice/PracticeApp";
-import Books from "./books/BooksApp";
-import Recordings from "./recordings/RecordingsApp";
+import { Fragment, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { API } from "./config";
 import Landing from "./landing/Landing";
 import Login from "./auth/Login";
+import screen from "./shared/screen";
 import Logo from "./brand/Logo";
 import ProfileMenu from "./shell/ProfileMenu";
-import AccountPage from "./account/AccountPage";
-import People from "./people/PeopleApp";
-import Chat from "./messages/Chat";
-import HomeworkApp from "./assignments/Assignments";
-import FinancePage from "./finance/Finance";
 import InstallHint from "./shell/InstallHint";
-import OverviewPage from "./overview/Overview";
-import AttendancePage from "./attendance/Attendance";
 import { ChatToasts, chatState, openRoomEvent, useChatAlerts } from "./messages/alerts";
 import { api, type Person } from "./account/lib";
-import CompleteProfile from "./account/CompleteProfile";
-import { StudentHome } from "./home/Home";
 import { resyncPush, registerWorker } from "./shared/push";
 import { isOwnBack } from "./shared/useBackLayer";
-import "./shell/shell.css";
-import "./tokens.css";
-import "./app-glass.css"; // last on purpose: it layers the Charcoal Glass look over the shell and page styles above
+// The signed-in screens are downloaded only when someone opens them, so the home page stays small.
+const QBank = screen(() => import("./qbank/QBankApp"));
+const Practice = screen(() => import("./practice/PracticeApp"));
+const Books = screen(() => import("./books/BooksApp"));
+const Recordings = screen(() => import("./recordings/RecordingsApp"));
+const AccountPage = screen(() => import("./account/AccountPage"));
+const People = screen(() => import("./people/PeopleApp"));
+const Chat = screen(() => import("./messages/Chat"));
+const HomeworkApp = screen(() => import("./assignments/Assignments"));
+const FinancePage = screen(() => import("./finance/Finance"));
+const OverviewPage = screen(() => import("./overview/Overview"));
+const AttendancePage = screen(() => import("./attendance/Attendance"));
+const CompleteProfile = screen(() => import("./account/CompleteProfile"));
+const StudentHome = screen(() => import("./home/Home").then((m) => ({ default: m.StudentHome })));
 type User = {
   id: number;
   name: string;
@@ -434,15 +457,17 @@ export default function Home() {
   };
   if (meInfo && !meInfo.profileComplete)
     return (
-      <CompleteProfile
-        token={token}
-        me={meInfo}
-        onDone={() => {
-          load();
-          refreshMe();
-        }}
-        onLogout={logout}
-      />
+      <Suspense fallback={null}>
+        <CompleteProfile
+          token={token}
+          me={meInfo}
+          onDone={() => {
+            load();
+            refreshMe();
+          }}
+          onLogout={logout}
+        />
+      </Suspense>
     );
   const goTo = (v: string, arg?: { id?: number; skills?: string[]; status?: string[]; tab?: string }) => {
     if (v === "overview") v = "home";
@@ -483,71 +508,78 @@ export default function Home() {
   }
   const views = (
     <>
-      {view === "home" &&
-        (studentOnly ? (
-          <StudentHome token={token} name={data.user.name} go={goTo} testsOnly={data.testsOnly} />
-        ) : (
-          <OverviewPage token={token} user={data.user} go={goTo} />
-        ))}
-      {view === "account" && (
-        <AccountPage
-          token={token}
-          go={goTo}
-          testsOnly={data.testsOnly}
-          onChanged={() => {
-            load();
-            refreshMe();
-          }}
-        />
-      )}
-      {view === "people" && !studentOnly && (
-        <People token={token} user={data.user} go={goTo} openReq={deep?.view === "people" ? deep : null} />
-      )}
-      {view === "inbox" && (
-        <Chat
-          token={token}
-          user={data.user}
-          withId={deep?.view === "inbox" ? deep.id : undefined}
-          onRead={refreshUnread}
-          onOpenBook={(id: number) => goTo("books", { id })}
-          onOpenTest={(id: number) => goTo("practice", { id })}
-          onOpenResult={(id: number) => goTo("practice", { id, tab: "result" })}
-        />
-      )}
-      {view === "attendance" && !studentOnly && (
-        <AttendancePage token={token} user={data.user} go={goTo} openReq={deep?.view === "attendance" ? deep : null} />
-      )}{" "}
-      {view === "finance" && !studentOnly && (
-        <FinancePage token={token} user={data.user} go={goTo} auto={deep?.view === "finance" ? deep : null} />
-      )}{" "}
-      {view === "assignments" && (
-        <HomeworkApp token={token} user={data.user} go={goTo} auto={deep?.view === "assignments" ? deep : null} />
-      )}{" "}
-      {view === "qbank" && (
-        <QBank
-          token={token}
-          user={data.user}
-          auto={deep?.view === "qbank" ? deep : null}
-          onAuto={() => setDeep(null)}
-        />
-      )}
-      {view === "practice" && (
-        <Practice
-          token={token}
-          user={data.user}
-          auto={deep?.view === "practice" ? deep : null}
-          onAuto={() => setDeep(null)}
-        />
-      )}
-      {view === "books" && (
-        <Books
-          token={token}
-          user={data.user}
-          autoOpen={deep?.view === "books" ? deep.id : undefined}
-          onOpened={() => setDeep(null)}
-        />
-      )}
-      {view === "recordings" && <Recordings token={token} user={data.user} />}
+      <Suspense fallback={<div className="empty">Loading…</div>}>
+        {view === "home" &&
+          (studentOnly ? (
+            <StudentHome token={token} name={data.user.name} go={goTo} testsOnly={data.testsOnly} />
+          ) : (
+            <OverviewPage token={token} user={data.user} go={goTo} />
+          ))}
+        {view === "account" && (
+          <AccountPage
+            token={token}
+            go={goTo}
+            testsOnly={data.testsOnly}
+            onChanged={() => {
+              load();
+              refreshMe();
+            }}
+          />
+        )}
+        {view === "people" && !studentOnly && (
+          <People token={token} user={data.user} go={goTo} openReq={deep?.view === "people" ? deep : null} />
+        )}
+        {view === "inbox" && (
+          <Chat
+            token={token}
+            user={data.user}
+            withId={deep?.view === "inbox" ? deep.id : undefined}
+            onRead={refreshUnread}
+            onOpenBook={(id: number) => goTo("books", { id })}
+            onOpenTest={(id: number) => goTo("practice", { id })}
+            onOpenResult={(id: number) => goTo("practice", { id, tab: "result" })}
+          />
+        )}
+        {view === "attendance" && !studentOnly && (
+          <AttendancePage
+            token={token}
+            user={data.user}
+            go={goTo}
+            openReq={deep?.view === "attendance" ? deep : null}
+          />
+        )}{" "}
+        {view === "finance" && !studentOnly && (
+          <FinancePage token={token} user={data.user} go={goTo} auto={deep?.view === "finance" ? deep : null} />
+        )}{" "}
+        {view === "assignments" && (
+          <HomeworkApp token={token} user={data.user} go={goTo} auto={deep?.view === "assignments" ? deep : null} />
+        )}{" "}
+        {view === "qbank" && (
+          <QBank
+            token={token}
+            user={data.user}
+            auto={deep?.view === "qbank" ? deep : null}
+            onAuto={() => setDeep(null)}
+          />
+        )}
+        {view === "practice" && (
+          <Practice
+            token={token}
+            user={data.user}
+            auto={deep?.view === "practice" ? deep : null}
+            onAuto={() => setDeep(null)}
+          />
+        )}
+        {view === "books" && (
+          <Books
+            token={token}
+            user={data.user}
+            autoOpen={deep?.view === "books" ? deep.id : undefined}
+            onOpened={() => setDeep(null)}
+          />
+        )}
+        {view === "recordings" && <Recordings token={token} user={data.user} />}
+      </Suspense>
       <InstallHint />
       <ChatToasts
         toasts={toasts}
