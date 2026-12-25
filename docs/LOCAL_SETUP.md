@@ -35,6 +35,8 @@ The frontend proxies `/api` to `http://localhost:8080`. To use another backend p
 
 The Desmos calculator needs an API key, and none ships with this repository. Without one the calculator window explains how to enable it. To use it, get a key from Desmos and run the frontend with `NEXT_PUBLIC_DESMOS_API_KEY` set (it is read at build time).
 
+The sign-in box can offer these accounts as one-click buttons: start the dev server with `NEXT_PUBLIC_SHOW_DEMO=1`. This works only in development; a production build leaves the list out whatever the setting.
+
 ## Functional modules
 
 - Public homepage and login

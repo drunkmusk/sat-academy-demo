@@ -1,0 +1,250 @@
+/* The estimated score on the results screen. Uses the Charcoal Glass tokens, so it looks the same for students,
+   staff and free-test visitors. */
+.sv-card {
+  display: grid;
+  gap: 1.25rem 2rem;
+  margin: 0 0 1.25rem;
+  padding: 1.5rem;
+  border-radius: 20px;
+  background: var(--cg-charcoal-deep);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.sv-card.two {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+.sv-card small {
+  display: block;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+.sv-main strong {
+  display: block;
+  margin-top: 0.25rem;
+  font: 600 clamp(2.5rem, 1.6rem + 3vw, 3.5rem) / 1.1 var(--cg-font-serif);
+  color: var(--cg-gold-bright);
+}
+.sv-main p {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+.sv-main dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0.875rem 0 0;
+}
+.sv-main dl div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.sv-main dt {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+.sv-main dd {
+  margin: 0;
+  font-weight: 700;
+}
+.sv-dist {
+  margin: 0;
+  min-width: 0;
+}
+.sv-dist figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+.sv-dist figcaption b {
+  color: #fff;
+}
+.sv-plot {
+  position: relative;
+  height: 108px;
+  margin: 0.5rem 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+.sv-bars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.sv-bars span {
+  position: relative;
+  align-self: end;
+  margin-inline: 4px;
+  border-radius: 5px 5px 0 0;
+  background: rgba(255, 255, 255, 0.16);
+}
+.sv-bars em {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.6875rem;
+  font-style: normal;
+}
+.sv-band,
+.sv-avg,
+.sv-point {
+  position: absolute;
+  pointer-events: none;
+}
+.sv-band {
+  inset-block: 0;
+  background: rgba(195, 145, 58, 0.22);
+  border-inline: 1px solid var(--cg-gold);
+}
+.sv-avg {
+  inset-block: 8px 0;
+  border-left: 1px dashed rgba(255, 255, 255, 0.55);
+}
+.sv-point {
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--cg-charcoal-deep);
+  border-radius: 50%;
+  background: var(--cg-gold-bright);
+  transform: translateX(-50%);
+}
+.sv-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-size: 0.6875rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+.sv-secs,
+.sv-note {
+  grid-column: 1/-1;
+}
+.sv-secs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sv-secs li {
+  flex: 1;
+  min-width: 12rem;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.sv-secs b {
+  display: block;
+  font: 600 1.875rem/1.2 var(--cg-font-serif);
+}
+.sv-secs span {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+.sv-note {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---------- planner, tables and method ---------- */
+.sv-plan details + details {
+  border-top: 1px solid var(--cg-border);
+}
+.sv-plan summary {
+  min-height: 44px;
+  padding: 0.625rem 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sv-plan details > p,
+.sv-plan li {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--cg-ink-soft);
+}
+.sv-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+.sv-goal select {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--cg-border);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+}
+.sv-plan table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.sv-plan caption {
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+  text-align: left;
+}
+.sv-plan th,
+.sv-plan td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--cg-border);
+}
+.sv-plan thead th {
+  font-size: 0.75rem;
+  color: var(--cg-ink-soft);
+}
+.sv-plan .sv-scroll tbody th,
+.sv-plan .sv-scroll tbody td {
+  white-space: nowrap;
+}
+.sv-plan .sv-scroll th,
+.sv-plan .sv-scroll td {
+  padding-inline: 0.5rem;
+}
+.sv-plan tr.mine {
+  background: #f3e6c9;
+}
+.sv-tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.sv-scroll {
+  max-height: 22rem;
+  overflow: auto;
+  border: 1px solid var(--cg-border);
+  border-radius: 14px;
+}
+
+.sv-card.fresh {
+  animation: fxRise 0.3s var(--ease-out) both;
+}
+@media (max-width: 700px) {
+  .sv-card,
+  .sv-card.two {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.25rem 1.125rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-card.fresh {
+    animation-name: fxFade;
+  }
+}

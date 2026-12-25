@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { api, Avatar, Err, Field, Modal, type Person } from "../account/lib";
+import { Icon } from "../staff/icons";
+import Layer from "./Layer";
 
 export type Group = {
   id: number;
@@ -24,7 +26,8 @@ export default function GroupsPanel({
   isAdmin: boolean;
   students: Person[];
   flash: (m: string) => void;
-  onAssign: (groupId: number) => void;
+  /** Left out where assignments are not offered (tests-only mode). */
+  onAssign?: (groupId: number) => void;
 }) {
   const [groups, setGroups] = useState<Group[] | null>(null),
     [err, setErr] = useState(""),
@@ -34,7 +37,7 @@ export default function GroupsPanel({
       setGroups(await api<Group[]>(token, "/grp"));
       setErr("");
     } catch (e: any) {
-      setErr(e.message);
+      setErr(e instanceof TypeError ? "Could not reach the server. Check your connection and try again." : e.message);
       setGroups([]);
     }
   }, [token]);
@@ -44,65 +47,130 @@ export default function GroupsPanel({
   return (
     <div className="gp">
       <div className="gp-head">
-        <p className="ac-muted" style={{ margin: 0 }}>
+        <p className="ac-muted">
           Put students in a group once, then message them or give them homework together. A student can be in several
           groups.
         </p>
-        <button className="primary" onClick={() => setEdit("new")}>
-          ＋ New group
+        <button type="button" className="primary pp-btn" onClick={() => setEdit("new")}>
+          <Icon name="plus" size={18} />
+          New group
         </button>
       </div>
-      <Err msg={err} />
-      {groups === null && <div className="ac-empty">Loading…</div>}
-      {groups && !groups.length && !err && (
-        <div className="ac-empty">
-          <b>No groups yet</b>Create one, for example “Saturday class”, and choose its students.
+      {err && (
+        <div className="pp-error">
+          <Err msg={err} />
+          <button
+            type="button"
+            className="secondary pp-btn"
+            onClick={() => {
+              setGroups(null);
+              load();
+            }}
+          >
+            <Icon name="refresh" size={18} />
+            Try again
+          </button>
         </div>
       )}
-      <div className="gp-grid">
-        {groups?.map((g) => (
-          <article className="gp-card" key={g.id}>
-            <header>
-              <b>{g.name}</b>
-              <span className="gp-count">
-                {g.count} student{g.count === 1 ? "" : "s"}
-              </span>
-            </header>
-            {isAdmin && <small className="ac-muted">Owner: {g.ownerName}</small>}
-            <div className="gp-members">
-              {g.members.slice(0, 6).map((m) => (
-                <span key={m.id} title={m.name} className={m.active ? "" : "off"}>
-                  <Avatar name={m.name} size={30} />
-                </span>
-              ))}
-              {g.count > 6 && <span className="gp-more">+{g.count - 6}</span>}
-              {!g.count && <em className="ac-muted">No students yet</em>}
+      {groups === null && (
+        <div className="gp-grid" aria-busy="true">
+          <span className="pp-sr">Loading…</span>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="gp-card gp-skel" aria-hidden>
+              <i />
+              <i />
+              <i />
             </div>
-            <footer>
-              <button className="secondary" onClick={() => onAssign(g.id)} disabled={!g.count}>
-                Assign work
-              </button>
-              {g.canEdit && (
-                <button className="secondary" onClick={() => setEdit(g)}>
-                  Edit
-                </button>
+          ))}
+        </div>
+      )}
+      {groups && !groups.length && !err && (
+        <div className="pp-empty">
+          <Icon name="people" size={28} />
+          <b>No groups yet</b>
+          <p>Create one, for example “Saturday class”, and choose its students.</p>
+        </div>
+      )}
+      {!!groups?.length && (
+        <ul className="gp-grid">
+          {groups.map((g) => (
+            <li className="gp-card" key={g.id}>
+              <header>
+                <h3>{g.name}</h3>
+                <p>
+                  {g.count} student{g.count === 1 ? "" : "s"}
+                  {isAdmin && ` · Owner: ${g.ownerName}`}
+                </p>
+              </header>
+              {g.count ? (
+                <ul className="gp-members" aria-label={`Students in ${g.name}`}>
+                  {g.members.slice(0, 4).map((m) => (
+                    <li key={m.id} className={m.active ? undefined : "off"}>
+                      <Avatar name={m.name} size={24} />
+                      <span>
+                        {m.name}
+                        {!m.active && " (inactive)"}
+                      </span>
+                    </li>
+                  ))}
+                  {g.members.length > 4 && (
+                    <li
+                      className="gp-more"
+                      title={g.members
+                        .slice(4)
+                        .map((m) => m.name)
+                        .join(", ")}
+                    >
+                      +{g.members.length - 4} more
+                    </li>
+                  )}
+                </ul>
+              ) : (
+                <p className="gp-none">No students yet</p>
               )}
-            </footer>
-          </article>
-        ))}
-      </div>
+              <footer>
+                {onAssign && (
+                  <button
+                    type="button"
+                    className="secondary pp-btn"
+                    onClick={() => onAssign(g.id)}
+                    disabled={!g.count}
+                    title={g.count ? undefined : "Add students first"}
+                  >
+                    <Icon name="assignments" size={18} />
+                    Assign work
+                  </button>
+                )}
+                {g.canEdit && (
+                  <button
+                    type="button"
+                    className="secondary pp-btn"
+                    aria-label={`Edit ${g.name}`}
+                    onClick={() => setEdit(g)}
+                  >
+                    <Icon name="edit" size={18} />
+                    Edit
+                  </button>
+                )}
+              </footer>
+            </li>
+          ))}
+        </ul>
+      )}
       {edit && (
-        <Editor
-          token={token}
-          group={edit === "new" ? null : edit}
-          students={students}
-          onClose={() => setEdit(null)}
-          onSaved={(m) => {
-            setEdit(null);
-            flash(m);
-            load();
-          }}
-        />
+        <Layer>
+          <Editor
+            token={token}
+            group={edit === "new" ? null : edit}
+            students={students}
+            onClose={() => setEdit(null)}
+            onSaved={(m) => {
+              setEdit(null);
+              flash(m);
+              load();
+            }}
+          />
+        </Layer>
       )}
     </div>
   );
@@ -163,32 +231,34 @@ function Editor({
           autoFocus
         />
       </Field>
-      <Field label={`Students (${sel.length} selected)`}>
-        <div>
-          <input
-            className="gp-search"
-            type="search"
-            placeholder="Search students"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            aria-label="Search students"
-          />
-          <div className="ac-picker" style={{ background: "#fff", maxHeight: 280 }}>
-            {list.map((s) => (
-              <label className="ac-pick" key={s.id}>
-                <input type="checkbox" checked={sel.includes(s.id)} onChange={() => toggle(s.id)} />
-                <Avatar name={s.name} size={30} />
-                <span>{s.name}</span>
-              </label>
-            ))}
-            {!list.length && (
-              <p className="ac-muted" style={{ padding: 10, margin: 0 }}>
-                {students.length ? "No student matches." : "You have no active students yet."}
-              </p>
-            )}
-          </div>
+      {/* a fieldset, not a <label>: each row below is already a label of its own */}
+      <fieldset className="gp-pickset">
+        <legend>
+          Students <span role="status">{sel.length} selected</span>
+        </legend>
+        <input
+          className="gp-search"
+          type="search"
+          placeholder="Search students"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          aria-label="Search students"
+        />
+        <div className="ac-picker gp-picker">
+          {list.map((s) => (
+            <label className="ac-pick" key={s.id}>
+              <input type="checkbox" checked={sel.includes(s.id)} onChange={() => toggle(s.id)} />
+              <Avatar name={s.name} size={30} />
+              <span>{s.name}</span>
+            </label>
+          ))}
+          {!list.length && (
+            <p className="ac-muted" style={{ padding: 10, margin: 0 }}>
+              {students.length ? "No student matches." : "You have no active students yet."}
+            </p>
+          )}
         </div>
-      </Field>
+      </fieldset>
       <Err msg={err} />
       <div className="ac-actions" style={{ justifyContent: "space-between" }}>
         {group ? (

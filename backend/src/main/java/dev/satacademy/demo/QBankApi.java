@@ -283,37 +283,6 @@ public class QBankApi {
    * working, they follow the question).
    */
   @org.springframework.transaction.annotation.Transactional
-  /**
-   * Admin: a hidden bank holds the questions of practice tests and is not shown in the Question
-   * Bank.
-   */
-  @PutMapping("/banks/{id}/hidden")
-  Map<String, Object> setHidden(
-      @RequestHeader(value = "Authorization", required = false) String a,
-      @PathVariable long id,
-      @RequestBody Map<String, Object> in) {
-    adminBank(a);
-    if (db.update(
-            "update qb_banks set hidden=? where id=?", Boolean.TRUE.equals(in.get("hidden")), id)
-        == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-    return Map.of("saved", true);
-  }
-
-  @PostMapping("/banks/{id}/move")
-  Map<String, Object> moveQuestions(
-      @RequestHeader(value = "Authorization", required = false) String a,
-      @PathVariable long id,
-      @RequestBody Map<String, Object> in) {
-    adminBank(a);
-    long to = ((Number) in.get("to")).longValue();
-    if (to == id) throw bad("Choose a different bank");
-    for (long b : new long[] {id, to})
-      if (db.queryForObject("select count(*) from qb_banks where id=?", Integer.class, b) == 0)
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Bank not found");
-    int n = db.update("update test_questions set bank_id=? where bank_id=?", to, id);
-    return Map.of("moved", n);
-  }
-
   @GetMapping("/taxonomy")
   Map<String, Object> taxonomy(
       @RequestHeader(value = "Authorization", required = false) String a,
@@ -951,8 +920,19 @@ public class QBankApi {
     var user = auth.require(a);
     if (auth.isStudent(user))
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only teachers can view reports");
+    boolean admin = ((List<?>) user.get("roles")).contains("ADMIN");
+    String own =
+        admin
+            ? ""
+            : " and exists(select 1 from teacher_students t where t.student_id=r.user_id and t.teacher_id=?)";
+    Object[] args =
+        admin
+            ? new Object[] {status}
+            : new Object[] {status, ((Number) user.get("id")).longValue()};
     return db.query(
-        "select r.id,r.question_id,r.category,r.note,r.status,r.created_at,u.name reporter,q.ordinal,q.skill from qb_reports r join users u on u.id=r.user_id join test_questions q on q.id=r.question_id where r.status=? order by r.created_at desc",
+        "select r.id,r.question_id,r.category,r.note,r.status,r.created_at,u.name reporter,q.ordinal,q.skill from qb_reports r join users u on u.id=r.user_id join test_questions q on q.id=r.question_id where r.status=?"
+            + own
+            + " order by r.created_at desc",
         (rs, n) -> {
           var m = new LinkedHashMap<String, Object>();
           m.put("id", rs.getLong("id"));
@@ -966,7 +946,7 @@ public class QBankApi {
           m.put("createdAt", rs.getTimestamp("created_at").toInstant().toString());
           return m;
         },
-        status);
+        args);
   }
 
   @PutMapping("/reports/{id}")
@@ -979,6 +959,17 @@ public class QBankApi {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only teachers can resolve reports");
     String st = Objects.toString(in.getOrDefault("status", "RESOLVED"));
     if (!Set.of("OPEN", "RESOLVED", "DISMISSED").contains(st)) throw bad("Unknown status");
+    if (!((List<?>) user.get("roles")).contains("ADMIN")) {
+      Integer own =
+          db.queryForObject(
+              "select count(*) from qb_reports r join teacher_students t on t.student_id=r.user_id where r.id=? and t.teacher_id=?",
+              Integer.class,
+              id,
+              ((Number) user.get("id")).longValue());
+      if (own == null || own == 0)
+        throw new ResponseStatusException(
+            HttpStatus.FORBIDDEN, "This is not your student's report");
+    }
     db.update("update qb_reports set status=? where id=?", st, id);
     return Map.of("saved", true);
   }

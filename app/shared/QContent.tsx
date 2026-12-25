@@ -104,26 +104,40 @@ export function Rationale({
   token,
   questionId,
   fallback,
+  labels,
 }: {
   token: string;
   questionId: number;
   fallback?: React.ReactNode;
+  /** When given, a request that fails (network or server error) shows a message and a retry button instead of the fallback. */
+  labels?: { fail: string; none: string; retry: string };
 }) {
   const [paras, setParas] = useState<Run[][] | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     let live = true;
     setParas(undefined);
+    setFailed(false);
     fetch(`${API}/tests/questions/${questionId}/rationale`, { headers: { Authorization: `Bearer ${token}` } })
       .then(async (r) => {
+        if (r.status === 404) {
+          if (live) setParas(null);
+          return;
+        }
         if (!r.ok) throw new Error();
         const d = await r.json();
         if (live) setParas(d.rationale);
       })
-      .catch(() => live && setParas(null));
+      .catch(() => {
+        if (!live) return;
+        setFailed(true);
+        setParas(null);
+      });
     return () => {
       live = false;
     };
-  }, [token, questionId]);
+  }, [token, questionId, tick]);
   if (paras === undefined)
     return (
       <div className="qc-skel" aria-busy>
@@ -132,7 +146,15 @@ export function Rationale({
         <i />
       </div>
     );
-  if (paras === null) return <>{fallback ?? <p className="ac-muted">No written explanation yet.</p>}</>;
+  if (paras === null && failed && labels)
+    return (
+      <div className="qc-retry" role="alert">
+        <p>{labels.fail}</p>
+        <button onClick={() => setTick((n) => n + 1)}>{labels.retry}</button>
+      </div>
+    );
+  if (paras === null)
+    return <>{fallback ?? <p className="ac-muted">{labels?.none ?? "No written explanation yet."}</p>}</>;
   return (
     <div className="qc-text qc-rationale">
       {paras.map((p, i) => (

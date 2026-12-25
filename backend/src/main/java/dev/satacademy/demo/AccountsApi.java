@@ -53,7 +53,10 @@ public class AccountsApi {
 
   private final CardVault vault;
 
-  public AccountsApi(JdbcTemplate db, AuthService auth, CardVault vault) {
+  private final AuditLog audit;
+
+  public AccountsApi(JdbcTemplate db, AuthService auth, CardVault vault, AuditLog audit) {
+    this.audit = audit;
     this.db = db;
     this.auth = auth;
     this.vault = vault;
@@ -89,6 +92,11 @@ public class AccountsApi {
 
   private ResponseStatusException forbid(String m) {
     return new ResponseStatusException(HttpStatus.FORBIDDEN, m);
+  }
+
+  /** A time for the screens: null when there is none, never 1 January 1970. */
+  private Long at(Object ts) {
+    return ts == null ? null : ((Timestamp) ts).getTime();
   }
 
   private long ms(Object ts) {
@@ -204,7 +212,7 @@ public class AccountsApi {
       db.update(
           "insert into student_scores(student_id,taken_on,kind,math_score,rw_score,total_score,note,created_by) values(?,?,?,?,?,?,?,?)",
           l,
-          Date.valueOf(LocalDate.now().minusDays(120)),
+          Date.valueOf(Academy.today().minusDays(120)),
           "DIAGNOSTIC",
           560,
           null,
@@ -214,7 +222,7 @@ public class AccountsApi {
       db.update(
           "insert into student_scores(student_id,taken_on,kind,math_score,rw_score,total_score,note,created_by) values(?,?,?,?,?,?,?,?)",
           l,
-          Date.valueOf(LocalDate.now().minusDays(60)),
+          Date.valueOf(Academy.today().minusDays(60)),
           "PRACTICE",
           620,
           null,
@@ -224,7 +232,7 @@ public class AccountsApi {
       db.update(
           "insert into student_scores(student_id,taken_on,kind,math_score,rw_score,total_score,note,created_by) values(?,?,?,?,?,?,?,?)",
           l,
-          Date.valueOf(LocalDate.now().minusDays(14)),
+          Date.valueOf(Academy.today().minusDays(14)),
           "PRACTICE",
           680,
           null,
@@ -269,9 +277,9 @@ public class AccountsApi {
     m.put("roles", Arrays.asList(roles.split(",")));
     m.put("role", role);
     m.put("status", r.get("status"));
-    m.put("createdAt", ms(r.get("created_at")));
-    m.put("lastLoginAt", ms(r.get("last_login_at")));
-    m.put("deactivatedAt", ms(r.get("deactivated_at")));
+    m.put("createdAt", at(r.get("created_at")));
+    m.put("lastLoginAt", at(r.get("last_login_at")));
+    m.put("deactivatedAt", at(r.get("deactivated_at")));
     m.put("mustChangePassword", Boolean.TRUE.equals(r.get("must_change_password")));
     m.put("activated", !Boolean.FALSE.equals(r.get("activated")));
     m.put(
@@ -308,7 +316,7 @@ public class AccountsApi {
               "select max(t) t from (select max(created_at) t from qb_attempts where user_id=? union all select max(started_at) from pt_attempts where user_id=?)",
               id,
               id);
-      m.put("lastPracticeAt", act.isEmpty() ? 0 : ms(act.get(0).get("t")));
+      m.put("lastPracticeAt", act.isEmpty() ? null : at(act.get(0).get("t")));
     } else {
       if (!testsOnly) {
         m.put("payCard", str(vault.decrypt(str(r.get("pay_card")))));
@@ -1133,7 +1141,7 @@ public class AccountsApi {
     } catch (Exception e) {
       throw bad("Choose the date the test was taken");
     }
-    if (d.isAfter(LocalDate.now())) throw bad("The date cannot be in the future");
+    if (d.isAfter(Academy.today())) throw bad("The date cannot be in the future");
     db.update(
         "insert into student_scores(student_id,taken_on,kind,math_score,rw_score,total_score,note,created_by) values(?,?,?,?,?,?,?,?)",
         id,
@@ -1163,11 +1171,25 @@ public class AccountsApi {
   Map<String, Object> delScore(
       @RequestHeader(value = "Authorization", required = false) String a, @PathVariable long id) {
     var u = staffOnly(a);
-    var r = db.queryForList("select student_id from student_scores where id=?", id);
+    var r =
+        db.queryForList(
+            "select student_id,taken_on,total_score from student_scores where id=?", id);
     if (r.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     long sid = ((Number) r.get(0).get("student_id")).longValue();
     canManage(u, sid);
     db.update("delete from student_scores where id=?", id);
+    audit.record(
+        "SCORE_DELETED",
+        "score="
+            + id
+            + " student="
+            + sid
+            + " takenOn="
+            + r.get(0).get("taken_on")
+            + " total="
+            + r.get(0).get("total_score")
+            + " by="
+            + uid(u));
     return Map.of("scores", scores(sid));
   }
 
@@ -1175,18 +1197,13 @@ public class AccountsApi {
   @GetMapping("/books/share-counts")
   Map<Long, Integer> shareCounts(
       @RequestHeader(value = "Authorization", required = false) String a) {
-    staffOnly(a);
-    var m = new LinkedHashMap<Long, Integer>();
-    for (var r : db.queryForList("select book_id,count(*) c from book_shares group by book_id"))
-      m.put(((Number) r.get("book_id")).longValue(), ((Number) r.get("c")).intValue());
-    return m;
+    return visibleShareCounts(staffOnly(a), "book_shares", "book_id");
   }
 
   @GetMapping("/books/{id}/shares")
   List<Long> shares(
       @RequestHeader(value = "Authorization", required = false) String a, @PathVariable long id) {
-    var u = staffOnly(a);
-    return db.queryForList("select user_id from book_shares where book_id=?", Long.class, id);
+    return visibleShares(staffOnly(a), "book_shares", "book_id", id);
   }
 
   /**
@@ -1209,20 +1226,13 @@ public class AccountsApi {
   @GetMapping("/book-folders/share-counts")
   Map<Long, Integer> folderShareCounts(
       @RequestHeader(value = "Authorization", required = false) String a) {
-    staffOnly(a);
-    var m = new LinkedHashMap<Long, Integer>();
-    for (var r :
-        db.queryForList("select folder_id,count(*) c from book_folder_shares group by folder_id"))
-      m.put(((Number) r.get("folder_id")).longValue(), ((Number) r.get("c")).intValue());
-    return m;
+    return visibleShareCounts(staffOnly(a), "book_folder_shares", "folder_id");
   }
 
   @GetMapping("/book-folders/{id}/shares")
   List<Long> folderShares(
       @RequestHeader(value = "Authorization", required = false) String a, @PathVariable long id) {
-    staffOnly(a);
-    return db.queryForList(
-        "select user_id from book_folder_shares where folder_id=?", Long.class, id);
+    return visibleShares(staffOnly(a), "book_folder_shares", "folder_id", id);
   }
 
   /** Sharing a folder opens every book in it, including books added later. */
@@ -1243,21 +1253,13 @@ public class AccountsApi {
   @GetMapping("/recordings/share-counts")
   Map<Long, Integer> recordingShareCounts(
       @RequestHeader(value = "Authorization", required = false) String a) {
-    staffOnly(a);
-    var m = new LinkedHashMap<Long, Integer>();
-    for (var r :
-        db.queryForList(
-            "select recording_id,count(*) c from recording_shares group by recording_id"))
-      m.put(((Number) r.get("recording_id")).longValue(), ((Number) r.get("c")).intValue());
-    return m;
+    return visibleShareCounts(staffOnly(a), "recording_shares", "recording_id");
   }
 
   @GetMapping("/recordings/{id}/shares")
   List<Long> recordingShares(
       @RequestHeader(value = "Authorization", required = false) String a, @PathVariable long id) {
-    staffOnly(a);
-    return db.queryForList(
-        "select user_id from recording_shares where recording_id=?", Long.class, id);
+    return visibleShares(staffOnly(a), "recording_shares", "recording_id", id);
   }
 
   @Transactional
@@ -1273,6 +1275,32 @@ public class AccountsApi {
     return replaceShares(u, "recording_shares", "recording_id", id, in);
   }
 
+  /** A teacher only learns about shares with their own students; an admin sees all of them. */
+  private List<Long> visibleShares(Map<String, Object> u, String table, String key, long id) {
+    String sql = "select s.user_id from " + table + " s where s." + key + "=?";
+    if (admin(u)) return db.queryForList(sql, Long.class, id);
+    return db.queryForList(
+        sql
+            + " and exists(select 1 from teacher_students t where t.teacher_id=? and t.student_id=s.user_id)",
+        Long.class,
+        id,
+        uid(u));
+  }
+
+  private Map<Long, Integer> visibleShareCounts(Map<String, Object> u, String table, String key) {
+    String own =
+        admin(u)
+            ? ""
+            : " where exists(select 1 from teacher_students t where t.teacher_id=? and t.student_id=s.user_id)";
+    String sql =
+        "select s." + key + " item,count(*) c from " + table + " s" + own + " group by s." + key;
+    var rows = admin(u) ? db.queryForList(sql) : db.queryForList(sql, uid(u));
+    var m = new LinkedHashMap<Long, Integer>();
+    for (var r : rows)
+      m.put(((Number) r.get("item")).longValue(), ((Number) r.get("c")).intValue());
+    return m;
+  }
+
   /**
    * Replaces the set of students an item (book or folder) is shared with. A teacher only changes
    * shares for their own students.
@@ -1284,7 +1312,7 @@ public class AccountsApi {
       want.add(((Number) o).longValue());
     for (long sid : want) {
       if (!"STUDENT".equals(primaryRole(str(userRow(sid).get("roles")))))
-        throw bad("Books can only be shared with students");
+        throw bad("Only students can be given access");
       if (!admin(u) && !teaches(uid(u), sid))
         throw forbid("You can only share with your own students");
     }
@@ -1377,7 +1405,7 @@ public class AccountsApi {
       m.put("withStatus", o.get("status"));
       m.put("unread", unread(cid, me));
       m.put("lastBody", last.isEmpty() ? "" : last.get(0).get("body"));
-      m.put("lastAt", last.isEmpty() ? 0 : ms(last.get(0).get("sent_at")));
+      m.put("lastAt", last.isEmpty() ? null : at(last.get(0).get("sent_at")));
       m.put(
           "lastMine", !last.isEmpty() && ((Number) last.get(0).get("sender_id")).longValue() == me);
       out.add(m);

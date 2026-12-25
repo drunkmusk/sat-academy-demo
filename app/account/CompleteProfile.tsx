@@ -1,4 +1,5 @@
 "use client";
+import { setUiLang, tr } from "../shared/ui-text";
 import { useState } from "react";
 import { api, Err, Field, PREFS, type Person } from "./lib";
 import Logo from "../brand/Logo";
@@ -26,6 +27,7 @@ export default function CompleteProfile({
   });
   const [busy, setBusy] = useState(false),
     [err, setErr] = useState("");
+  setUiLang(f.language); // the screen follows the language picked on it
   async function save() {
     setBusy(true);
     setErr("");
@@ -43,15 +45,15 @@ export default function CompleteProfile({
         <div style={{ marginBottom: 14 }}>
           <Logo compact />
         </div>
-        <h1>One more step, {me.name.split(" ")[0]}</h1>
+        <h1>{tr("One more step, {name}", { name: me.name.split(" ")[0] })}</h1>
         <p className="ac-muted" style={{ fontSize: 15, marginTop: 0 }}>
-          Please confirm how your teachers can reach you. You can change this later in My account.
+          {tr("Please confirm how your teachers can reach you. You can change this later in My account.")}
         </p>
         <Err msg={err} />
-        <Field label="Full name">
+        <Field label={tr("Full name")}>
           <input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoComplete="name" />
         </Field>
-        <Field label="Phone / WhatsApp" hint="Required">
+        <Field label={tr("Phone / WhatsApp")} hint={tr("Required")}>
           <input
             value={f.phone}
             onChange={(e) => setF({ ...f, phone: e.target.value })}
@@ -62,7 +64,7 @@ export default function CompleteProfile({
           />
         </Field>
         <div className="ac-field">
-          <span>How should we contact you?</span>
+          <span>{tr("How should we contact you?")}</span>
           <div className="ac-seg block">
             {Object.entries(PREFS).map(([k, v]) => (
               <button
@@ -71,12 +73,12 @@ export default function CompleteProfile({
                 className={f.contactPref === k ? "on" : ""}
                 onClick={() => setF({ ...f, contactPref: k })}
               >
-                {v}
+                {tr(v)}
               </button>
             ))}
           </div>
         </div>
-        <Field label="Language">
+        <Field label={tr("Language")}>
           <select value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })}>
             <option value="EN">English</option>
             <option value="HY">Հայերեն</option>
@@ -86,20 +88,20 @@ export default function CompleteProfile({
         {me.role === "STUDENT" && (
           <div className="ac-sec" style={{ background: "var(--bg-soft)" }}>
             <h3>
-              Parent or guardian <small className="ac-muted">(optional)</small>
+              {tr("Parent or guardian")} <small className="ac-muted">{tr("(optional)")}</small>
             </h3>
-            <Field label="Name">
+            <Field label={tr("Name")}>
               <input value={f.guardianName} onChange={(e) => setF({ ...f, guardianName: e.target.value })} />
             </Field>
             <div className="ac-row2">
-              <Field label="Phone">
+              <Field label={tr("Phone")}>
                 <input
                   value={f.guardianPhone}
                   onChange={(e) => setF({ ...f, guardianPhone: e.target.value })}
                   inputMode="tel"
                 />
               </Field>
-              <Field label="Email">
+              <Field label={tr("Email")}>
                 <input
                   value={f.guardianEmail}
                   onChange={(e) => setF({ ...f, guardianEmail: e.target.value })}
@@ -111,10 +113,10 @@ export default function CompleteProfile({
         )}
         <div className="ac-actions" style={{ justifyContent: "space-between", marginTop: 16 }}>
           <button className="ac-link" onClick={onLogout}>
-            Log out
+            {tr("Log out")}
           </button>
           <button className="primary" disabled={busy || !f.phone.trim() || !f.name.trim()} onClick={save}>
-            {busy ? "Saving…" : "Save and continue"}
+            {busy ? tr("Saving…") : tr("Save and continue")}
           </button>
         </div>
       </section>

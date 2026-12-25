@@ -353,7 +353,7 @@ html:has(.gl) {
   isolation: isolate;
   background: var(--cg-charcoal);
   color: var(--cg-cream);
-  padding: 8.5rem var(--cg-s5) 6.5rem;
+  padding: 8.5rem var(--cg-s5) 4rem;
   overflow: hidden;
 }
 .gl-hero-glow {
@@ -364,14 +364,6 @@ html:has(.gl) {
   height: 120%;
   background: radial-gradient(closest-side, rgba(195, 145, 58, 0.28), rgba(195, 145, 58, 0) 70%);
   pointer-events: none;
-}
-.gl-hero::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: auto 0 0 0;
-  height: 40%;
-  background: linear-gradient(to top, rgba(31, 41, 40, 0.6), transparent);
 }
 .gl-hero-in {
   max-width: 1160px;
@@ -614,38 +606,18 @@ html:has(.gl) {
   color: rgba(244, 239, 228, 0.74);
 }
 
-/* ---------- Student results: a floating glass panel that overlaps the hero ---------- */
+/* ---------- Student results: the same charcoal band as the hero (no panel), the cream begins at the founder ---------- */
 .gl-results-wrap {
   position: relative;
-  z-index: 2;
-  margin-top: -3.5rem;
-  padding: 0 var(--cg-s5);
+  background: var(--cg-charcoal);
+  color: var(--cg-cream);
+  padding: 0 var(--cg-s5) var(--cg-s9);
 }
 .gl-results {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   max-width: 1160px;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: var(--cg-s7);
-  align-items: center;
-  padding: var(--cg-s8) var(--cg-s7);
-  border-radius: var(--cg-r-glass);
-  background: linear-gradient(150deg, #2c3837 0%, var(--cg-charcoal-deep) 70%);
-  border: 1px solid var(--cg-glass-border);
-  box-shadow: var(--cg-glass-edge), 0 40px 80px -40px rgba(31, 41, 40, 0.7);
-  color: var(--cg-cream);
-}
-.gl-results::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -40% auto auto -15%;
-  width: 60%;
-  height: 120%;
-  background: radial-gradient(closest-side, rgba(195, 145, 58, 0.2), transparent 70%);
+  padding-top: var(--cg-s8);
+  border-top: 1px solid rgba(244, 239, 228, 0.14);
 }
 .gl-res-intro .gl-kicker {
   color: var(--cg-gold-bright);
@@ -1617,12 +1589,16 @@ html:has(.gl) {
 /* ---------- Reveal on scroll (content stays visible without JavaScript) ---------- */
 .gl.js .rv {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 520ms var(--cg-ease), transform 520ms var(--cg-ease);
+  transform: translateY(8px);
+  transition: opacity 260ms var(--cg-ease), transform 260ms var(--cg-ease);
 }
 .gl.js .rv.in {
   opacity: 1;
   transform: none;
+}
+/* After a jump to a section nothing waits for a fade */
+.gl.jump .rv {
+  transition: none;
 }
 /* The maths panel slides in but never fades: a half-transparent panel lets whatever is behind it show through */
 .gl.js .gl-demo.rv {
@@ -1709,9 +1685,7 @@ html:has(.gl) {
     left: 2%;
   }
   .gl-results {
-    grid-template-columns: 1fr;
-    gap: var(--cg-s6);
-    padding: var(--cg-s7) var(--cg-s6);
+    padding-top: var(--cg-s7);
   }
   .gl-founder {
     grid-template-columns: 260px minmax(0, 1fr);
@@ -1777,7 +1751,7 @@ html:has(.gl) {
     padding: 0 var(--cg-s4);
   }
   .gl-hero {
-    padding: 6.5rem var(--cg-s4) 5.5rem;
+    padding: 6.5rem var(--cg-s4) 3rem;
   }
   .gl-paths {
     grid-template-columns: 1fr;
@@ -1801,11 +1775,10 @@ html:has(.gl) {
     border-top: 0;
   }
   .gl-results-wrap {
-    padding: 0 var(--cg-s3);
-    margin-top: -3rem;
+    padding: 0 var(--cg-s4) var(--cg-s8);
   }
   .gl-results {
-    padding: var(--cg-s6) var(--cg-s4);
+    padding-top: var(--cg-s6);
   }
   .gl-podium {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2173,16 +2146,16 @@ button.gl-opt {
     transform var(--cg-fast) var(--cg-ease),
     box-shadow var(--cg-fast) var(--cg-ease);
 }
-button.gl-opt:disabled {
+button.gl-opt[aria-disabled="true"] {
   cursor: default;
   opacity: 1;
 }
-button.gl-opt:not(:disabled):hover {
+button.gl-opt:not([aria-disabled="true"]):hover {
   border-color: var(--cg-charcoal);
   transform: translateX(3px);
   box-shadow: 0 6px 16px -10px rgba(31, 41, 40, 0.5);
 }
-button.gl-opt:not(:disabled):active {
+button.gl-opt:not([aria-disabled="true"]):active {
   transform: scale(0.99);
 }
 button.gl-opt:focus-visible,
@@ -2405,17 +2378,13 @@ button.gl-opt:focus-visible,
 }
 
 /* Results as one wide carousel (the score tiles are gone: each screenshot carries its own score) */
-.gl-results {
-  display: block;
-  padding-bottom: var(--cg-s7);
-}
 .gl-res-intro {
   max-width: 46rem;
   margin-bottom: var(--cg-s6);
 }
 .gl-marquee {
   position: relative;
-  margin: 0 calc(var(--cg-s7) * -1);
+  margin: 0 calc(var(--cg-s5) * -1);
 }
 .gl-marquee-track {
   padding: var(--cg-s5) 0 var(--cg-s4);
@@ -2496,10 +2465,10 @@ button.gl-opt:focus-visible,
     transform var(--cg-fast) var(--cg-ease);
 }
 .gl-mq-arrow.prev {
-  left: calc(var(--cg-s7) + 6px);
+  left: calc(var(--cg-s5) + 6px);
 }
 .gl-mq-arrow.next {
-  right: calc(var(--cg-s7) + 6px);
+  right: calc(var(--cg-s5) + 6px);
 }
 .gl-mq-arrow:hover {
   background: var(--cg-gold);
@@ -2583,4 +2552,188 @@ button.gl-opt:focus-visible,
 html:has(.gl-hero),
 body:has(.gl-hero) {
   background: var(--cg-charcoal-deep);
+}
+
+/* ---------- Language switch: the active language is always dark text on cream (hover, focus and just-clicked included) ---------- */
+.gl-lang button[aria-pressed="true"],
+.gl-lang button[aria-pressed="true"]:hover,
+.gl-lang button[aria-pressed="true"]:focus-visible,
+.gl-lang a[aria-current="true"],
+.gl-lang a[aria-current="true"]:hover,
+.gl-lang a[aria-current="true"]:focus-visible {
+  background: var(--cg-cream);
+  color: var(--cg-charcoal);
+}
+
+/* ---------- Phone header: every control stays inside the bar (checked at 340 to 479 px) ---------- */
+@media (max-width: 479px) {
+  .gl-header {
+    padding: 6px 6px 6px 8px;
+    gap: 4px;
+  }
+  .gl-header .logo.on-dark {
+    padding: 4px 6px;
+  }
+  .gl-header .logo img {
+    height: 22px !important;
+  }
+  .gl-actions {
+    gap: 4px;
+    min-width: 0;
+  }
+  .gl-lang {
+    padding: 2px;
+  }
+  .gl-lang a,
+  .gl-lang button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    min-height: 36px;
+    padding: 0 5px;
+  }
+  .gl-login {
+    padding: 0 10px;
+  }
+  /* Armenian and Russian set wider gaps on the bar; phones get the same tight spacing */
+  .gl:lang(hy) .gl-header,
+  .gl:lang(ru) .gl-header,
+  .gl:lang(hy) .gl-actions,
+  .gl:lang(ru) .gl-actions {
+    gap: 4px;
+  }
+}
+/* On the very narrowest phones the language switch moves into the menu panel instead of being squeezed */
+@media (max-width: 349px) {
+  .gl-lang-slot {
+    display: none;
+  }
+  .gl-mpanel-lang {
+    display: block;
+  }
+}
+
+/* ---------- Hero quiz: text for screen readers, focus target ---------- */
+.gl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.gl-quiz .gl-q:focus {
+  outline: none;
+}
+.gl-quiz .gl-q:focus-visible {
+  outline: 2px solid var(--cg-gold);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ---------- Carousel controls: pause / resume, keyboard skip link, report loading state ---------- */
+.gl-mq-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 44px;
+  margin-bottom: var(--cg-s2);
+}
+.gl-mq-pause {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--cg-cream);
+  background: rgba(244, 239, 228, 0.1);
+  border: 1px solid rgba(244, 239, 228, 0.28);
+  transition: background var(--cg-fast) var(--cg-ease);
+}
+.gl-mq-pause:hover {
+  background: var(--cg-gold);
+  color: var(--cg-ink);
+}
+.gl-mq-pause:focus-visible,
+.gl-mq-skip:focus-visible {
+  outline: 2px solid var(--cg-gold-bright);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-mq-pause {
+    display: none; /* nothing moves on its own, so there is nothing to pause */
+  }
+}
+.gl-mq-skip {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 50%;
+  margin-top: -20px;
+  padding: 10px 16px;
+  border-radius: var(--cg-r-pill);
+  background: var(--cg-gold);
+  color: var(--cg-ink);
+  font-size: var(--cg-text-sm);
+  font-weight: 700;
+  text-decoration: none;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.gl-mq-skip:focus {
+  clip-path: none;
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+.gl-viewer-img {
+  position: relative;
+}
+.gl-viewer-img > img {
+  grid-area: 1 / 1;
+}
+.gl-viewer-img > img:not(.gl-viewer-ph) {
+  opacity: 0;
+  transition: opacity 240ms var(--cg-ease);
+}
+.gl-viewer-img > img.is-ready {
+  opacity: 1;
+}
+.gl-viewer-ph {
+  filter: blur(2px);
+}
+.gl-viewer-load {
+  grid-area: 1 / 1;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+.gl-viewer-load i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(244, 239, 228, 0.35);
+  border-top-color: var(--cg-gold-bright);
+  animation: gl-spin 0.8s linear infinite;
+}
+@keyframes gl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-viewer-load i {
+    animation: none;
+  }
 }

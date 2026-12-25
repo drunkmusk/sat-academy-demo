@@ -18,6 +18,7 @@ export default function ProfileMenu({
   onLogout,
   onAccount,
   placement = "down",
+  labels = {},
 }: {
   name: string;
   role: string;
@@ -25,6 +26,8 @@ export default function ProfileMenu({
   onWebsite: () => void;
   onLogout: () => void;
   placement?: "down" | "up";
+  /** Menu text in the student's language; English when omitted (staff screens). */
+  labels?: { account?: string; install?: string; website?: string; logout?: string };
 }) {
   const [open, setOpen] = useState(false),
     [installable, setInstallable] = useState(false);
@@ -70,7 +73,7 @@ export default function ProfileMenu({
               onAccount();
             }}
           >
-            My account
+            {labels.account ?? "My account"}
           </button>
           {installable && (
             <button
@@ -80,7 +83,7 @@ export default function ProfileMenu({
                 window.dispatchEvent(new Event(SHOW_INSTALL));
               }}
             >
-              Add to Home Screen
+              {labels.install ?? "Add to Home Screen"}
             </button>
           )}
           <button
@@ -90,10 +93,10 @@ export default function ProfileMenu({
               onWebsite();
             }}
           >
-            Public website
+            {labels.website ?? "Public website"}
           </button>
           <button role="menuitem" className="danger" onClick={onLogout}>
-            Log out
+            {labels.logout ?? "Log out"}
           </button>
         </div>
       )}

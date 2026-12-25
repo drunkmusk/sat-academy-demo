@@ -139,11 +139,14 @@ public class GroupsApi {
   }
 
   /**
-   * Replaces the members the viewer is allowed to manage, leaving members of other teachers
-   * untouched.
+   * Replaces the members the viewer is allowed to manage, leaving members of other teachers and
+   * inactive students (whom the screen cannot list) untouched.
    */
   private void setMembers(Map<String, Object> u, long gid, Set<Long> want) {
-    for (var m : db.queryForList("select user_id from grp_members where group_id=?", gid)) {
+    for (var m :
+        db.queryForList(
+            "select m.user_id from grp_members m join users x on x.id=m.user_id where m.group_id=? and x.status='ACTIVE'",
+            gid)) {
       long id = ((Number) m.get("USER_ID")).longValue();
       if (!want.contains(id) && (admin(u) || teaches(uid(u), id)))
         db.update("delete from grp_members where group_id=? and user_id=?", gid, id);

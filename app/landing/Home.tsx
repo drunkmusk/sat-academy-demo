@@ -4,6 +4,8 @@ import "katex/dist/katex.min.css";
 import "../fonts.css";
 import "../tokens.css";
 import "./home.css";
+import "../motion.css";
+import { Glide } from "../shared/motion";
 import Logo from "../brand/Logo";
 import ChromeColor from "./ChromeColor";
 import MobileNav from "./MobileNav";
@@ -186,6 +188,9 @@ export function HomeBody({ lang, onTry }: { lang: Lang; onTry: () => void }) {
             copy={{
               title: h.results.title,
               carousel: h.results.carousel,
+              pause: h.results.pause,
+              play: h.results.play,
+              skip: h.results.skip,
               scoreName: h.results.scoreName,
               outOf: h.results.outOf,
               open: h.results.evidenceOpen,
@@ -275,6 +280,7 @@ export function HomeBody({ lang, onTry }: { lang: Lang; onTry: () => void }) {
           <div className="gl-domains rv">
             <h3>{h.method.domains}</h3>
             <ul>
+              <Glide hover="li" />
               {h.topics.map(([sym, t, d]) => (
                 <li key={t} title={d}>
                   <span className="gl-sym" dangerouslySetInnerHTML={{ __html: tex(SYM[sym] ?? sym) }} />

@@ -1,0 +1,524 @@
+/* ===== Phase 3F: Messages, account, notification settings, alerts in Charcoal Glass =====
+   Presentation only. Every rule is scoped to .stu-shell, so staff screens (which share these components and class names)
+   keep their existing look. No markup, behaviour or data changes depend on this file. */
+
+/* ---------- shared bits ---------- */
+.stu-shell .ac-card {
+  margin-top: 1rem;
+  padding: 1.5rem 1.625rem;
+  border: 1px solid var(--sd-line);
+  border-radius: var(--sd-radius);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(47, 59, 58, 0.05);
+}
+.stu-shell .ac-card > h2 {
+  font-size: 1.3125rem;
+  letter-spacing: -0.005em;
+}
+.stu-shell .ac-card > p.sub {
+  max-width: 52ch;
+  line-height: 1.5;
+}
+.stu-shell .ac-field > span {
+  color: var(--sd-text);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+.stu-shell .ac-field > span small,
+.stu-shell .ac-field small {
+  color: var(--sd-text-soft);
+}
+.stu-shell .ac-field input,
+.stu-shell .ac-field select,
+.stu-shell .ac-field textarea {
+  min-height: 2.75rem;
+  border: 1px solid var(--sd-line);
+  border-radius: 12px;
+  background: #fff;
+}
+.stu-shell .ac-field input[disabled] {
+  background: var(--sd-surface-soft);
+  color: var(--sd-text-soft);
+}
+.stu-shell .ac-field input:focus,
+.stu-shell .ac-field select:focus,
+.stu-shell .ac-field textarea:focus {
+  border-color: var(--sd-charcoal);
+  box-shadow: 0 0 0 3px rgba(195, 145, 58, 0.28);
+}
+.stu-shell .ac-seg {
+  border-radius: 999px;
+  border-color: var(--sd-line);
+  background: var(--sd-surface-soft);
+}
+.stu-shell .ac-seg button {
+  min-height: 2.5rem;
+  border-radius: 999px;
+}
+.stu-shell .ac-seg button.on {
+  background: var(--sd-charcoal);
+  color: #fff;
+  box-shadow: none;
+}
+.stu-shell .ac-actions .primary,
+.stu-shell .ac-card .primary {
+  min-height: 2.75rem;
+  border-radius: 999px;
+}
+.stu-shell .ac-card .secondary {
+  min-height: 2.5rem;
+  border-radius: 999px;
+}
+.stu-shell .ac-err {
+  border-radius: 12px;
+}
+.stu-shell .ac-pill.on {
+  background: var(--sd-correct-tint);
+  color: var(--sd-correct-ink);
+}
+.stu-shell .ac-role {
+  background: var(--sd-selected);
+  color: var(--sd-charcoal);
+}
+.stu-shell .ac-av {
+  background: var(--sd-charcoal);
+}
+.stu-shell .ac-av1 {
+  background: var(--sd-gold-deep);
+}
+.stu-shell .ac-modal {
+  border-radius: 24px;
+  border: 1px solid var(--sd-line);
+}
+.stu-shell .ac-back {
+  background: rgba(31, 40, 39, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+/* ---------- account page ---------- */
+.stu-shell .ac-page {
+  max-width: 62rem;
+}
+.stu-shell .ac-hero {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--sd-line);
+  border-radius: var(--sd-radius);
+  background: linear-gradient(135deg, var(--sd-charcoal-deep), var(--sd-charcoal));
+  color: #f4efe4;
+}
+.stu-shell .ac-hero h1 {
+  color: #fff;
+  margin: 0;
+}
+.stu-shell .ac-hero .meta,
+.stu-shell .ac-hero small,
+.stu-shell .ac-hero .ac-muted {
+  color: rgba(244, 239, 228, 0.82);
+}
+.stu-shell .ac-hero .ac-av {
+  background: var(--sd-gold);
+  color: var(--sd-charcoal-deep);
+}
+.stu-shell .ac-hero .ac-role {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f4efe4;
+}
+.stu-shell .ac-hero .ac-pill.on {
+  background: rgba(255, 255, 255, 0.14);
+  color: #bfe8d0;
+}
+.stu-shell .ac-teacher {
+  gap: 0.75rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--sd-line);
+  border-radius: 14px;
+  background: var(--sd-surface-soft);
+}
+
+/* ---------- notification settings ---------- */
+.stu-shell .ns-device {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--sd-line);
+  border-radius: 16px;
+  background: var(--sd-surface-soft);
+}
+.stu-shell .ns-device small {
+  color: var(--sd-text-soft);
+  line-height: 1.45;
+}
+.stu-shell .ns-grid {
+  border: 1px solid var(--sd-line);
+  border-radius: 16px;
+  background: #fff;
+}
+.stu-shell .ns-row {
+  border-top-color: var(--sd-line);
+}
+.stu-shell .ns-row.head {
+  background: var(--sd-surface-soft);
+  color: var(--sd-text-soft);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.stu-shell .ns-all {
+  background: var(--sd-surface-soft);
+}
+.stu-shell .ct-sw input:checked + i {
+  background: var(--sd-charcoal);
+}
+.stu-shell .ct-sw input:focus-visible + i {
+  outline: 2px solid var(--sd-gold);
+  outline-offset: 2px;
+}
+
+/* ---------- Messages ---------- */
+.stu-shell .ct-page {
+  max-width: 78rem;
+}
+.stu-shell .ct {
+  grid-template-columns: 22rem 1fr;
+  border: 1px solid var(--sd-line);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(47, 59, 58, 0.08);
+}
+.stu-shell .ct-list {
+  background: var(--sd-surface-soft);
+  border-right-color: var(--sd-line);
+}
+.stu-shell .ct-lhead h1 {
+  font-size: 1.625rem;
+  letter-spacing: -0.01em;
+}
+.stu-shell .ct-icon {
+  background: #fff;
+  border: 1px solid var(--sd-line);
+  color: var(--sd-charcoal);
+}
+.stu-shell .ct-icon:hover,
+.stu-shell .ct-icon.on {
+  background: var(--sd-selected);
+}
+.stu-shell .ct-search input,
+.stu-shell .ct-psearch {
+  border: 1px solid var(--sd-line);
+  background: #fff;
+  min-height: 2.5rem;
+}
+.stu-shell .ct-search input:focus,
+.stu-shell .ct-psearch:focus {
+  border-color: var(--sd-charcoal);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(195, 145, 58, 0.28);
+}
+.stu-shell .ct-row {
+  min-height: 3.75rem;
+  border-radius: 16px;
+}
+.stu-shell .ct-row:hover {
+  background: rgba(47, 59, 58, 0.06);
+}
+.stu-shell .ct-row.on {
+  background: var(--sd-charcoal);
+}
+.stu-shell .ct-badge {
+  background: var(--sd-gold);
+  color: var(--sd-charcoal-deep);
+}
+.stu-shell .ct-gav {
+  background: var(--sd-gold);
+  color: var(--sd-charcoal-deep);
+}
+.stu-shell .ct-main {
+  background: var(--sd-cream);
+}
+.stu-shell .ct-head {
+  background: #fff;
+  border-bottom-color: var(--sd-line);
+}
+.stu-shell .ct-hid b {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+}
+.stu-shell .ct-back {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--sd-charcoal);
+}
+.stu-shell .ct-msgs {
+  background: var(--sd-cream);
+}
+.stu-shell .ct-day span {
+  background: rgba(47, 59, 58, 0.62);
+  backdrop-filter: blur(4px);
+}
+.stu-shell .ct-bubble {
+  background: #fff;
+  border: 1px solid #e7e1d1;
+  box-shadow: none;
+  color: var(--sd-text);
+}
+.stu-shell .ct-line.mine .ct-bubble {
+  background: #ece3cb;
+  border-color: #dfd3b3;
+}
+.stu-shell .ct-line.mine .ct-meta {
+  color: #6b5f3f;
+}
+.stu-shell .ct-bubble.bare {
+  border: 0;
+  background: none !important;
+}
+.stu-shell .ct-bubble.del {
+  background: rgba(255, 255, 255, 0.55);
+  border-style: dashed;
+}
+.stu-shell .ct-bubble a {
+  color: #0f5a8f;
+}
+.stu-shell .ct-quote {
+  border-left-color: var(--sd-gold);
+  background: rgba(195, 145, 58, 0.14);
+}
+.stu-shell .ct-reacts button.mine {
+  background: var(--sd-gold-tint);
+}
+.stu-shell .ct-tick.seen {
+  color: var(--sd-correct);
+}
+.stu-shell .ct-unread {
+  color: var(--sd-warning);
+}
+.stu-shell .ct-compose {
+  background: #fff;
+  border-top-color: var(--sd-line);
+}
+.stu-shell .ct-row2 textarea {
+  border: 1px solid var(--sd-line);
+  background: var(--sd-surface-soft);
+}
+.stu-shell .ct-row2 textarea:focus {
+  outline: none;
+  border-color: var(--sd-charcoal);
+  box-shadow: 0 0 0 3px rgba(195, 145, 58, 0.28);
+  background: #fff;
+}
+.stu-shell .ct-send {
+  background: var(--sd-charcoal);
+  box-shadow: none;
+}
+.stu-shell .ct-send:disabled {
+  background: var(--sd-disabled-bg);
+  color: var(--sd-disabled-ink);
+}
+.stu-shell .ct-menu,
+.stu-shell .ct-attachmenu,
+.stu-shell .ct-alertmenu,
+.stu-shell .ct-panel {
+  border-radius: 18px;
+  border: 1px solid var(--sd-line);
+}
+.stu-shell .ct-toast {
+  border: 1px solid var(--sd-line);
+  border-radius: 18px;
+}
+.stu-shell .ct-empty b {
+  color: var(--sd-text);
+}
+.stu-shell .ct-empty-icon {
+  border: 1px solid var(--sd-line);
+  box-shadow: none;
+}
+.stu-shell .ct-down {
+  color: var(--sd-charcoal);
+  border: 1px solid var(--sd-line);
+}
+.stu-shell .ct-down em {
+  background: var(--sd-gold);
+  color: var(--sd-charcoal-deep);
+}
+
+/* cards inside messages (assignment and test-result cards) */
+.stu-shell .ct-hw small.k,
+.stu-shell .ct-res small.k {
+  color: var(--sd-warning);
+}
+.stu-shell .ct-hw .hw-item {
+  border: 1px solid var(--sd-line);
+  background: #fff;
+}
+.stu-shell .ct-hw .hw-donebtn {
+  border-color: var(--sd-charcoal);
+  color: var(--sd-charcoal);
+  background: #fff;
+}
+.stu-shell .ct-hw .hw-donebtn:hover {
+  background: var(--sd-selected);
+}
+.stu-shell .ct-res button {
+  border-color: var(--sd-charcoal);
+  color: var(--sd-charcoal);
+  background: #fff;
+}
+.stu-shell .ct-res button:hover {
+  background: var(--sd-selected);
+}
+.stu-shell .ct-book button,
+.stu-shell .ct-bcover {
+  background-color: var(--sd-charcoal);
+}
+
+@media (max-width: 900px) {
+  .stu-shell .ct {
+    grid-template-columns: 17rem 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .stu-shell .ct {
+    grid-template-columns: 1fr;
+    border-radius: 18px;
+  }
+  .stu-shell .ct-row {
+    min-height: 4rem;
+  }
+  .stu-shell .ac-hero {
+    padding: 1rem 1.125rem;
+  }
+  .stu-shell .ac-card {
+    padding: 1.25rem 1.125rem;
+  }
+}
+@media (max-width: 380px) {
+  .stu-shell .ac-seg button {
+    padding: 0.5rem 0.5rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Profile and Password sit side by side; the full-width notification card goes underneath, so there is no empty column. */
+.stu-shell .ac-grid2 {
+  grid-auto-flow: dense;
+  align-items: start;
+  gap: 0 1.125rem;
+}
+
+/* long group names must not push the time column out of the row or add a sideways scrollbar */
+.stu-shell .ct-rows {
+  overflow-x: hidden;
+}
+.stu-shell .ct-row {
+  min-width: 0;
+}
+.stu-shell .ct-rbody b .t {
+  flex: 1;
+  min-width: 0;
+}
+.stu-shell .ct-rbody b time {
+  flex: none;
+}
+.stu-shell .ct-rbody {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Armenian "Messages" is long: let the heading shrink instead of crowding the bell button */
+.stu-shell .ct-lhead h1 {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stu-shell .ct-lhead h1:lang(hy) {
+  font-size: 1.3125rem;
+}
+.stu-shell .ct-lhead {
+  gap: 0.5rem;
+}
+
+/* Tablets show the floating tab bar, so the chat card must end above it (phones measure it in script) */
+@media (min-width: 701px) and (max-width: 1023px) {
+  .stu-shell .ct {
+    height: calc(100dvh - 10.5rem);
+  }
+}
+
+/* score history */
+.stu-shell .ac-score {
+  border: 1px solid var(--sd-line);
+  background: var(--sd-surface-soft);
+  border-radius: 14px;
+}
+.stu-shell .ac-score .total strong {
+  color: var(--sd-charcoal);
+}
+.stu-shell .ac-score .up {
+  color: var(--sd-correct-ink);
+}
+.stu-shell .ac-score .down {
+  color: var(--sd-incorrect-ink);
+}
+.stu-shell .ac-trend .line {
+  stroke: var(--sd-charcoal);
+}
+.stu-shell .ac-trend .dot {
+  stroke: var(--sd-gold);
+}
+@media (max-width: 520px) {
+  .stu-shell .ac-score {
+    grid-template-columns: 1fr auto;
+  }
+  .stu-shell .ac-score .parts {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+/* Date separators stay in the flow. A sticky pill floated over the message text while scrolling. */
+.stu-shell .ct-day {
+  position: static;
+}
+/* Small phones: the composer must never be tight, whatever the language of the placeholder */
+@media (max-width: 380px) {
+  .stu-shell .ct-row2 textarea {
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .stu-shell .ct-row2 textarea::placeholder {
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 380px) {
+  .stu-shell .ct-compose {
+    padding-inline: 0.5rem;
+  }
+  .stu-shell .ct-row2 {
+    gap: 0.375rem;
+  }
+  .stu-shell .ct-row2 .ct-icon {
+    min-width: 2.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+  }
+  .stu-shell .ct-row2 .ct-send {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .stu-shell .ct-row2 textarea {
+    min-width: 0;
+  }
+}
+.stu-shell .ct-row2 textarea {
+  scrollbar-width: none;
+}
+.stu-shell .ct-row2 textarea::-webkit-scrollbar {
+  display: none;
+}
+
+.stu-shell .ac-grid2 > * {
+  min-width: 0;
+}

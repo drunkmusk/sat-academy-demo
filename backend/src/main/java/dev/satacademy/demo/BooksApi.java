@@ -88,7 +88,9 @@ public class BooksApi {
     return ((List<?>) user.get("roles")).contains("ADMIN");
   }
 
-  /** Rename a book (admins only) and/or move it into a folder (staff). */
+  /**
+   * Rename a book and/or move it into a folder. Admins only: a folder can open books to students.
+   */
   @PutMapping("/books/{id}")
   Map<String, Object> updateBook(
       @RequestHeader(value = "Authorization", required = false) String authz,
@@ -96,6 +98,8 @@ public class BooksApi {
       @RequestBody Map<String, Object> in) {
     var user = auth.require(authz);
     if (auth.isStudent(user)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    if (in.containsKey("folderId") && !isAdmin(user))
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only admins can move books");
     Integer exists = db.queryForObject("select count(*) from books where id=?", Integer.class, id);
     if (exists == null || exists == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     if (in.containsKey("title") || in.containsKey("description")) {
@@ -194,7 +198,8 @@ public class BooksApi {
       @RequestHeader(value = "Authorization", required = false) String authz,
       @PathVariable long id) {
     var user = auth.require(authz);
-    if (auth.isStudent(user)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    if (!isAdmin(user))
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only admins can delete folders");
     requireFolder(id);
     db.update("update books set folder_id=null where folder_id=?", id);
     db.update("delete from book_folder_shares where folder_id=?", id);
@@ -404,9 +409,8 @@ public class BooksApi {
       @RequestHeader(value = "Authorization", required = false) String authz, @PathVariable long id)
       throws IOException {
     var user = auth.require(authz);
-    if (auth.isStudent(user))
-      throw new ResponseStatusException(
-          HttpStatus.FORBIDDEN, "Only admins and teachers can delete books");
+    if (!isAdmin(user))
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only admins can delete books");
     var rows = db.queryForList("select stored_name from books where id=?", id);
     if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     db.update("delete from book_progress where book_id=?", id);

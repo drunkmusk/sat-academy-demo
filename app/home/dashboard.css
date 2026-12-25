@@ -1,0 +1,718 @@
+/* Student dashboard. Colours come from the --sd-* tokens defined on .stu-shell (shell/student.css). */
+.sd {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem clamp(1rem, 2.5vw, 1.75rem) 0;
+}
+.sd-hello {
+  margin: 0.25rem 0 0;
+  font-family: var(--cg-font-serif);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Next step ---------- */
+.sd-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--cg-glass-border);
+  border-radius: 20px;
+  background: var(--cg-charcoal-deep);
+  color: var(--cg-cream);
+  box-shadow: 0 10px 24px -18px rgba(31, 41, 40, 0.55);
+}
+.sd-hero-text {
+  min-width: 0;
+}
+.sd-eyebrow {
+  margin: 0;
+  color: var(--cg-gold-bright);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.sd-hero h2 {
+  margin: 0.5rem 0 0;
+  font-family: var(--cg-font-serif);
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.sd-hero-sub {
+  margin: 0.5rem 0 0;
+  max-width: 52ch;
+  color: rgba(244, 239, 228, 0.82);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.sd-hero .ui-progress.on-dark {
+  max-width: 22rem;
+  margin-top: 1rem;
+  background: rgba(244, 239, 228, 0.2);
+}
+.sd-hero > .ui-btn {
+  flex: none;
+}
+.sd-hero-skel {
+  display: grid;
+  justify-content: stretch;
+  gap: 0.75rem;
+  --sd-skel-a: rgba(244, 239, 228, 0.08);
+  --sd-skel-b: rgba(244, 239, 228, 0.18);
+}
+@media (max-width: 639px) {
+  .sd {
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+  }
+  .sd-hello {
+    margin: 0;
+    font-size: 1.375rem;
+  }
+  .sd-hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 18px;
+  }
+  .sd-hero h2 {
+    margin-top: 0.25rem;
+    font-size: 1.25rem;
+  }
+  .sd-hero-sub {
+    margin-top: 0.25rem;
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .sd-hero .ui-progress.on-dark {
+    margin-top: 0.625rem;
+  }
+  .sd-hero > .ui-btn {
+    width: 100%;
+    min-height: 3rem;
+  }
+  .sd-card {
+    gap: 0.625rem;
+    padding: 0.875rem 1rem;
+    border-radius: 14px;
+  }
+}
+
+/* ---------- Layout ----------
+   Wide: a main column and a side column. Tablet: two columns, recomposed. Phone: one column in the order a student needs. */
+.sd-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21.5rem;
+  gap: 1rem;
+  align-items: start;
+}
+.sd-main,
+.sd-side {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  align-content: start;
+}
+.sd-board {
+  grid-column: 1 / -1;
+}
+@media (max-width: 1099px) {
+  .sd-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    align-items: stretch;
+  }
+  .sd-main,
+  .sd-side {
+    display: contents;
+  }
+  .sd-score {
+    order: 1;
+    grid-column: 1 / -1;
+  }
+  .sd-assigncard {
+    order: 2;
+  }
+  .sd-teacher {
+    order: 3;
+  }
+  .sd-skillscard {
+    order: 4;
+    grid-column: 1 / -1;
+  }
+  .sd-activity {
+    order: 5;
+    grid-column: 1 / -1;
+  }
+  .sd-recentcard {
+    order: 6;
+    grid-column: 1 / -1;
+  }
+  .sd-bookscard {
+    order: 7;
+    grid-column: 1 / -1;
+  }
+  .sd-board {
+    order: 8;
+  }
+  .sd-teacher {
+    align-self: start;
+  }
+  /* adapt to the student: urgent work rises above the score card; an empty score card sinks below the practice cards */
+  .sd-body[data-urgent] .sd-assigncard {
+    order: 0;
+  }
+  .sd-body[data-noscore] .sd-score {
+    order: 5;
+  }
+  /* no assignments: the teacher card takes the full row instead of leaving a gap */
+  .sd-body:not(:has(.sd-assigncard)) .sd-teacher {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 639px) {
+  .sd-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  /* phone: practice first, teacher after the work, resources last */
+  .sd-activity {
+    order: 4;
+  }
+  .sd-skillscard {
+    order: 3;
+  }
+  .sd-recentcard {
+    order: 5;
+  }
+  .sd-teacher {
+    order: 6;
+  }
+}
+
+/* ---------- Cards ---------- */
+.sd-card {
+  display: grid;
+  gap: 0.875rem;
+  align-content: start;
+  min-width: 0;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--sd-line);
+  border-radius: 16px;
+  background: var(--sd-surface);
+  box-shadow: 0 1px 2px rgba(31, 41, 40, 0.04);
+}
+.sd-card > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+.sd-card h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.sd-card h3 {
+  margin: 0 0 0.25rem;
+  color: var(--sd-text-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sd-count {
+  color: var(--sd-text-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.sd-note {
+  margin: 0;
+  color: var(--sd-text-soft);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.sd-skel-rows {
+  display: grid;
+  gap: 0.5rem;
+}
+.sd-list {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* rows that open something */
+.sd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.sd-row:hover {
+  background: var(--sd-selected);
+}
+.sd-row-main {
+  display: grid;
+  min-width: 0;
+}
+.sd-row-main strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.sd-row-main small {
+  overflow: hidden;
+  color: var(--sd-text-soft);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.sd-row-end {
+  justify-self: end;
+}
+.sd-chev {
+  color: var(--sd-text-soft);
+}
+
+/* ---------- Score progress ---------- */
+.sd-seg {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--sd-selected);
+}
+.sd-seg button {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sd-text-soft);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.sd-seg button.on {
+  background: #fff;
+  color: var(--sd-text);
+  box-shadow: 0 1px 3px rgba(31, 41, 40, 0.18);
+}
+@media (pointer: coarse) {
+  .sd-seg button {
+    min-height: 2.75rem;
+  }
+}
+@media (max-width: 639px) {
+  .sd-seg {
+    width: 100%;
+  }
+  .sd-seg button {
+    padding-inline: 0.5rem;
+  }
+}
+.sd-score-body {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 639px) {
+  .sd-score-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  /* compact: label on top, the number beside its date and change */
+  .sd-latest {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.875rem;
+    row-gap: 0.125rem;
+  }
+  .sd-latest small {
+    grid-column: 1 / -1;
+  }
+  .sd-latest .sd-big {
+    grid-row: 2 / span 2;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .sd-latest .sd-big strong {
+    font-size: 2.5rem;
+  }
+  .sd-latest span,
+  .sd-latest .ui-status {
+    grid-column: 2;
+  }
+}
+.sd-latest {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+}
+.sd-latest small {
+  color: var(--sd-text-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sd-big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.5rem;
+}
+.sd-big strong {
+  font-family: var(--cg-font-serif);
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.sd-big i {
+  color: var(--sd-text-soft);
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 600;
+}
+.sd-latest span {
+  color: var(--sd-text-soft);
+  font-size: 0.875rem;
+}
+.sd-latest em {
+  color: var(--sd-text-soft);
+  font-size: 0.8125rem;
+  font-style: normal;
+  line-height: 1.4;
+}
+.sd-chart {
+  min-width: 0;
+}
+.sd-chart svg {
+  display: block;
+  overflow: visible;
+}
+.sd-chart .grid {
+  stroke: #e8e3d4;
+  stroke-width: 1;
+}
+.sd-chart .line {
+  fill: none;
+  stroke: var(--cg-charcoal);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sd-chart .dot {
+  fill: #fff;
+  stroke: var(--cg-charcoal);
+  stroke-width: 2.5;
+}
+.sd-chart .dot.last {
+  fill: var(--cg-gold);
+  stroke: var(--cg-charcoal-deep);
+}
+.sd-chart .ax {
+  fill: var(--cg-ink-soft);
+  font-size: 12px;
+}
+.sd-chart .val {
+  fill: var(--cg-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.sd-history {
+  display: grid;
+  gap: 0.75rem;
+}
+.sd-history-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.sd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.sd-table th,
+.sd-table td {
+  padding: 0.5rem 0.375rem;
+  border-top: 1px solid var(--sd-line);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sd-table thead th {
+  border-top: 0;
+  color: var(--sd-text-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.sd-table th:first-child {
+  text-align: left;
+  font-weight: 600;
+}
+.sd-table th[scope="row"] small {
+  display: block;
+  color: var(--sd-text-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* ---------- Skills ---------- */
+.sd-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+.sd-skills ul {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sd-skills .sd-row {
+  grid-template-columns: minmax(0, 1fr) 4.5rem auto;
+}
+.sd-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+@media (max-width: 639px) {
+  .sd-shortcuts > .ui-btn {
+    flex: 1 1 10rem;
+  }
+}
+
+/* ---------- Learning activity ---------- */
+.sd-activity dl {
+  display: grid;
+  margin: 0;
+}
+.sd-activity dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--sd-line);
+}
+.sd-activity dl > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.sd-activity dt {
+  color: var(--sd-text-soft);
+  font-size: 0.875rem;
+}
+.sd-activity dd {
+  margin: 0;
+  text-align: right;
+}
+.sd-activity dd strong {
+  display: block;
+  font-family: var(--cg-font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.sd-activity dd small {
+  color: var(--sd-text-soft);
+  font-size: 0.8125rem;
+}
+
+/* tablet: the three numbers sit side by side in one row; phone: back to a stacked list */
+@media (max-width: 1099px) {
+  .sd-activity dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .sd-activity dl > div,
+  .sd-activity dl > div:first-child {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    padding: 0;
+    border-top: 0;
+  }
+  .sd-activity dd {
+    text-align: left;
+  }
+}
+@media (max-width: 639px) {
+  .sd-activity dl {
+    gap: 0.75rem;
+  }
+  .sd-activity dl > div {
+    gap: 0.125rem;
+  }
+  .sd-activity dd {
+    order: -1;
+  }
+  .sd-activity dd strong {
+    font-size: 1.375rem;
+  }
+  .sd-activity dd small {
+    display: none;
+  }
+  .sd-activity dt {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
+/* very narrow phones: long Armenian and Russian labels get a little less width each */
+@media (max-width: 370px) {
+  .sd-activity dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .sd-activity dl > div,
+  .sd-activity dl > div:first-child {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--sd-line);
+  }
+  .sd-activity dl > div:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .sd-activity dd {
+    order: 0;
+    text-align: right;
+  }
+  .sd-activity dt {
+    overflow-wrap: normal;
+    hyphens: none;
+  }
+}
+
+/* ---------- Teacher ---------- */
+.sd-t {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+}
+.sd-t b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sd-av {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--cg-charcoal);
+  color: var(--cg-cream);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* ---------- Leaderboard (collapsed side feature) ---------- */
+details.sd-board {
+  padding: 0;
+  gap: 0;
+}
+.sd-board summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.sd-board summary::-webkit-details-marker {
+  display: none;
+}
+.sd-board summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--sd-text-soft);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.sd-board[open] summary::after {
+  content: "–";
+}
+.sd-board .lb {
+  margin: 0;
+  padding: 0.75rem 1.25rem 1rem;
+  border: 0;
+  border-top: 1px solid var(--sd-line);
+  border-radius: 0;
+}
+.sd-board .lb > header h2 {
+  display: none;
+}
+
+/* very narrow phones: the status label moves under the title so long titles keep their width */
+@media (max-width: 370px) {
+  .sd-row:has(.sd-row-end) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.25rem;
+  }
+  .sd-row:has(.sd-row-end) .sd-row-end {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+}

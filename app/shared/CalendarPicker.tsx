@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import "./calendar.css";
+import { today as yerevanToday } from "./today";
 
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -28,9 +29,9 @@ export default function CalendarPicker({
   clearable?: boolean;
 }) {
   const [open, setOpen] = useState(false),
-    [view, setView] = useState(() => parse(value || new Date().toISOString().slice(0, 10))),
+    [view, setView] = useState(() => parse(value || yerevanToday())),
     box = useRef<HTMLDivElement>(null),
-    today = iso(new Date());
+    today = yerevanToday();
   useEffect(() => {
     if (open) setView(parse(value || iso(new Date())));
   }, [open, value]);

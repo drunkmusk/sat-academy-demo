@@ -1,15 +1,23 @@
 "use client";
+import { tr } from "../shared/ui-text";
+import { HoldButton, UploadButton } from "../shared/motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "../books/books.css";
 import "./recordings.css";
+import StaffRecordings from "./StaffRecordings";
+import Layer from "../people/Layer";
+import { focusTitle } from "../staff/resources";
 import { API } from "../config";
 import { api, Modal } from "../account/lib";
 import BackLayer from "../shared/BackLayer";
 import { useUsage } from "../shared/useUsage";
 import { AccessDialog, type Access } from "../shared/AccessRequest";
 import { auth, NameDialog, ShareDialog, size } from "../books/BooksApp";
+import StudentRecordings, { clock as clockOf } from "./StudentRecordings";
+import { copyFor, fmt, type Lang } from "../shell/student-copy";
+import { shortDate } from "../shared/learning";
 
-type Rec = {
+export type Rec = {
   id: number;
   title: string;
   description: string;
@@ -23,24 +31,21 @@ type Rec = {
 };
 type UserInfo = { id: number; name: string; roles: string[] };
 
-const clock = (s: number) => {
-  const h = Math.floor(s / 3600),
-    m = Math.floor((s % 3600) / 60),
-    sec = Math.floor(s % 60);
-  return `${h ? h + ":" : ""}${String(m).padStart(h ? 2 : 1, "0")}:${String(sec).padStart(2, "0")}`;
-};
+const clock = clockOf;
 
 /** Class recordings: staff upload and share them, students watch what was shared with them and resume where they stopped. */
-export default function Recordings({ token, user }: { token: string; user: UserInfo }) {
+export default function Recordings({ token, user, lang }: { token: string; user: UserInfo; lang?: Lang }) {
   const canManage = !user.roles.includes("STUDENT");
   const isAdmin = user.roles.includes("ADMIN");
+  const studentLang = !canManage ? (lang ?? "EN") : null;
   const [items, setItems] = useState<Rec[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [watching, setWatching] = useState<Rec | null>(null);
   const [upload, setUpload] = useState<{ title: string; description: string; file: File | null } | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
+  const [progress, setProgress] = useState<number | null>(null),
+    [uploaded, setUploaded] = useState(false);
   const [sharing, setSharing] = useState<Rec | null>(null);
   const [renaming, setRenaming] = useState<Rec | null>(null);
   const [deleting, setDeleting] = useState<Rec | null>(null);
@@ -56,7 +61,7 @@ export default function Recordings({ token, user }: { token: string; user: UserI
       setItems(await api<Rec[]>(token, "/recordings"));
       setError("");
     } catch {
-      setError("Could not load recordings.");
+      setError(tr("Could not load recordings."));
     }
     if (canManage)
       api<Record<string, number>>(token, "/acc/recordings/share-counts")
@@ -83,12 +88,16 @@ export default function Recordings({ token, user }: { token: string; user: UserI
     // The session travels in a cookie (withCredentials); the global fetch wrapper strips Authorization for the same reason.
     xhr.upload.onprogress = (e) => e.lengthComputable && setProgress(Math.round((e.loaded / e.total) * 100));
     xhr.onload = async () => {
-      setProgress(null);
       if (xhr.status >= 200 && xhr.status < 300) {
-        setUpload(null);
+        setUploaded(true);
         await load();
+        await new Promise((done) => setTimeout(done, 900)); // long enough to read "Done"
+        setUpload(null);
+        setUploaded(false);
+        setProgress(null);
         flash("Recording uploaded. Share it with students to let them watch.");
       } else {
+        setProgress(null);
         let why = "";
         try {
           why = JSON.parse(xhr.responseText)?.message || "";
@@ -110,7 +119,10 @@ export default function Recordings({ token, user }: { token: string; user: UserI
     if (!deleting) return;
     try {
       await api(token, `/recordings/${deleting.id}`, "DELETE");
+      // removed before the dialog closes, so focus is not sent back to a card that is about to vanish
+      setItems((list) => list.filter((r) => r.id !== deleting.id));
       setDeleting(null);
+      focusTitle();
       await load();
       flash("Recording deleted");
     } catch (e: any) {
@@ -129,6 +141,7 @@ export default function Recordings({ token, user }: { token: string; user: UserI
           }}
         />
         <Player
+          lang={studentLang ?? undefined}
           token={token}
           rec={watching}
           onClose={() => {
@@ -141,216 +154,167 @@ export default function Recordings({ token, user }: { token: string; user: UserI
     );
   }
 
-  return (
-    <div className="page books-page">
-      <div className="page-title">
-        <div>
-          <h1>Recordings</h1>
-          <p>
-            {canManage
-              ? "Upload class recordings and choose which students can watch them."
-              : "See every class recording. Ask your teacher for the ones you want to watch; the app remembers where you stopped."}
-          </p>
-        </div>
-        {canManage && (
-          <div className="bk-head-actions">
-            <button className="primary" onClick={() => setUpload({ title: "", description: "", file: null })}>
-              ＋ Upload recording
-            </button>
-          </div>
+  if (studentLang)
+    return (
+      <>
+        <StudentRecordings
+          lang={studentLang}
+          items={items}
+          loaded={loaded}
+          error={error}
+          onWatch={setWatching}
+          onAsk={setAsk}
+          onRetry={() => void load()}
+        />
+        {ask && (
+          <AccessDialog
+            token={token}
+            kind="RECORDING"
+            refId={ask.id}
+            name={ask.title}
+            status={ask.access ?? "NONE"}
+            onClose={() => setAsk(null)}
+            onChanged={load}
+          />
         )}
-      </div>
-      {error && <div className="bb-banner-error">{error}</div>}
-      <div className="rec-list">
-        {items.map((r) => (
-          <article className="rec-card" key={r.id}>
-            <button
-              className={`rec-play ${r.hasPoster ? "has-cover" : ""}`}
-              onClick={() => (r.access && r.access !== "APPROVED" ? setAsk(r) : setWatching(r))}
-              aria-label={r.access && r.access !== "APPROVED" ? `Ask for access to ${r.title}` : `Watch ${r.title}`}
-            >
-              {r.hasPoster && (
-                // eslint-disable-next-line @next/next/no-img-element -- authenticated, same-origin cover frame
-                <img src={`${API}/recordings/${r.id}/poster`} alt="" />
-              )}
-              <b>{r.access && r.access !== "APPROVED" ? "🔒" : "▶"}</b>
-            </button>
-            <div className="rec-info">
-              <h2>{r.title}</h2>
-              {r.description && <p>{r.description}</p>}
-              <div className="bk-meta">
-                <span>{size(r.sizeBytes)}</span>
-                <span>Added {new Date(r.uploadedAt).toLocaleDateString()}</span>
-                {r.access && r.access !== "APPROVED" ? (
-                  <span>Needs your teacher’s approval</span>
-                ) : r.position ? (
-                  <span>Stopped at {clock(r.position)}</span>
-                ) : (
-                  <span>Not watched yet</span>
-                )}
-              </div>
-              {canManage && (
-                <button className={`bk-chip ${counts[r.id] ? "on" : ""}`} onClick={() => setSharing(r)}>
-                  {counts[r.id]
-                    ? `Shared with ${counts[r.id]} student${counts[r.id] === 1 ? "" : "s"}`
-                    : "Not shared yet"}
-                </button>
-              )}
-            </div>
-            <div className="rec-actions">
-              {r.access && r.access !== "APPROVED" ? (
-                <button className="bk-go" onClick={() => setAsk(r)}>
-                  {r.access === "PENDING" ? "Request sent" : "Ask for access"}
-                </button>
-              ) : (
-                <button className="bk-go" onClick={() => setWatching(r)}>
-                  {r.position ? "Continue watching" : "Watch"}
-                </button>
-              )}
-              {canManage && (
-                <div className="bk-tools">
-                  <button onClick={() => setSharing(r)}>Share</button>
-                  {isAdmin && <button onClick={() => setRenaming(r)}>Rename</button>}
-                  <button className="danger" onClick={() => setDeleting(r)}>
-                    Delete
-                  </button>
-                </div>
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
-      {loaded && !items.length && !error && (
-        <div className="empty bk-empty">
-          <span className="bk-empty-icon" aria-hidden="true">
-            ▶
-          </span>
-          <b>{canManage ? "No recordings yet" : "No recordings yet"}</b>
-          <p>
-            {canManage
-              ? "Upload a class video, then share it with the students who should watch it."
-              : "Class recordings appear here as soon as your teacher uploads them."}
-          </p>
-        </div>
-      )}
+      </>
+    );
+
+  return (
+    <>
+      <StaffRecordings
+        token={token}
+        isAdmin={isAdmin}
+        items={items}
+        counts={counts}
+        loaded={loaded}
+        error={error}
+        onRetry={() => void load()}
+        onWatch={(r) => (r.access && r.access !== "APPROVED" ? setAsk(r) : setWatching(r))}
+        onUpload={() => setUpload({ title: "", description: "", file: null })}
+        onShare={setSharing}
+        onRename={setRenaming}
+        onDelete={setDeleting}
+      />
 
       {upload && (
-        <div className="modal-back" onClick={() => progress === null && setUpload(null)}>
-          <section className="editor" role="dialog" aria-label="Upload recording" onClick={(e) => e.stopPropagation()}>
-            <button className="modal-x" onClick={() => progress === null && setUpload(null)} aria-label="Close">
-              ×
-            </button>
-            <h2>Upload recording</h2>
-            <label className="required-field">
-              Title <small>Required</small>
-              <input
-                value={upload.title}
-                onChange={(e) => setUpload({ ...upload, title: e.target.value })}
-                placeholder="e.g. Class 12 Dec: quadratics"
-              />
-            </label>
-            <label>
-              Description (optional)
-              <textarea
-                value={upload.description}
-                onChange={(e) => setUpload({ ...upload, description: e.target.value })}
-                placeholder="What was covered?"
-              />
-            </label>
-            <label className={`bk-drop ${upload.file ? "has" : ""}`}>
-              <input
-                type="file"
-                accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm"
-                hidden
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f)
-                    setUpload(
-                      (u) =>
-                        u && {
-                          ...u,
-                          file: f,
-                          title: u.title || f.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " "),
-                        },
-                    );
-                }}
-              />
-              {upload.file ? (
-                <>
-                  <b>{upload.file.name}</b>
-                  <small>{size(upload.file.size)} · click to change</small>
-                </>
-              ) : (
-                <>
-                  <b>Choose a video</b>
-                  <small>MP4, MOV, M4V or WebM. Export at 720p to keep files small.</small>
-                </>
-              )}
-            </label>
-            {progress !== null && (
-              <div
-                className="rec-progress"
-                role="progressbar"
-                aria-valuenow={progress}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <i style={{ width: `${progress}%` }} />
-                <span>{progress < 100 ? `Uploading… ${progress}%` : "Saving…"}</span>
-              </div>
-            )}
-            <button
-              className="primary full"
-              disabled={progress !== null || !upload.file || !upload.title.trim()}
-              onClick={submitUpload}
+        <Layer onEscape={() => progress === null && setUpload(null)}>
+          <div className="modal-back" onClick={() => progress === null && setUpload(null)}>
+            <section
+              className="editor rs-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Upload recording"
+              onClick={(e) => e.stopPropagation()}
             >
-              {progress !== null ? "Uploading…" : "Upload"}
-            </button>
-          </section>
-        </div>
+              <button className="modal-x" onClick={() => progress === null && setUpload(null)} aria-label="Close">
+                ×
+              </button>
+              <h2>Upload recording</h2>
+              <label className="required-field">
+                Title <small>Required</small>
+                <input
+                  value={upload.title}
+                  onChange={(e) => setUpload({ ...upload, title: e.target.value })}
+                  placeholder="e.g. Class 12 Dec: quadratics"
+                />
+              </label>
+              <label>
+                Description (optional)
+                <textarea
+                  value={upload.description}
+                  onChange={(e) => setUpload({ ...upload, description: e.target.value })}
+                  placeholder="What was covered?"
+                />
+              </label>
+              <label className={`bk-drop ${upload.file ? "has" : ""}`}>
+                <input
+                  type="file"
+                  accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f)
+                      setUpload(
+                        (u) =>
+                          u && {
+                            ...u,
+                            file: f,
+                            title: u.title || f.name.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " "),
+                          },
+                      );
+                  }}
+                />
+                {upload.file ? (
+                  <>
+                    <b>{upload.file.name}</b>
+                    <small>{size(upload.file.size)} · click to change</small>
+                  </>
+                ) : (
+                  <>
+                    <b>Choose a video</b>
+                    <small>MP4, MOV, M4V or WebM. Export at 720p to keep files small.</small>
+                  </>
+                )}
+              </label>
+              <UploadButton
+                progress={progress}
+                done={uploaded}
+                disabled={!upload.file || !upload.title.trim()}
+                onClick={submitUpload}
+              >
+                Upload
+              </UploadButton>
+            </section>
+          </div>
+        </Layer>
       )}
       {sharing && (
-        <ShareDialog
-          token={token}
-          kind="recordings"
-          item={{ id: sharing.id, title: sharing.title }}
-          onClose={() => setSharing(null)}
-          onSaved={(n) => {
-            setSharing(null);
-            load();
-            flash(n ? `Shared with ${n} student${n === 1 ? "" : "s"}` : "Sharing removed");
-          }}
-        />
+        <Layer>
+          <ShareDialog
+            token={token}
+            kind="recordings"
+            item={{ id: sharing.id, title: sharing.title }}
+            onClose={() => setSharing(null)}
+            onSaved={(n) => {
+              setSharing(null);
+              load();
+              flash(n ? `Shared with ${n} student${n === 1 ? "" : "s"}` : "Sharing removed");
+            }}
+          />
+        </Layer>
       )}
       {renaming && (
-        <NameDialog
-          title="Rename recording"
-          initial={renaming.title}
-          onClose={() => setRenaming(null)}
-          onSave={async (title) => {
-            try {
-              await api(token, `/recordings/${renaming.id}`, "PUT", { title });
-              setRenaming(null);
-              await load();
-              flash("Saved");
-            } catch (e: any) {
-              flash(e.message || "Could not save.");
-            }
-          }}
-        />
+        <Layer>
+          <NameDialog
+            title="Rename recording"
+            initial={renaming.title}
+            onClose={() => setRenaming(null)}
+            onSave={async (title) => {
+              try {
+                await api(token, `/recordings/${renaming.id}`, "PUT", { title });
+                setRenaming(null);
+                await load();
+                flash("Saved");
+              } catch (e: any) {
+                flash(e.message || "Could not save.");
+              }
+            }}
+          />
+        </Layer>
       )}
       {deleting && (
-        <Modal title={`Delete “${deleting.title}”?`} onClose={() => setDeleting(null)}>
-          <p>The video and every student’s watching progress will be removed. This cannot be undone.</p>
-          <div className="ac-actions" style={{ marginTop: 16 }}>
-            <button className="secondary" onClick={() => setDeleting(null)}>
-              Cancel
-            </button>
-            <button className="confirm-delete-chat" onClick={remove}>
-              Yes, delete recording
-            </button>
-          </div>
-        </Modal>
+        <Layer>
+          <Modal title={`Delete “${deleting.title}”?`} onClose={() => setDeleting(null)}>
+            <p>The video and every student’s watching progress will be removed. This cannot be undone.</p>
+            <div className="ac-actions" style={{ marginTop: 16 }}>
+              <button className="secondary" onClick={() => setDeleting(null)}>
+                Cancel
+              </button>
+              <HoldButton onConfirm={remove}>Hold to delete recording</HoldButton>
+            </div>
+          </Modal>
+        </Layer>
       )}
       {ask && (
         <AccessDialog
@@ -363,13 +327,29 @@ export default function Recordings({ token, user }: { token: string; user: UserI
           onChanged={load}
         />
       )}
-      {toast && <div className="toast">✓ {toast}</div>}
-    </div>
+      {toast && (
+        <div className="toast" role="status">
+          ✓ {toast}
+        </div>
+      )}
+    </>
   );
 }
 
 /** Full-screen video player. It starts at the person's last position and remembers it while they watch. */
-function Player({ token, rec, onClose }: { token: string; rec: Rec; onClose: () => void }) {
+function Player({
+  token,
+  rec,
+  onClose,
+  lang,
+}: {
+  token: string;
+  rec: Rec;
+  onClose: () => void;
+  /** Students only: localizes the player screen and shows what the recording is about. */
+  lang?: Lang;
+}) {
+  const c = lang ? copyFor(lang).lr : null;
   const video = useRef<HTMLVideoElement>(null);
   const last = useRef(0);
   const [failed, setFailed] = useState(false);
@@ -399,16 +379,18 @@ function Player({ token, rec, onClose }: { token: string; rec: Rec; onClose: () 
     };
   }, [save]);
   return (
-    <div className="rec-player">
+    <div className={`rec-player${lang ? " lr-player" : ""}`} lang={lang?.toLowerCase()}>
       <header className="bk-bar">
-        <button className="bk-back" onClick={onClose} aria-label="Back to recordings">
+        <button className="bk-back" onClick={onClose} aria-label={c?.rcBack ?? "Back to recordings"}>
           ←
         </button>
         <b>{rec.title}</b>
       </header>
       <div className="rec-stage">
         {failed ? (
-          <div className="bk-status err">This video could not be played. Check the connection and try again.</div>
+          <div className="bk-status err">
+            {c?.rcPlayFail ?? tr("This video could not be played. Check the connection and try again.")}
+          </div>
         ) : (
           // eslint-disable-next-line jsx-a11y/media-has-caption -- class recordings have no caption files
           <video
@@ -448,6 +430,17 @@ function Player({ token, rec, onClose }: { token: string; rec: Rec; onClose: () 
           />
         )}
       </div>
+      {lang && c && (
+        <section className="lr-player-info" aria-label={c.rcAbout}>
+          <h1>{rec.title}</h1>
+          <p className="lr-meta">
+            <span>{fmt(c.rcAdded, { d: shortDate(rec.uploadedAt, lang) })}</span>
+            {rec.position ? <span>{fmt(c.rcStopped, { t: clock(rec.position) })}</span> : null}
+          </p>
+          {rec.description && <p className="lr-desc">{rec.description}</p>}
+          {rec.position ? <p className="lr-hint">{c.rcResumes}</p> : null}
+        </section>
+      )}
     </div>
   );
 }

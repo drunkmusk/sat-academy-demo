@@ -49,9 +49,6 @@
 .px-score{display:grid;grid-template-columns:minmax(12rem,1fr) 2fr;gap:1.25rem;align-items:center;background:#1f3a31;color:#fff;border-radius:1rem;padding:1.25rem 1.5rem;margin:0 0 1rem}
 .px-score small{letter-spacing:.08em;font-size:.6875rem;opacity:.75;display:block}
 .px-score-main strong{display:block;font:600 3.5rem/1.05 var(--font-serif,Georgia,serif)}.px-score-main span{opacity:.75;font-size:.875rem}
-.px-score-secs{display:flex;gap:1rem;flex-wrap:wrap}.px-score-secs>div{flex:1;min-width:9rem;background:rgba(255,255,255,.09);border-radius:.75rem;padding:.75rem 1rem}
-.px-score-secs b{display:block;font:600 2rem/1.1 var(--font-serif,Georgia,serif)}.px-score-secs span{font-size:.8125rem;opacity:.8}
-.px-score-note{grid-column:1/-1;margin:0;font-size:.75rem;opacity:.75}
 @media(max-width:700px){.px-score{grid-template-columns:1fr}}
 
 /* start dialog: above the phone tab bar and the install hint, never taller than the screen, Start always in view */
@@ -71,8 +68,7 @@
 /* results: the explanation slides in; the score arrives once, right after finishing */
 .px-exp-panel{animation:fxFade .2s var(--ease-out)}.px-exp-panel aside{animation:fxSlide .3s var(--ease-drawer)}
 .px-score.fresh{animation:fxRise .3s var(--ease-out) both}
-.px-score.fresh .px-score-secs>div{animation:fxRise .3s var(--ease-out) .1s both}.px-score.fresh .px-score-secs>div+div{animation-delay:.15s}
-@media(prefers-reduced-motion:reduce){.px-exp-panel aside,.px-score.fresh,.px-score.fresh .px-score-secs>div{animation-name:fxFade}}
+@media(prefers-reduced-motion:reduce){.px-exp-panel aside,.px-score.fresh{animation-name:fxFade}}
 
 /* two packages always fit side by side, so neither hides off a phone screen */
 @media(max-width:700px){.qb-banks.px-packs{grid-template-columns:1fr 1fr;grid-auto-flow:row;grid-auto-columns:auto;overflow:visible;margin-right:0}.px-packs .qb-bank-main{padding:0.75rem}}

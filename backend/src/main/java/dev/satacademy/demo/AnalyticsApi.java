@@ -65,7 +65,7 @@ public class AnalyticsApi {
       names.put(lng(s.get("ID")), s.get("NAME").toString());
     }
     String in = StaffScope.in(ids);
-    LocalDate today = LocalDate.now();
+    LocalDate today = Academy.today();
     LocalDateTime now = LocalDateTime.now();
     Timestamp start = Timestamp.valueOf(today.minusDays(days - 1).atStartOfDay()),
         prevStart = Timestamp.valueOf(today.minusDays(2L * days - 1).atStartOfDay()),
@@ -333,9 +333,7 @@ public class AnalyticsApi {
       Long lp = lastPractice.get(id);
       long accountAge =
           ChronoUnit.DAYS.between(
-              Instant.ofEpochMilli(ms(s.get("CREATED_AT")))
-                  .atZone(ZoneId.systemDefault())
-                  .toLocalDate(),
+              Instant.ofEpochMilli(ms(s.get("CREATED_AT"))).atZone(Academy.ZONE).toLocalDate(),
               today);
       if (lp == null) {
         if (accountAge >= 3) {
@@ -345,7 +343,7 @@ public class AnalyticsApi {
       } else {
         long idle =
             ChronoUnit.DAYS.between(
-                Instant.ofEpochMilli(lp).atZone(ZoneId.systemDefault()).toLocalDate(), today);
+                Instant.ofEpochMilli(lp).atZone(Academy.ZONE).toLocalDate(), today);
         if (idle >= 14) {
           reasons.add(Map.of("kind", "practice", "text", "No practice for " + idle + " days"));
           sev += 3;
@@ -371,7 +369,7 @@ public class AnalyticsApi {
         var m = new LinkedHashMap<String, Object>();
         m.put("id", id);
         m.put("name", s.get("NAME"));
-        m.put("lastPractice", lp == null ? 0 : lp);
+        m.put("lastPractice", lp);
         m.put("reasons", reasons);
         m.put("severity", sev);
         queue.add(m);
@@ -445,7 +443,7 @@ public class AnalyticsApi {
 
   private String kindLabel(String k) {
     return switch (k) {
-      case "OFFICIAL" -> "Official SAT";
+      case "OFFICIAL" -> "SAT-style";
       case "DIAGNOSTIC" -> "Diagnostic";
       case "OTHER" -> "Other";
       default -> "Practice test";

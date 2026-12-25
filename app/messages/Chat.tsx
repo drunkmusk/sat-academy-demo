@@ -1,6 +1,9 @@
 "use client";
+import { plural, tr, uiLang } from "../shared/ui-text";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "./chat.css";
+import "./chat-staff.css";
+import { Icon } from "../staff/icons";
 import "../books/books.css";
 import { createPortal } from "react-dom";
 import PdfViewer from "../books/PdfViewer";
@@ -8,6 +11,7 @@ import { API } from "../config";
 import { api, Avatar, Err, Modal, type Person } from "../account/lib";
 import { AlertSettings, chatState, openRoomEvent } from "./alerts";
 import { DoneButton } from "../assignments/Assignments";
+import { copyFor, fmt, LOCALE, type Copy, type Lang } from "../shell/student-copy";
 
 type Last = { id: number; mine: boolean; sender: string; text: string; kind: string; at: number; status?: string };
 type Room = {
@@ -73,30 +77,31 @@ const COLORS = ["#c0562f", "#2c7a58", "#3f6a8a", "#7a4a62", "#8a5a07", "#4a6fa5"
 const colorOf = (id: number) => COLORS[id % COLORS.length];
 const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString();
-const dayLabel = (ms: number) => {
+type Ms = Copy["ms"];
+const dayLabel = (ms: number, c: Ms, loc?: string) => {
   const t = Date.now();
   return sameDay(ms, t)
-    ? "Today"
+    ? c.msToday
     : sameDay(ms, t - 864e5)
-      ? "Yesterday"
-      : new Date(ms).toLocaleDateString([], { day: "numeric", month: "long" });
+      ? c.msYesterday
+      : new Date(ms).toLocaleDateString(loc, { day: "numeric", month: "long" });
 };
-const listTime = (ms: number) =>
+const listTime = (ms: number, c: Ms, loc?: string) =>
   !ms
     ? ""
     : sameDay(ms, Date.now())
       ? clock(ms)
       : sameDay(ms, Date.now() - 864e5)
-        ? "Yesterday"
-        : new Date(ms).toLocaleDateString([], { day: "numeric", month: "short" });
-const seenLabel = (ms: number) => {
-  if (!ms) return "last seen recently";
+        ? c.msYesterday
+        : new Date(ms).toLocaleDateString(loc, { day: "numeric", month: "short" });
+const seenLabel = (ms: number, c: Ms, loc?: string) => {
+  if (!ms) return c.msSeenRecently;
   const d = Date.now() - ms;
-  if (d < 45000) return "online";
-  if (d < 3600000) return `last seen ${Math.max(1, Math.round(d / 60000))} min ago`;
-  if (sameDay(ms, Date.now())) return `last seen today at ${clock(ms)}`;
-  if (sameDay(ms, Date.now() - 864e5)) return `last seen yesterday at ${clock(ms)}`;
-  return `last seen ${new Date(ms).toLocaleDateString([], { day: "numeric", month: "short" })}`;
+  if (d < 45000) return c.msOnline;
+  if (d < 3600000) return fmt(c.msSeenMin, { n: Math.max(1, Math.round(d / 60000)) });
+  if (sameDay(ms, Date.now())) return fmt(c.msSeenToday, { t: clock(ms) });
+  if (sameDay(ms, Date.now() - 864e5)) return fmt(c.msSeenYesterday, { t: clock(ms) });
+  return fmt(c.msSeenOn, { d: new Date(ms).toLocaleDateString(loc, { day: "numeric", month: "short" }) });
 };
 const URL_RE = /(https?:\/\/[^\s<]+[^\s<.,;:!?)"'])/g;
 const linkify = (t: string) =>
@@ -147,7 +152,7 @@ const bigEmoji = (s: string) =>
 export function Ticks({ status, pending }: { status?: string; pending?: boolean }) {
   if (pending)
     return (
-      <svg className="ct-tick pend" viewBox="0 0 16 16" aria-label="Sending">
+      <svg className="ct-tick pend" viewBox="0 0 16 16" aria-label={tr("Sending")}>
         <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <path d="M8 4.5V8l2.2 1.4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
@@ -157,7 +162,7 @@ export function Ticks({ status, pending }: { status?: string; pending?: boolean 
     <svg
       className={`ct-tick ${status === "SEEN" ? "seen" : ""}`}
       viewBox="0 0 20 14"
-      aria-label={status === "SEEN" ? "Seen" : status === "DELIVERED" ? "Delivered" : "Sent"}
+      aria-label={status === "SEEN" ? tr("Seen") : status === "DELIVERED" ? tr("Delivered") : tr("Sent")}
     >
       <path
         d="M1.5 7.5l3.6 3.6L12 3.6"
@@ -202,6 +207,7 @@ export default function Chat({
   onOpenBook,
   onOpenTest,
   onOpenResult,
+  lang,
 }: {
   token: string;
   user: { id: number; roles: string[] };
@@ -210,6 +216,8 @@ export default function Chat({
   onOpenBook: (id: number) => void;
   onOpenTest?: (id: number) => void;
   onOpenResult?: (id: number) => void;
+  /** Set for students only; staff always see English and the browser's own date format. */
+  lang?: Lang;
 }) {
   const staff = !user.roles.includes("STUDENT");
   const [rooms, setRooms] = useState<Room[]>([]),
@@ -396,14 +404,16 @@ export default function Chat({
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (menu !== null) setMenu(null);
-      else if (attachMenu) setAttachMenu(false);
+      if (menu !== null) {
+        setMenu(null);
+        if (staff) scroller.current?.querySelector<HTMLElement>(`[data-mid="${menu}"] .ct-bubble`)?.focus();
+      } else if (attachMenu) setAttachMenu(false);
       else if (panel) setPanel(null);
       else if (reply) setReply(null);
     };
     document.addEventListener("keydown", k);
     return () => document.removeEventListener("keydown", k);
-  }, [menu, panel, reply, attachMenu]);
+  }, [menu, panel, reply, attachMenu, staff]);
 
   const all = useMemo(() => {
     const used = new Set(keyMap.current.values());
@@ -481,7 +491,7 @@ export default function Chat({
         body: JSON.stringify({ post }),
       });
       if (!r.ok) {
-        let m = "Could not create the PDF.";
+        let m = tr("Could not create the PDF.");
         try {
           m = (await r.json()).message || m;
         } catch {
@@ -532,7 +542,7 @@ export default function Chat({
       id: -Date.now(),
       mine: true,
       senderId: user.id,
-      senderName: "You",
+      senderName: tr("You"),
       kind: "BOOK",
       body: b.title,
       attach: { kind: "BOOK", name: b.title, bookId: b.id, pages: b.pageCount, available: true },
@@ -564,7 +574,7 @@ export default function Chat({
   async function uploadFile(f: File) {
     if (!cur || !canWrite) return;
     if (f.size > 25 * 1024 * 1024) {
-      setErr("Files can be up to 25 MB.");
+      setErr(tr("Files can be up to 25 MB."));
       return;
     }
     setErr("");
@@ -576,7 +586,7 @@ export default function Chat({
       id: -Date.now(),
       mine: true,
       senderId: user.id,
-      senderName: "You",
+      senderName: tr("You"),
       kind: "FILE",
       body: f.name,
       attach: { kind: "FILE", name: f.name, size: f.size, type: f.type },
@@ -596,7 +606,7 @@ export default function Chat({
         body: fd,
       });
       if (!r.ok) {
-        let m = "Upload failed. Please try again.";
+        let m = tr("Upload failed. Please try again.");
         try {
           m = (await r.json()).message || m;
         } catch {
@@ -623,7 +633,7 @@ export default function Chat({
       id: -Date.now(),
       mine: true,
       senderId: user.id,
-      senderName: "You",
+      senderName: tr("You"),
       kind,
       body,
       deleted: false,
@@ -635,7 +645,7 @@ export default function Chat({
           ? {
               id: reply.id,
               senderName: reply.senderName,
-              text: reply.kind === "STICKER" ? `Sticker ${reply.body}` : reply.body,
+              text: reply.kind === "STICKER" ? tr("Sticker {s}", { s: reply.body }) : reply.body,
             }
           : undefined,
     };
@@ -719,22 +729,25 @@ export default function Chat({
     }
   };
 
+  const c = copyFor(staff ? "EN" : (lang ?? "EN")).ms;
+  const loc = staff || !lang ? undefined : LOCALE[lang];
   const shown = rooms.filter((r) => r.title.toLowerCase().includes(q.trim().toLowerCase()));
   const group = cur?.kind === "GROUP";
   const subtitle = typing.length ? (
     <span className="ct-typing">
-      {typing.join(", ")} {typing.length > 1 ? "are" : "is"} typing<i>.</i>
+      {typing.join(", ")} {uiLang() === "EN" ? `${typing.length > 1 ? "are" : "is"} typing` : tr("typing")}
+      <i>.</i>
       <i>.</i>
       <i>.</i>
     </span>
   ) : cur ? (
     group ? (
-      `${cur.memberCount} members`
+      `${cur.memberCount} ${plural(cur.memberCount ?? 0, ["member", "members"], "անդամ", ["участник", "участника", "участников"])}`
     ) : cur.otherActive === false ? (
-      `${cur.otherRole} · inactive`
+      `${tr(cur.otherRole ?? "")} · ${tr("inactive")}`
     ) : (
-      <span className={seenLabel(lastSeen || cur.otherLastSeen || 0) === "online" ? "ct-online" : ""}>
-        {seenLabel(lastSeen || cur.otherLastSeen || 0)}
+      <span className={seenLabel(lastSeen || cur.otherLastSeen || 0, c, loc) === c.msOnline ? "ct-online" : ""}>
+        {seenLabel(lastSeen || cur.otherLastSeen || 0, c, loc)}
       </span>
     )
   ) : (
@@ -754,7 +767,7 @@ export default function Chat({
         return;
       }
       const vv = window.visualViewport;
-      const nav = document.querySelector(".mobile-nav");
+      const nav = document.querySelector(".stf-dock, .st-tabs");
       const bottom = Math.min(
         nav ? nav.getBoundingClientRect().top : window.innerHeight,
         vv ? vv.offsetTop + vv.height : window.innerHeight,
@@ -767,7 +780,7 @@ export default function Chat({
     window.addEventListener("orientationchange", fit);
     vv?.addEventListener("resize", fit);
     vv?.addEventListener("scroll", fit);
-    const nav = document.querySelector(".mobile-nav");
+    const nav = document.querySelector(".stf-dock, .st-tabs");
     const ro = nav && typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
     if (nav) ro?.observe(nav);
     const t = setTimeout(fit, 300);
@@ -791,26 +804,28 @@ export default function Chat({
   return (
     <div className={`page ct-page ${open ? "tm" : ""}`}>
       <div ref={ctRef} className={`ct ${open ? "thread-open" : ""}`}>
-        <aside className="ct-list" aria-label="Chats">
+        <aside className="ct-list" aria-label={c.msChats}>
           <div className="ct-lhead">
-            <h1>Messages</h1>
+            <h1>{c.msTitle}</h1>
             <span className="ct-lbtns">
               <button
                 className={`ct-icon ${bell ? "on" : ""}`}
                 onClick={() => setBell((b) => !b)}
-                aria-label="Message alerts"
-                title="Message alerts"
+                aria-label={c.msAlerts}
+                title={c.msAlerts}
               >
-                🔔
+                {staff ? <Icon name="bell" /> : "🔔"}
               </button>
               {staff && (
-                <button
-                  className="ct-icon"
-                  onClick={() => setNewGroup(true)}
-                  aria-label="New chat or group"
-                  title="New chat or group"
-                >
-                  ＋👥
+                <button className="ct-icon" onClick={() => setNewGroup(true)} aria-label={c.msNew} title={c.msNew}>
+                  {staff ? (
+                    <>
+                      <Icon name="plus" size={16} />
+                      <Icon name="people" />
+                    </>
+                  ) : (
+                    "＋👥"
+                  )}
                 </button>
               )}
             </span>
@@ -819,17 +834,19 @@ export default function Chat({
           <div className="ct-search">
             <input
               type="search"
-              placeholder="Search chats"
+              placeholder={c.msSearch}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              aria-label="Search chats"
+              aria-label={c.msSearch}
             />
           </div>
-          <div className="ct-rows" role="list">
+          {/* staff rows are plain buttons: a "listitem" role would hide that they can be pressed */}
+          <div className="ct-rows" role={staff ? undefined : "list"}>
             {shown.map((r) => (
               <button
                 key={r.id}
-                role="listitem"
+                role={staff ? undefined : "listitem"}
+                aria-current={r.id === sel ? "true" : undefined}
                 className={`ct-row ${r.id === sel ? "on" : ""}`}
                 onClick={() => pick(r.id)}
               >
@@ -837,7 +854,7 @@ export default function Chat({
                 <span className="ct-rbody">
                   <b>
                     <span className="t">{r.title}</span>
-                    <time>{listTime(r.last?.at ?? 0)}</time>
+                    <time>{listTime(r.last?.at ?? 0, c, loc)}</time>
                   </b>
                   <span className="ct-prev">
                     {r.id !== sel && drafts.current[r.id]?.trim() ? (
@@ -850,12 +867,12 @@ export default function Chat({
                         {r.last?.mine && <Ticks status={r.last.status} />}
                         <span>
                           {r.last
-                            ? `${r.kind === "GROUP" && !r.last.mine ? r.last.sender.split(" ")[0] + ": " : r.last.mine ? "You: " : ""}${r.last.text}`
+                            ? `${r.kind === "GROUP" && !r.last.mine ? r.last.sender.split(" ")[0] + ": " : r.last.mine ? c.msYou : ""}${r.last.text}`
                             : r.kind === "GROUP"
-                              ? "Group created"
+                              ? tr("Group created")
                               : r.otherActive === false
-                                ? "Inactive"
-                                : "Say hello 👋"}
+                                ? tr("Inactive")
+                                : tr("Say hello 👋")}
                         </span>
                       </>
                     )}
@@ -866,14 +883,12 @@ export default function Chat({
             ))}
             {loaded && !shown.length && (
               <div className="ct-empty">
-                <b>
-                  {q ? "No chats found" : user.roles.includes("STUDENT") ? "No teacher connected yet" : "No chats yet"}
-                </b>
+                <b>{q ? c.msNoResults : user.roles.includes("STUDENT") ? c.msNoTeacher : tr("No chats yet")}</b>
                 {q
-                  ? "Try another name."
+                  ? tr("Try another name.")
                   : user.roles.includes("STUDENT")
-                    ? "Your administrator will connect you with your teacher. Your chat will appear here."
-                    : "Students attached to you appear here, and you can start a group."}
+                    ? tr("Your administrator will connect you with your teacher. Your chat will appear here.")
+                    : tr("Students attached to you appear here, and you can start a group.")}
               </div>
             )}
           </div>
@@ -899,25 +914,34 @@ export default function Chat({
         >
           {dragging && (
             <div className="ct-dropzone">
-              <b>Drop to send</b>
-              <span>Files up to 25 MB</span>
+              <b>{tr("Drop to send")}</b>
+              <span>{tr("Files up to 25 MB")}</span>
             </div>
           )}
           {!cur ? (
             <div className="ct-empty big">
-              <b>Select a chat</b>Pick a conversation on the left to start messaging.
+              <b>{c.msSelect}</b>
+              {c.msSelectSub}
             </div>
           ) : (
             <>
               <header className="ct-head">
-                <button className="ct-back" onClick={() => setOpen(false)} aria-label="Back to chats">
-                  ‹
+                <button className="ct-back" onClick={() => setOpen(false)} aria-label={c.msBack}>
+                  {staff ? <Icon name="left" /> : "‹"}
                 </button>
                 <button className="ct-hid" onClick={() => setInfo(true)}>
                   <RoomAvatar r={cur} size={42} />
                   <span>
                     <b>{cur.title}</b>
-                    <small>{cur.questions ? `Questions session · ${subtitle}` : subtitle}</small>
+                    <small>
+                      {cur.questions ? (
+                        <>
+                          {tr("Questions session")} · {subtitle}
+                        </>
+                      ) : (
+                        subtitle
+                      )}
+                    </small>
                   </span>
                 </button>
               </header>
@@ -928,7 +952,7 @@ export default function Chat({
                     to the class.
                   </span>
                   <button className="secondary" disabled={!!pdfBusy} onClick={() => exportQuestions(false)}>
-                    {pdfBusy === "download" ? "Creating…" : "Extract PDF"}
+                    {pdfBusy === "download" ? tr("Creating…") : "Extract PDF"}
                   </button>
                   <button className="primary" disabled={!!pdfBusy} onClick={() => exportQuestions(true)}>
                     {pdfBusy === "post" ? "Posting…" : "Post PDF to chat"}
@@ -959,8 +983,10 @@ export default function Chat({
                     <span className="ct-empty-icon" aria-hidden="true">
                       ✉
                     </span>
-                    <b>No messages yet</b>
-                    {group ? "Be the first to write to the group." : `Say hello to ${cur.title.split(" ")[0]} 👋`}
+                    <b>{tr("No messages yet")}</b>
+                    {group
+                      ? tr("Be the first to write to the group.")
+                      : tr("Say hello to {name} 👋", { name: cur.title.split(" ")[0] })}
                   </div>
                 )}
                 {all.map((m, i) => {
@@ -973,12 +999,12 @@ export default function Chat({
                     <div key={keyMap.current.get(m.id) ?? m.id} style={{ display: "contents" }}>
                       {newDay && (
                         <div className="ct-day">
-                          <span>{dayLabel(m.at)}</span>
+                          <span>{dayLabel(m.at, c, loc)}</span>
                         </div>
                       )}
                       {unreadFrom === m.id && (
                         <div className="ct-unread" ref={unreadEl}>
-                          <span>New messages</span>
+                          <span>{c.msNewMessages}</span>
                         </div>
                       )}
                       <Bubble
@@ -1009,7 +1035,7 @@ export default function Chat({
                 })}
                 {typing.length > 0 && (
                   <div className="ct-line theirs first last">
-                    <div className="ct-typingbubble" role="status" aria-label={`${typing.join(", ")} typing`}>
+                    <div className="ct-typingbubble" role="status" aria-label={`${typing.join(", ")} ${tr("typing")}`}>
                       <i />
                       <i />
                       <i />
@@ -1018,12 +1044,16 @@ export default function Chat({
                 )}
               </div>
               {below > 0 && (
-                <button className="ct-down" onClick={toBottom} aria-label={`${below} new messages, scroll down`}>
+                <button
+                  className="ct-down"
+                  onClick={toBottom}
+                  aria-label={tr("{n} new messages, scroll down", { n: below })}
+                >
                   ↓<em>{below}</em>
                 </button>
               )}
               {!below && !stick.current && (
-                <button className="ct-down plain" onClick={toBottom} aria-label="Scroll to newest">
+                <button className="ct-down plain" onClick={toBottom} aria-label={c.msNewest}>
                   ↓
                 </button>
               )}
@@ -1034,7 +1064,7 @@ export default function Chat({
               )}
               {!canWrite ? (
                 <div className="ct-ro">
-                  This chat is read-only because an account is inactive or no longer connected.
+                  {tr("This chat is read-only because an account is inactive or no longer connected.")}
                 </div>
               ) : studentQuestions ? (
                 <footer className="ct-compose ct-qbar">
@@ -1051,10 +1081,12 @@ export default function Chat({
                     }}
                   />
                   <button className="primary" onClick={() => qInput.current?.click()}>
-                    📷 Send a screenshot of your question
+                    {tr("📷 Send a screenshot of your question")}
                   </button>
                   <small>
-                    You can also paste a screenshot here (Ctrl/⌘ + V). Only screenshots can be sent in this chat.
+                    {tr(
+                      "You can also paste a screenshot here (Ctrl/⌘ + V). Only screenshots can be sent in this chat.",
+                    )}
                   </small>
                 </footer>
               ) : (
@@ -1062,10 +1094,10 @@ export default function Chat({
                   {reply && (
                     <div className="ct-replybar">
                       <div>
-                        <b>{reply.mine ? "You" : reply.senderName}</b>
-                        <span>{reply.kind === "STICKER" ? `Sticker ${reply.body}` : reply.body}</span>
+                        <b>{reply.mine ? tr("You") : reply.senderName}</b>
+                        <span>{reply.kind === "STICKER" ? tr("Sticker {s}", { s: reply.body }) : reply.body}</span>
                       </div>
-                      <button onClick={() => setReply(null)} aria-label="Cancel reply">
+                      <button onClick={() => setReply(null)} aria-label={tr("Cancel reply")}>
                         ×
                       </button>
                     </div>
@@ -1074,10 +1106,10 @@ export default function Chat({
                     <div className="ct-panel">
                       <div className="ct-ptabs">
                         <button className={panel === "emoji" ? "on" : ""} onClick={() => setPanel("emoji")}>
-                          Emoji
+                          {tr("Emoji")}
                         </button>
                         <button className={panel === "stickers" ? "on" : ""} onClick={() => setPanel("stickers")}>
-                          Stickers
+                          {tr("Stickers")}
                         </button>
                       </div>
                       {panel === "emoji" ? (
@@ -1097,7 +1129,7 @@ export default function Chat({
                       ) : (
                         <div className="ct-sgrid">
                           {STICKERS.map((s) => (
-                            <button key={s} onClick={() => sendSticker(s)} aria-label={`Send sticker ${s}`}>
+                            <button key={s} onClick={() => sendSticker(s)} aria-label={tr("Send sticker {s}", { s })}>
                               {s}
                             </button>
                           ))}
@@ -1113,10 +1145,10 @@ export default function Chat({
                           setAttachMenu((v) => !v);
                           setPanel(null);
                         }}
-                        aria-label="Attach a file"
+                        aria-label={c.msAttach}
                         aria-expanded={attachMenu}
                       >
-                        📎
+                        {staff ? <Icon name="clip" /> : "📎"}
                       </button>
                       {attachMenu && (
                         <div className="ct-attachmenu" role="menu">
@@ -1127,7 +1159,8 @@ export default function Chat({
                               fileInput.current?.click();
                             }}
                           >
-                            <span>💻</span>From computer
+                            <span aria-hidden="true">{staff ? <Icon name="upload" size={18} /> : "💻"}</span>From
+                            computer
                           </button>
                           <button
                             role="menuitem"
@@ -1136,7 +1169,8 @@ export default function Chat({
                               setBooksPicker(true);
                             }}
                           >
-                            <span>📚</span>From books
+                            <span aria-hidden="true">{staff ? <Icon name="books" size={18} /> : "📚"}</span>
+                            {tr("From books")}
                           </button>
                         </div>
                       )}
@@ -1157,16 +1191,17 @@ export default function Chat({
                         setPanel(panel ? null : "emoji");
                         setAttachMenu(false);
                       }}
-                      aria-label="Emoji and stickers"
+                      aria-label={c.msEmoji}
+                      aria-expanded={!!panel}
                     >
-                      ☺
+                      {staff ? <Icon name="smile" /> : "☺"}
                     </button>
                     <textarea
                       ref={ta}
                       rows={1}
                       value={text}
-                      placeholder="Write a message…"
-                      aria-label="Write a message"
+                      placeholder={c.msWrite}
+                      aria-label={c.msWrite}
                       maxLength={4000}
                       onChange={(e) => onType(e.target.value)}
                       onPaste={(e) => {
@@ -1183,7 +1218,7 @@ export default function Chat({
                         }
                       }}
                     />
-                    <button className="ct-send" onClick={sendText} disabled={!text.trim()} aria-label="Send">
+                    <button className="ct-send" onClick={sendText} disabled={!text.trim()} aria-label={c.msSend}>
                       <svg viewBox="0 0 24 24">
                         <path d="M3 11.5l17-8-6.5 17-2.8-7.2L3 11.5z" fill="currentColor" />
                       </svg>
@@ -1197,8 +1232,8 @@ export default function Chat({
       </div>
       {booksPicker && <BooksPicker token={token} onClose={() => setBooksPicker(false)} onPick={sendBook} />}
       {lightbox && (
-        <div className="ct-lightbox" onClick={() => setLightbox("")} role="dialog" aria-label="Image preview">
-          <button aria-label="Close">×</button>
+        <div className="ct-lightbox" onClick={() => setLightbox("")} role="dialog" aria-label={tr("Image preview")}>
+          <button aria-label={tr("Close")}>×</button>
           <img src={lightbox} alt="" />
         </div>
       )}
@@ -1394,7 +1429,7 @@ const Bubble = memo(
               e.stopPropagation();
               if (!m.pending && !m.deleted) onReact("❤️");
             }}
-            aria-label="Message options"
+            aria-label={tr("Message options")}
           >
             {!m.mine && group && first && !sticker && (
               <span className="ct-sender" style={{ color: colorOf(m.senderId) }}>
@@ -1414,7 +1449,7 @@ const Bubble = memo(
               </button>
             )}
             {m.deleted ? (
-              <span className="ct-deleted">🚫 Message deleted</span>
+              <span className="ct-deleted">{tr("🚫 Message deleted")}</span>
             ) : m.attach ? (
               <Attachment
                 m={m}
@@ -1461,14 +1496,14 @@ const Bubble = memo(
                     key={e}
                     className={m.reactions.some((r) => r.mine && r.emoji === e) ? "on" : ""}
                     onClick={() => onReact(e)}
-                    aria-label={`React ${e}`}
+                    aria-label={tr("React {e}", { e })}
                   >
                     {e}
                   </button>
                 ))}
               </div>
               <div className="ct-mact">
-                <button onClick={onReply}>↩ Reply</button>
+                <button onClick={onReply}>{tr("↩ Reply")}</button>
                 {m.kind === "TEXT" && (
                   <button
                     onClick={() => {
@@ -1476,12 +1511,12 @@ const Bubble = memo(
                       onMenu();
                     }}
                   >
-                    ⧉ Copy
+                    {tr("⧉ Copy")}
                   </button>
                 )}
                 {m.mine && (
                   <button className="danger" onClick={onDelete}>
-                    🗑 Delete
+                    {tr("🗑 Delete")}
                   </button>
                 )}
               </div>
@@ -1560,7 +1595,7 @@ function Attachment({
           <i>{a.pages ? `${a.pages} pages` : "PDF"}</i>
         </span>
         {a.available === false ? (
-          <em>No longer available</em>
+          <em>{tr("No longer available")}</em>
         ) : (
           <button
             onClick={(e) => {
@@ -1586,7 +1621,7 @@ function Attachment({
             }}
           />
         ) : (
-          <div className="ct-imgph">{m.pending ? "Uploading…" : "Loading…"}</div>
+          <div className="ct-imgph">{m.pending ? tr("Uploading…") : tr("Loading…")}</div>
         )}
         <small>
           {a.name} · {fsize(a.size)}
@@ -1604,7 +1639,7 @@ function Attachment({
           if (isPdf) setReading(true);
           else download();
         }}
-        aria-label={isPdf ? `Open ${a.name}` : `Download ${a.name}`}
+        aria-label={tr(isPdf ? "Open {name}" : "Download {name}", { name: a.name })}
       >
         <span className="ct-ficon" style={{ background: extColor(e) }}>
           {m.pending ? <i className="ct-spin" /> : e.toUpperCase()}
@@ -1613,10 +1648,10 @@ function Attachment({
           <b>{a.name}</b>
           <small>
             {m.pending
-              ? "Uploading…"
+              ? tr("Uploading…")
               : busy
-                ? "Downloading…"
-                : `${fsize(a.size)} · tap to ${isPdf ? "open" : "download"}`}
+                ? tr("Downloading…")
+                : tr(isPdf ? "{size} · tap to open" : "{size} · tap to download", { size: fsize(a.size) })}
           </small>
         </span>
       </button>
@@ -1629,8 +1664,8 @@ function Attachment({
                 ev.stopPropagation();
                 download();
               }}
-              aria-label={`Download ${a.name}`}
-              title="Download"
+              aria-label={tr("Download {name}", { name: a.name })}
+              title={tr("Download")}
             >
               ⬇
             </button>
@@ -1641,8 +1676,8 @@ function Attachment({
               ev.stopPropagation();
               onMenu();
             }}
-            aria-label="Message options"
-            title="More"
+            aria-label={tr("Message options")}
+            title={tr("More")}
           >
             ⋯
           </button>
@@ -1692,14 +1727,14 @@ function BooksPicker({
     `${b.title} ${b.description}`.toLowerCase().includes(q.trim().toLowerCase()),
   );
   return (
-    <Modal title="Send a book" onClose={onClose}>
+    <Modal title={tr("Send a book")} onClose={onClose}>
       <input
         className="ct-psearch"
         type="search"
-        placeholder="Search books"
+        placeholder={tr("Search books")}
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        aria-label="Search books"
+        aria-label={tr("Search books")}
         autoFocus
       />
       <Err msg={err} />
@@ -1720,17 +1755,17 @@ function BooksPicker({
         ))}
         {books && !list.length && (
           <p className="ac-muted" style={{ padding: 12 }}>
-            {books.length ? "No book matches your search." : "There are no books available to send yet."}
+            {books.length ? tr("No book matches your search.") : tr("There are no books available to send yet.")}
           </p>
         )}
         {!books && !err && (
           <p className="ac-muted" style={{ padding: 12 }}>
-            Loading books…
+            {tr("Loading books…")}
           </p>
         )}
       </div>
       <p className="ac-muted" style={{ marginBottom: 0 }}>
-        Sending a book also lets the students in this chat open it.
+        {tr("Sending a book also lets the students in this chat open it.")}
       </p>
     </Modal>
   );
@@ -1754,10 +1789,10 @@ function Picker({ people, value, onChange }: { people: Person[]; value: number[]
       <input
         className="ct-psearch"
         type="search"
-        placeholder="Search people"
+        placeholder={tr("Search people")}
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        aria-label="Search people"
+        aria-label={tr("Search people")}
       />
       <div className="ac-picker" style={{ maxHeight: 250 }}>
         {list.map((p) => (
@@ -1769,12 +1804,12 @@ function Picker({ people, value, onChange }: { people: Person[]; value: number[]
             />
             <Avatar name={p.name} size={28} />
             {p.name}
-            <small>{p.role === "STUDENT" ? "Student" : p.role === "ADMIN" ? "Admin" : "Teacher"}</small>
+            <small>{p.role === "STUDENT" ? tr("Student") : p.role === "ADMIN" ? tr("Admin") : tr("Teacher")}</small>
           </label>
         ))}
         {!list.length && (
           <p className="ac-muted" style={{ padding: 10 }}>
-            {people.length ? "No one matches." : "No people available to add."}
+            {people.length ? tr("No one matches.") : tr("No people available to add.")}
           </p>
         )}
       </div>
@@ -1850,13 +1885,13 @@ function GroupCreate({
     }
   }
   return (
-    <Modal title="New chat" onClose={onClose} busy={busy}>
+    <Modal title={tr("New chat")} onClose={onClose} busy={busy}>
       <p className="ac-muted" style={{ marginTop: 0 }}>
-        Pick one person to open your chat with them, or several people to start a group.
+        {tr("Pick one person to open your chat with them, or several people to start a group.")}
       </p>
       {groups.length > 0 && (
-        <div className="ct-sgroups" role="group" aria-label="Student groups">
-          <span>Student groups</span>
+        <div className="ct-sgroups" role="group" aria-label={tr("Student groups")}>
+          <span>{tr("Student groups")}</span>
           {groups.map((g) => {
             const usable = g.userIds.filter((i) => known.has(i));
             const on = usable.length > 0 && usable.every((i) => sel.includes(i));
@@ -1866,7 +1901,7 @@ function GroupCreate({
                 className={on ? "on" : ""}
                 onClick={() => toggleGroup(g.userIds)}
                 disabled={!usable.length}
-                title={`Add everyone in ${g.name}`}
+                title={tr("Add everyone in {name}", { name: g.name })}
               >
                 {g.name} <i>{usable.length}</i>
               </button>
@@ -1880,7 +1915,10 @@ function GroupCreate({
             <span key={p.id}>
               <Avatar name={p.name} size={22} />
               {p.name.split(" ")[0]}
-              <button onClick={() => setSel(sel.filter((i) => i !== p.id))} aria-label={`Remove ${p.name}`}>
+              <button
+                onClick={() => setSel(sel.filter((i) => i !== p.id))}
+                aria-label={tr("Remove {name}", { name: p.name })}
+              >
                 ×
               </button>
             </span>
@@ -1889,32 +1927,33 @@ function GroupCreate({
       )}
       <div className="ac-field">
         <span>
-          People <small>{sel.length} selected</small>
+          {tr("People")} <small>{tr("{n} selected", { n: sel.length })}</small>
         </span>
         {people ? (
           <Picker people={people} value={sel} onChange={setSel} />
         ) : (
-          <p className="ac-muted">{perr || "Loading…"}</p>
+          <p className="ac-muted">{perr || tr("Loading…")}</p>
         )}
       </div>
       {found && (
         <div className="ct-found" role="status">
           <b>
             {found.kind === "DIRECT"
-              ? `You already have a chat with ${found.title}.`
-              : `A group with exactly these people already exists: “${found.title}”.`}
+              ? tr("You already have a chat with {name}.", { name: found.title })
+              : tr("A group with exactly these people already exists: “{name}”.", { name: found.title })}
           </b>
-          <span>We will open it instead of creating a duplicate.</span>
+          <span>{tr("We will open it instead of creating a duplicate.")}</span>
         </div>
       )}
       {sel.length > 1 && (
         <label className="ct-qopt">
           <input type="checkbox" checked={qmode} onChange={(e) => setQmode(e.target.checked)} />
           <span>
-            <b>Questions session</b>
+            <b>{tr("Questions session")}</b>
             <small>
-              For a class: students can only send screenshots of their problems. You combine them into one PDF and send
-              it back.
+              {tr(
+                "For a class: students can only send screenshots of their problems. You combine them into one PDF and send it back.",
+              )}
             </small>
           </span>
         </label>
@@ -1934,18 +1973,18 @@ function GroupCreate({
       <Err msg={err} />
       <div className="ac-actions">
         <button className="secondary" onClick={onClose} disabled={busy}>
-          Cancel
+          {tr("Cancel")}
         </button>
         <button className="primary" onClick={go} disabled={busy || !sel.length || (!found && title.trim().length < 2)}>
           {busy
-            ? "Creating…"
+            ? tr("Creating…")
             : found
               ? found.kind === "DIRECT"
-                ? "Open chat"
-                : "Open group"
+                ? tr("Open chat")
+                : tr("Open group")
               : qmode
-                ? "Start questions session"
-                : "Create group"}
+                ? tr("Start questions session")
+                : tr("Create group")}
         </button>
       </div>
     </Modal>
@@ -1996,7 +2035,7 @@ function GroupInfo({
   };
   const candidates = (people ?? []).filter((p) => !info?.members.some((m) => m.id === p.id));
   return (
-    <Modal title={room.kind === "GROUP" ? "Group info" : "Chat info"} onClose={onClose}>
+    <Modal title={room.kind === "GROUP" ? tr("Group info") : tr("Chat info")} onClose={onClose}>
       <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 14 }}>
         <RoomAvatar r={room} size={64} />
         <div style={{ flex: 1 }}>
@@ -2008,14 +2047,14 @@ function GroupInfo({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={80}
-                aria-label="Group name"
+                aria-label={tr("Group name")}
               />
               <button
                 className="secondary"
                 disabled={title.trim() === room.title || title.trim().length < 2}
                 onClick={() => run(() => api(token, `/chat/rooms/${room.id}`, "PUT", { title }))}
               >
-                Save
+                {tr("Save")}
               </button>
             </div>
           ) : (
@@ -2023,7 +2062,7 @@ function GroupInfo({
           )}
           <small className="ac-muted">
             {info
-              ? `${info.members.length} member${info.members.length === 1 ? "" : "s"}${info.createdBy ? ` · created by ${info.createdBy}` : ""}`
+              ? `${info.members.length} ${plural(info.members.length, ["member", "members"], "անդամ", ["участник", "участника", "участников"])}${info.createdBy ? ` · ${tr("created by {name}", { name: info.createdBy })}` : ""}`
               : ""}
           </small>
         </div>
@@ -2035,16 +2074,16 @@ function GroupInfo({
             <Avatar name={m.name} size={30} />
             <span>
               {m.name}
-              {m.id === meId ? " (you)" : ""}
-              {m.status !== "ACTIVE" ? " · inactive" : ""}
+              {m.id === meId ? " " + tr("(you)") : ""}
+              {m.status !== "ACTIVE" ? " · " + tr("inactive") : ""}
             </span>
-            <small>{m.owner ? "Owner" : m.role}</small>
+            <small>{m.owner ? tr("Owner") : tr(m.role)}</small>
             {info.canManage && m.id !== meId && room.kind === "GROUP" && (
               <button
                 className="ac-link danger"
                 onClick={() => run(() => api(token, `/chat/rooms/${room.id}/members/${m.id}`, "DELETE"))}
               >
-                Remove
+                {tr("Remove")}
               </button>
             )}
           </div>
@@ -2063,7 +2102,7 @@ function GroupInfo({
                   setSel([]);
                 }}
               >
-                Cancel
+                {tr("Cancel")}
               </button>
               <button
                 className="primary"
@@ -2076,14 +2115,14 @@ function GroupInfo({
                   })
                 }
               >
-                Add {sel.length || ""}
+                {tr("Add {n}", { n: sel.length || "" })}
               </button>
             </div>
           </div>
         ) : (
           <div className="ac-actions" style={{ justifyContent: "flex-start", marginTop: 12 }}>
             <button className="secondary" onClick={() => setAdding(true)}>
-              ＋ Add people
+              {tr("＋ Add people")}
             </button>
           </div>
         ))}
@@ -2100,7 +2139,7 @@ function GroupInfo({
               }
             }}
           >
-            Leave group
+            {tr("Leave group")}
           </button>
         </div>
       )}
@@ -2109,6 +2148,52 @@ function GroupInfo({
 }
 
 /** Assignment card: items are clickable; a student can mark it done and the teacher is told in this chat. */
+/** The assignment card's own words. Students read them in their language; the staff screens are English. */
+const HW_TEXT = {
+  en: {
+    kind: "ASSIGNMENT",
+    due: "DUE",
+    finished: "Finished",
+    progress: "In progress",
+    test: "Practice test",
+    opened: "Opened",
+    rec: "Recording",
+    book: "Book",
+    open: "Open",
+    undo: "✓ Done · undo",
+    done: { mark: "Mark as done", confirm: "Done with everything?", notYet: "Not yet", yes: "Yes, done" },
+    from: "From",
+  },
+  hy: {
+    kind: "ԱՌԱՋԱԴՐԱՆՔ",
+    due: "ՎԵՐՋՆԱԺԱՄԿԵՏ",
+    finished: "Ավարտված",
+    progress: "Ընթացքի մեջ",
+    test: "Փորձնական թեստ",
+    opened: "Բացված",
+    rec: "Տեսագրություն",
+    book: "Գիրք",
+    open: "Բացել",
+    undo: "✓ Արված է · հետարկել",
+    done: { mark: "Նշել որպես կատարված", confirm: "Ամեն ինչ արե՞լ եք", notYet: "Դեռ ոչ", yes: "Այո, արված է" },
+    from: "Ուսուցիչ՝",
+  },
+  ru: {
+    kind: "ЗАДАНИЕ",
+    due: "СРОК",
+    finished: "Завершено",
+    progress: "В процессе",
+    test: "Пробный тест",
+    opened: "Открыто",
+    rec: "Запись",
+    book: "Книга",
+    open: "Открыть",
+    undo: "✓ Готово · отменить",
+    done: { mark: "Отметить выполненным", confirm: "Всё сделано?", notYet: "Ещё нет", yes: "Да, сделано" },
+    from: "От:",
+  },
+};
+
 function HwCard({
   hw,
   token,
@@ -2144,28 +2229,30 @@ function HwCard({
     }
     setBusy(false);
   }
+  const lang = document.documentElement.lang;
+  const w = HW_TEXT[lang === "hy" || lang === "ru" ? lang : "en"];
   const note = (i: any) =>
     i.kind === "TEST"
       ? i.done
         ? i.pct != null
-          ? `Finished · ${i.pct}%`
-          : "Finished"
+          ? `${w.finished} · ${i.pct}%`
+          : w.finished
         : i.inProgress
-          ? "In progress"
-          : "Practice test"
+          ? w.progress
+          : w.test
       : i.kind === "REC"
         ? i.done
-          ? "Opened"
-          : "Recording"
+          ? w.opened
+          : w.rec
         : i.done
-          ? "Opened"
-          : "Book";
+          ? w.opened
+          : w.book;
   return (
     <div className="ct-hw">
       <small className="k">
-        ASSIGNMENT
+        {w.kind}
         {hw.due
-          ? ` · DUE ${new Date(hw.due).toLocaleDateString([], { day: "numeric", month: "short" }).toUpperCase()}`
+          ? ` · ${w.due} ${new Date(hw.due).toLocaleDateString(lang === "en" ? [] : lang, { day: "numeric", month: "short" }).toUpperCase()}`
           : ""}
       </small>
       <b className="t">{hw.title}</b>
@@ -2190,21 +2277,25 @@ function HwCard({
             <b>{i.title}</b>
             <small>{note(i)}</small>
           </span>
-          <i>{i.done ? "✓" : "Open"}</i>
+          <i>{i.done ? "✓" : w.open}</i>
         </button>
       ))}
       {hw.mine && (
         <div className="ct-hwfoot">
           {done ? (
             <button type="button" className="hw-donebtn" onClick={toggle} disabled={busy}>
-              ✓ Done · undo
+              {w.undo}
             </button>
           ) : (
-            <DoneButton busy={busy} onConfirm={() => toggle({ stopPropagation() {} } as React.MouseEvent)} />
+            <DoneButton
+              labels={w.done}
+              busy={busy}
+              onConfirm={() => toggle({ stopPropagation() {} } as React.MouseEvent)}
+            />
           )}
         </div>
       )}
-      {!hw.mine && <small className="ac-muted">{hw.teacher ? `From ${hw.teacher}` : ""}</small>}
+      {!hw.mine && <small className="ac-muted">{hw.teacher ? `${w.from} ${hw.teacher}` : ""}</small>}
     </div>
   );
 }
@@ -2225,19 +2316,17 @@ function ResultCard({
   } catch {
     /* ignore */
   }
-  if (!r) return <span className="ct-text">Practice test finished.</span>;
+  if (!r) return <span className="ct-text">{tr("Practice test finished.")}</span>;
   const mins = Math.max(1, Math.round((r.seconds || 0) / 60));
   return (
     <div className="ct-res">
-      <small className="k">PRACTICE TEST FINISHED</small>
+      <small className="k">{tr("PRACTICE TEST FINISHED")}</small>
       <b className="t">
         {r.student} · {r.test}
       </b>
       <div className="big">
         <strong>{r.pct}%</strong>
-        <span>
-          {r.correct} of {r.total} correct
-        </span>
+        <span>{tr("{a} of {b} correct", { a: r.correct, b: r.total })}</span>
       </div>
       <ul>
         {r.sections?.map((s: any) => (
@@ -2249,19 +2338,19 @@ function ResultCard({
           </li>
         ))}
         <li>
-          <span>Time</span>
-          <b>{mins} min</b>
+          <span>{tr("Time")}</span>
+          <b>{tr("{n} min", { n: mins })}</b>
         </li>
         {r.unanswered > 0 && (
           <li>
-            <span>Left blank</span>
+            <span>{tr("Left blank")}</span>
             <b>{r.unanswered}</b>
           </li>
         )}
       </ul>
       {r.weak?.length > 0 && (
         <div className="weak">
-          Most missed:{" "}
+          {tr("Most missed:")}{" "}
           {r.weak.map((w: any, i: number) => (
             <span key={i}>
               {i ? ", " : ""}
@@ -2272,7 +2361,7 @@ function ResultCard({
       )}
       {r.assignments?.length > 0 && (
         <div className="weak">
-          For assignment: <em>{r.assignments[0]}</em>
+          {tr("For assignment:")} <em>{r.assignments[0]}</em>
         </div>
       )}
       {attemptId && onOpenResult && (
@@ -2282,7 +2371,7 @@ function ResultCard({
             onOpenResult(attemptId);
           }}
         >
-          See every question
+          {tr("See every question")}
         </button>
       )}
     </div>

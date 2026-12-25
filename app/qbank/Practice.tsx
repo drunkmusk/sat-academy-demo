@@ -8,6 +8,7 @@ import { ChoiceBody, Rationale, Stem } from "../shared/QContent";
 import DesmosHost from "./DesmosHost";
 import FloatingPanel from "../tests/FloatingPanel";
 import { ReferenceSheet } from "../tests/ReferencePanel";
+import { copyFor, type Copy } from "../shell/student-copy";
 import { type QDetail, type QItem, type Launch, auth, jsonHeaders, fmt, pausedText } from "./types";
 
 import { useLockPage } from "../shared/useLockPage";
@@ -57,7 +58,9 @@ export default function Practice({
   startIndex = 0,
   onExit,
   onFinish,
+  t = copyFor("EN").qb,
 }: {
+  t?: Copy["qb"];
   token: string;
   isAdmin?: boolean;
   launch: Launch;
@@ -79,7 +82,25 @@ export default function Practice({
   const [floating, setFloating] = useState(false);
   const [dockW, setDockW] = useState(46);
   const [explainOpen, setExplainOpen] = useState(false);
-  const [pinned, setPinned] = useState(false);
+  // On a wide screen the explanation opens beside the question; the choice is remembered in this browser.
+  const [pinned, setPinnedRaw] = useState(() => {
+    try {
+      const v = localStorage.getItem("qb-expl-side");
+      if (v !== null) return v === "1";
+    } catch {
+      /* ignore */
+    }
+    return typeof window !== "undefined" && window.innerWidth >= 1180;
+  });
+  const setPinned = (v: boolean) => {
+    setPinnedRaw(v);
+    try {
+      localStorage.setItem("qb-expl-side", v ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  };
+  const [dockFull, setDockFull] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [navOpen, setNavOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -551,10 +572,13 @@ export default function Practice({
       <div className="qp-body">
         {docked && (
           <>
-            <aside className="qp-dock" style={{ width: `${dockW}%` }}>
+            <aside className={`qp-dock ${dockFull ? "full" : ""}`} style={{ width: `${dockW}%` }}>
               <header>
                 <strong>{tool === "calc" ? "Calculator" : "Reference"}</strong>
                 <span>
+                  <button className="qp-dock-fs" onClick={() => setDockFull(!dockFull)} aria-pressed={dockFull}>
+                    {dockFull ? t.calcSplit : t.calcFull}
+                  </button>
                   <button onClick={() => setFloating(true)} title="Open in a floating window">
                     Pop out
                   </button>
@@ -619,8 +643,8 @@ export default function Practice({
                   Mark for Review
                 </button>
                 <span className="qp-sp" />
-                <button className="qp-ghost" onClick={() => setReportOpen(true)}>
-                  ⚑ Report
+                <button className="qp-ghost" onClick={() => setReportOpen(true)} aria-label="Report">
+                  ⚑ <span className="qp-lbl">Report</span>
                 </button>
                 {isAdmin && (
                   <button className="qp-ghost" onClick={() => setKeyOpen(true)}>
@@ -783,9 +807,16 @@ export default function Practice({
           )}
         </main>
         {explainOpen && detail && state?.explanationUnlocked && (
-          <aside className={`qp-explain ${pinned ? "pinned" : ""}`} aria-label="Explanation">
+          <aside
+            className={`qp-explain ${pinned && !docked ? "pinned" : ""} ${docked ? "with-dock" : ""}`}
+            style={docked ? ({ "--dockw": `${dockW}%` } as React.CSSProperties) : undefined}
+            aria-label="Explanation"
+          >
             <header>
               <strong>Explanation</strong>
+              <button className="qp-backq" onClick={() => setExplainOpen(false)}>
+                ← {t.backToQuestion}
+              </button>
               <span>
                 <button
                   aria-label="Smaller text"
@@ -802,7 +833,7 @@ export default function Practice({
                   A+
                 </button>
                 <button className="qp-pin" onClick={() => setPinned(!pinned)}>
-                  {pinned ? "Unpin" : "Pin to side"}
+                  {pinned ? t.explainOver : t.explainSide}
                 </button>
                 <button aria-label="Close explanation" onClick={() => setExplainOpen(false)}>
                   ×
@@ -833,6 +864,7 @@ export default function Practice({
                   <Rationale
                     token={token}
                     questionId={detail.id}
+                    labels={{ fail: t.explainFail, none: t.explainNone, retry: t.retry }}
                     fallback={
                       <div className="qp-paper">
                         <div className="qp-paper-in" style={{ width: `${Math.round(100 * zoom)}%` }}>
@@ -840,6 +872,7 @@ export default function Practice({
                             path={`/api/tests/questions/${detail.id}/asset/explanation`}
                             get={get}
                             alt={`Explanation for question ${detail.ordinal}`}
+                            retry={{ fail: t.imageFail, label: t.retry }}
                           />
                         </div>
                       </div>
@@ -853,6 +886,7 @@ export default function Practice({
                       path={`/api/tests/questions/${detail.id}/asset/explanation`}
                       get={get}
                       alt={`Explanation for question ${detail.ordinal}`}
+                      retry={{ fail: t.imageFail, label: t.retry }}
                     />
                   </div>
                 </div>

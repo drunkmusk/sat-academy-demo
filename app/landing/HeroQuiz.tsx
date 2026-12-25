@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import katex from "katex";
 import type { Lang } from "./copy";
 
@@ -53,7 +53,22 @@ const QUESTIONS: Q[] = [
   },
 ];
 
-const TXT: Record<Lang, { pick: string; right: string; wrong: string; next: string; again: string; group: string }> = {
+const TXT: Record<
+  Lang,
+  {
+    pick: string;
+    right: string;
+    wrong: string;
+    next: string;
+    again: string;
+    group: string;
+    /** Spoken name of the counter; {n} is the question number and {total} the number of sample questions */
+    count: string;
+    /** Added for screen readers after the option that is the right answer / the learner's wrong answer */
+    isRight: string;
+    isWrong: string;
+  }
+> = {
   EN: {
     pick: "Choose an answer to see the explanation.",
     right: "Correct",
@@ -61,6 +76,9 @@ const TXT: Record<Lang, { pick: string; right: string; wrong: string; next: stri
     next: "Next question",
     again: "Play again",
     group: "Answer choices",
+    count: "Question {n} of {total}",
+    isRight: "correct answer",
+    isWrong: "your answer, incorrect",
   },
   HY: {
     pick: "Ընտրեք պատասխան՝ բացատրությունը տեսնելու համար։",
@@ -69,6 +87,9 @@ const TXT: Record<Lang, { pick: string; right: string; wrong: string; next: stri
     next: "Հաջորդ հարցը",
     again: "Սկսել նորից",
     group: "Պատասխանի տարբերակներ",
+    count: "Հարց {n}՝ {total}-ից",
+    isRight: "ճիշտ պատասխան",
+    isWrong: "ձեր պատասխանը, սխալ",
   },
   RU: {
     pick: "Выберите ответ, чтобы увидеть разбор.",
@@ -77,6 +98,9 @@ const TXT: Record<Lang, { pick: string; right: string; wrong: string; next: stri
     next: "Следующий вопрос",
     again: "Играть снова",
     group: "Варианты ответа",
+    count: "Вопрос {n} из {total}",
+    isRight: "правильный ответ",
+    isWrong: "ваш ответ, неверно",
   },
 };
 
@@ -117,12 +141,23 @@ export default function HeroQuiz({
   const last = i === QUESTIONS.length - 1;
   const eq = useMemo(() => (q.eq ? tex(q.eq) : ""), [q]);
   const why = useMemo(() => tex(q.why), [q]);
+  const total = QUESTIONS.length;
+  const countText = t.count.replace("{n}", String(i + 1)).replace("{total}", String(total));
+
+  /* Keyboard focus: the chosen option keeps focus (answered options stay focusable but inert, so focus is never lost to the
+   * page), and when the next question appears focus moves to its text so it is read out and the options are one Tab away. */
+  const question = useRef<HTMLParagraphElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (moved.current) question.current?.focus();
+  }, [i]);
 
   const choose = (k: number) => {
     if (done) return;
     setPicked(k);
   };
   const next = () => {
+    moved.current = true;
     setI(last ? 0 : i + 1);
     setPicked(null);
   };
@@ -131,10 +166,12 @@ export default function HeroQuiz({
     <div className="gl-card gl-quiz">
       <div className="gl-card-top">
         <span>{cardLabel}</span>
-        <b>{i + 1} / 22</b>
+        <b aria-label={countText}>
+          {i + 1} / {total}
+        </b>
       </div>
       <div className="gl-paper">
-        <p className="gl-q">
+        <p className="gl-q" ref={question} tabIndex={-1} id="gl-quiz-q">
           {q.eq && (
             <>
               <span dangerouslySetInnerHTML={{ __html: eq }} />
@@ -143,7 +180,7 @@ export default function HeroQuiz({
           )}
           <Rich text={q.ask[lang]} />
         </p>
-        <div role="group" aria-label={t.group}>
+        <div role="group" aria-label={t.group} aria-describedby="gl-quiz-q">
           {q.options.map((v, k) => {
             const state = !done ? "" : k === q.answer ? "ok" : k === picked ? "bad" : "dim";
             return (
@@ -152,12 +189,15 @@ export default function HeroQuiz({
                 type="button"
                 className={`gl-opt ${state} ${picked === k ? "sel" : ""}`}
                 aria-pressed={picked === k}
-                disabled={done}
+                aria-disabled={done || undefined}
+                tabIndex={done && picked !== k ? -1 : undefined}
                 onClick={() => choose(k)}
                 data-cta="hero-quiz-answer"
               >
-                <span>{state === "ok" ? "✓" : state === "bad" ? "✕" : LETTERS[k]}</span>
+                <span aria-hidden>{state === "ok" ? "✓" : state === "bad" ? "✕" : LETTERS[k]}</span>
                 {v}
+                {state === "ok" && <i className="gl-sr">, {t.isRight}</i>}
+                {state === "bad" && <i className="gl-sr">, {t.isWrong}</i>}
               </button>
             );
           })}

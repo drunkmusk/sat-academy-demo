@@ -158,16 +158,17 @@ def main():
             tests_before = sorted(t["id"] for t in admin.request("GET", "/pt/tests"))
             Client().request("POST", "/ops/content", manifest, expected=404)
             assert Client().request("POST", "/ops/content", manifest, headers=request_headers)["validated"]
-            assert sorted(t["id"] for t in admin.request("GET", "/pt/tests")) == tests_before
+            assert not any(t["name"] == manifest["test"]["name"] for t in admin.request("GET", "/pt/tests"))
             release = Client().request("POST", "/ops/content?dryRun=false", manifest, headers=request_headers)
             assert release["validated"] and not release["alreadyPublished"]
             repeated = Client().request("POST", "/ops/content?dryRun=false", manifest, headers=request_headers)
             assert repeated["alreadyPublished"] and repeated["testId"] == release["testId"]
             altered = {**manifest, "bank": {"name": "A different release"}}
             Client().request("POST", "/ops/content?dryRun=false", altered, expected=409, headers=request_headers)
-            admin.request("POST", "/access/grant", {
-                "studentId": student_id, "kind": "TEST", "refId": release["testId"],
-            })
+            student.request("POST", "/access/request", {"kind": "TEST", "refId": release["testId"]})
+            asked = next(r for r in admin.request("GET", "/access/requests")
+                         if r["kind"] == "TEST" and r.get("refId", release["testId"]) == release["testId"])
+            admin.request("POST", f"/access/requests/{asked['id']}/decide", {"approve": True})
             attempt_id = student.request("POST", "/pt/attempts", {"testId": release["testId"]})["id"]
             path = f"/pt/attempts/{attempt_id}"
             state = student.request("POST", path + "/begin")

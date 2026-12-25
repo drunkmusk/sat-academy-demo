@@ -6,7 +6,25 @@ import AnnotLayer, { AnnotBar, COLORS, type Mark, type Tool } from "./AnnotLayer
 /** Pages already prepared as pictures on the server: the phone then never has to open the PDF. */
 export type PagePictures = { ratios: number[]; url: (page: number, size: "s" | "l") => string };
 
+/** Words around the reader (buttons and labels). Students get these in their language; staff keep the English defaults. */
+export type ReaderLabels = {
+  back: string;
+  zoomOut: string;
+  zoomIn: string;
+  fit: string;
+  annotate: string;
+  style: string;
+  pages: string;
+  scroll: string;
+  prev: string;
+  next: string;
+  page: string;
+  opening: string;
+  progress: string;
+};
 type Props = {
+  /** Student reading screen: localized words and a reading-progress line. Omit for the staff reader. */
+  labels?: ReaderLabels;
   title: string;
   /** When given, the reader only shows these pictures; `load` and `src` are not used. */
   pictures?: PagePictures;
@@ -203,6 +221,7 @@ function PageView({
 
 /** Full-screen PDF reader (pdf.js). Reports the visible page so the app can remember where the student stopped. */
 export default function PdfViewer({
+  labels,
   title,
   pictures,
   load,
@@ -578,9 +597,9 @@ export default function PdfViewer({
   const first = mode === "page" ? page : Math.max(1, page - SHOWN_AROUND);
   const last = mode === "page" ? page : Math.min(total, page + SHOWN_AROUND);
   return (
-    <div className="bk-viewer">
+    <div className={`bk-viewer${labels ? " lr-reader" : ""}`}>
       <header className="bk-bar">
-        <button className="bk-icon" onClick={onClose} aria-label="Back to books">
+        <button className="bk-icon" onClick={onClose} aria-label={labels?.back ?? "Back to books"}>
           ←
         </button>
         <strong className="bk-title" title={title}>
@@ -589,17 +608,17 @@ export default function PdfViewer({
         <div className="bk-zoom">
           <button
             onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))}
-            aria-label="Zoom out"
+            aria-label={labels?.zoomOut ?? "Zoom out"}
             disabled={zoom <= 0.5}
           >
             −
           </button>
-          <button onClick={() => setZoom(1)} aria-label="Fit width" className="fit">
+          <button onClick={() => setZoom(1)} aria-label={labels?.fit ?? "Fit width"} className="fit">
             {Math.round(zoom * 100)}%
           </button>
           <button
             onClick={() => setZoom((z) => Math.min(3, +(z + 0.25).toFixed(2)))}
-            aria-label="Zoom in"
+            aria-label={labels?.zoomIn ?? "Zoom in"}
             disabled={zoom >= 3}
           >
             +
@@ -611,26 +630,38 @@ export default function PdfViewer({
             aria-pressed={annotOpen}
             onClick={() => setAnnotOpen((o) => !o)}
           >
-            ✎ Annotate
+            {labels?.annotate ?? "✎ Annotate"}
           </button>
         )}
-        <div className="bk-mode" role="group" aria-label="Reading style">
+        <div className="bk-mode" role="group" aria-label={labels?.style ?? "Reading style"}>
           <button
             className={mode === "page" ? "on" : ""}
             onClick={() => chooseMode("page")}
             aria-pressed={mode === "page"}
           >
-            Pages
+            {labels?.pages ?? "Pages"}
           </button>
           <button
             className={mode === "scroll" ? "on" : ""}
             onClick={() => chooseMode("scroll")}
             aria-pressed={mode === "scroll"}
           >
-            Scroll
+            {labels?.scroll ?? "Scroll"}
           </button>
         </div>
       </header>
+      {labels && total > 0 && (
+        <div
+          className="lr-rprog"
+          role="progressbar"
+          aria-label={labels.progress.replace("{p}", String(page)).replace("{t}", String(total))}
+          aria-valuemin={1}
+          aria-valuemax={total}
+          aria-valuenow={page}
+        >
+          <i style={{ width: `${Math.max(1, Math.round((page / total) * 100))}%` }} />
+        </div>
+      )}
       {annotations && annotOpen && (
         <AnnotBar
           tool={tool}
@@ -644,7 +675,7 @@ export default function PdfViewer({
         />
       )}
       <div className="bk-stage" ref={stageRef} onScroll={onScroll}>
-        {loading && <div className="bk-status">Opening book…</div>}
+        {loading && <div className="bk-status">{labels?.opening ?? "Opening book…"}</div>}
         {error && <div className="bk-status err">{error}</div>}
         {total > 0 && width > 0 && (
           <div
@@ -688,7 +719,7 @@ export default function PdfViewer({
       </div>
       <footer className="bk-pager">
         <button onClick={() => go(page - 1)} disabled={page <= 1}>
-          ‹ Previous
+          {labels?.prev ?? "‹ Previous"}
         </button>
         <form
           onSubmit={(e) => {
@@ -699,7 +730,7 @@ export default function PdfViewer({
           }}
         >
           <label className="sr-only" htmlFor="bk-page">
-            Page
+            {labels?.page ?? "Page"}
           </label>
           <input
             id="bk-page"
@@ -711,7 +742,7 @@ export default function PdfViewer({
           <span>/ {total || "–"}</span>
         </form>
         <button onClick={() => go(page + 1)} disabled={!total || page >= total}>
-          Next ›
+          {labels?.next ?? "Next ›"}
         </button>
       </footer>
     </div>

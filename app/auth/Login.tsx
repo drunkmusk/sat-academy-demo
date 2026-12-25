@@ -1,4 +1,7 @@
 "use client";
+import { tr, uiLang } from "../shared/ui-text";
+import { serverText } from "../shared/server-text";
+import { FieldNote, emailProblem, useTouched } from "../shared/motion";
 import { useEffect, useRef, useState } from "react";
 import "./login.css";
 import { API } from "../config";
@@ -74,7 +77,7 @@ export default function Login({
               } catch {
                 /* ignore */
               }
-              throw new Error(m || "Google sign-in failed. Please try again.");
+              throw new Error(m || tr("Google sign-in failed. Please try again."));
             }
             await finish((await r.json()).token);
           } catch (err: any) {
@@ -94,9 +97,12 @@ export default function Login({
 
   async function finish(token: string) {
     const b = await fetch(`${API}/bootstrap`);
-    if (!b.ok) throw new Error("We couldn’t load your workspace. Please try again.");
+    if (!b.ok) throw new Error(tr("We couldn’t load your workspace. Please try again."));
     done(token, await b.json());
   }
+  const field = useTouched();
+  const emailBad = field.touched("email") ? emailProblem(email) : "";
+  const passBad = field.touched("password") && !password ? tr("Enter your password.") : "";
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -107,7 +113,7 @@ export default function Login({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      if (r.status === 401) throw new Error("That email and password don’t match. Please try again.");
+      if (r.status === 401) throw new Error(tr("That email and password don’t match. Please try again."));
       if (r.status === 403 || r.status === 429) {
         let m = "";
         try {
@@ -115,13 +121,13 @@ export default function Login({
         } catch {
           /* ignore */
         }
-        throw new Error(m || "This account cannot sign in right now.");
+        throw new Error(m || tr("This account cannot sign in right now."));
       }
-      if (!r.ok) throw new Error("We couldn’t sign you in right now. Please try again in a moment.");
+      if (!r.ok) throw new Error(tr("We couldn’t sign you in right now. Please try again in a moment."));
       await finish((await r.json()).token);
     } catch (err: any) {
       setError(
-        err instanceof TypeError ? "We can’t reach the server. Check your connection and try again." : err.message,
+        err instanceof TypeError ? tr("We can’t reach the server. Check your connection and try again.") : err.message,
       );
     }
     setBusy(false);
@@ -129,20 +135,22 @@ export default function Login({
 
   return (
     <div className="lg-back" onClick={close ? () => close() : undefined}>
-      <section className="lg" role="dialog" aria-label="Log in" onClick={(e) => e.stopPropagation()}>
+      <section className="lg" role="dialog" aria-label={tr("Log in")} onClick={(e) => e.stopPropagation()}>
         <aside className="lg-side">
           <div className="lg-logo">
             <img src="/brand/logo-stacked.png" alt="Sample Prep Demo" />
           </div>
           <div>
-            <h2>Practice. Review. Improve.</h2>
-            <p>Original SAT-style Math practice, step-by-step explanations and your progress in one calm place.</p>
+            <h2>{tr("Practice. Review. Improve.")}</h2>
+            <p>
+              {tr("Original SAT-style Math practice, step-by-step explanations and your progress in one calm place.")}
+            </p>
           </div>
-          <small>SAT Math · Practice platform demo</small>
+          <small>{tr("SAT Math · Practice platform demo")}</small>
         </aside>
         <div className="lg-form">
           {close && (
-            <button className="lg-x" onClick={close} aria-label="Close">
+            <button className="lg-x" onClick={close} aria-label={tr("Close")}>
               ×
             </button>
           )}
@@ -160,16 +168,16 @@ export default function Login({
           {mode === "activate" && <ActivateFlow startEmail={email} back={() => setMode("login")} finish={finish} />}
           {mode === "login" && (
             <>
-              <h1>Welcome back</h1>
-              <p className="lg-sub">Log in with your email and password.</p>
+              <h1>{tr("Welcome back")}</h1>
+              <p className="lg-sub">{tr("Log in with your email and password.")}</p>
               {notice && (
                 <div className={startNotice && notice === startNotice ? "lg-warn" : "lg-ok"} role="status">
-                  {startNotice && notice === startNotice ? "ⓘ" : "✓"} {notice}
+                  {startNotice && notice === startNotice ? "ⓘ" : "✓"} {tr(notice)}
                 </div>
               )}
               <form onSubmit={submit} noValidate>
                 <label>
-                  Email
+                  {tr("Email")}
                   <input
                     type="email"
                     autoComplete="username"
@@ -177,37 +185,44 @@ export default function Login({
                     autoFocus
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    onBlur={() => email && field.leave("email")()}
                     placeholder="you@example.com"
+                    aria-invalid={!!emailBad}
+                    aria-describedby={emailBad ? "lg-email-note" : undefined}
                     required
                   />
+                  <FieldNote id="lg-email-note" msg={emailBad} />
                 </label>
                 <label>
-                  Password
+                  {tr("Password")}
                   <span className="lg-pass">
                     <input
                       type={show ? "text" : "password"}
                       autoComplete="current-password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Your password"
+                      onBlur={(e) => e.relatedTarget?.closest(".lg-pass") || (email && field.leave("password")())}
+                      placeholder={tr("Your password")}
+                      aria-invalid={!!passBad}
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShow(!show)}
-                      aria-label={show ? "Hide password" : "Show password"}
+                      aria-label={show ? tr("Hide password") : tr("Show password")}
                     >
-                      {show ? "Hide" : "Show"}
+                      {show ? tr("Hide") : tr("Show")}
                     </button>
                   </span>
+                  <FieldNote msg={passBad} />
                 </label>
                 {error && (
                   <div className="lg-error" role="alert">
-                    {error}
+                    {serverText(error, uiLang().toLowerCase())}
                   </div>
                 )}
                 <button className="primary lg-submit" disabled={busy || !email.trim() || !password}>
-                  {busy ? "Signing in…" : "Log in"}
+                  {busy ? tr("Signing in…") : tr("Log in")}
                 </button>
                 <button
                   type="button"
@@ -218,13 +233,13 @@ export default function Login({
                     setMode("forgot");
                   }}
                 >
-                  Forgot password?
+                  {tr("Forgot password?")}
                 </button>
               </form>
               {google && (
                 <div className="lg-google">
                   <div className="lg-or">
-                    <span>or</span>
+                    <span>{tr("or")}</span>
                   </div>
                   <div ref={googleBox} />
                 </div>
@@ -252,8 +267,8 @@ export default function Login({
               </div>
               <div className="lg-invite">
                 <div>
-                  <b>Have an invitation?</b>
-                  <small>Use the 6-digit code from your email to activate your account.</small>
+                  <b>{tr("Have an invitation?")}</b>
+                  <small>{tr("Use the 6-digit code from your email to activate your account.")}</small>
                 </div>
                 <button
                   type="button"
@@ -264,12 +279,12 @@ export default function Login({
                     setMode("activate");
                   }}
                 >
-                  Enter code
+                  {tr("Enter code")}
                 </button>
               </div>
               <p className="lg-help">
                 <a href={REPO_URL} target="_blank" rel="noreferrer">
-                  View the source
+                  {tr("View the source")}
                 </a>
               </p>
             </>

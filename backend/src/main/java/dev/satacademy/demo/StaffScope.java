@@ -30,19 +30,19 @@ public class StaffScope {
     return admin(u) || ((List<?>) u.get("roles")).contains("TEACHER");
   }
 
-  /** Active, activated students (id, name, email, created_at). */
+  /** Active students, invited ones included (id, name, email, created_at). */
   public List<Map<String, Object>> students(Map<String, Object> user, Long teacherId) {
     accounts.ensureSeed();
     if (admin(user)) {
       if (teacherId == null)
         return db.queryForList(
-            "select id,name,email,created_at from users where roles='STUDENT' and status='ACTIVE' and activated=true order by name");
+            "select id,name,email,created_at from users where roles='STUDENT' and status='ACTIVE' order by name");
       return db.queryForList(
-          "select u.id,u.name,u.email,u.created_at from users u where u.roles='STUDENT' and u.status='ACTIVE' and u.activated=true and exists(select 1 from teacher_students t where t.teacher_id=? and t.student_id=u.id) order by u.name",
+          "select u.id,u.name,u.email,u.created_at from users u where u.roles='STUDENT' and u.status='ACTIVE' and exists(select 1 from teacher_students t where t.teacher_id=? and t.student_id=u.id) order by u.name",
           teacherId);
     }
     return db.queryForList(
-        "select u.id,u.name,u.email,u.created_at from users u where u.roles='STUDENT' and u.status='ACTIVE' and u.activated=true and exists(select 1 from teacher_students t where t.teacher_id=? and t.student_id=u.id) order by u.name",
+        "select u.id,u.name,u.email,u.created_at from users u where u.roles='STUDENT' and u.status='ACTIVE' and exists(select 1 from teacher_students t where t.teacher_id=? and t.student_id=u.id) order by u.name",
         uid(user));
   }
 

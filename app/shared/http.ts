@@ -7,6 +7,7 @@
  *   while the Network tab of the developer tools only ever shows ciphertext.
  */
 import { API } from "../config";
+import { serverText } from "./server-text";
 
 const SEALED_HEADER = "X-Enc";
 let keyPromise: Promise<CryptoKey> | null = null;
@@ -49,6 +50,22 @@ async function open(response: Response, url: string): Promise<Response> {
   return new Response(plain, { status: response.status, statusText: response.statusText, headers });
 }
 
+/** An error message in the page's language (server messages are written in English). */
+async function localized(response: Response): Promise<Response> {
+  const lang = document.documentElement.lang;
+  if (response.ok || (lang !== "hy" && lang !== "ru")) return response;
+  const body = await response
+    .clone()
+    .json()
+    .catch(() => null);
+  if (typeof body?.message !== "string") return response;
+  return new Response(JSON.stringify({ ...body, message: serverText(body.message, lang) }), {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+}
+
 if (nativeFetch) {
   const apiUrl = new URL(API, window.location.origin);
   let sent = 0;
@@ -86,7 +103,7 @@ if (nativeFetch) {
       }
     }
     if (response.status === 401 || url.pathname === `${apiUrl.pathname}/auth/login`) resetSessionKey();
-    return response;
+    return localized(response);
   };
 
   window.addEventListener("error", () => report("script_error"));

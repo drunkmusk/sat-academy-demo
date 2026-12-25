@@ -1,0 +1,700 @@
+/* Payment chip, payment list and payment dialogs. Used by Attendance, Finance and the card dialog in People and
+   Account. Money stays on solid surfaces, and every status has an icon and words as well as a colour. */
+.pay-tab {
+  --pay-line: #e2dccb;
+  --pay-row-line: #ede8d9;
+  container: paytab / inline-size;
+}
+.pp-layer {
+  display: contents;
+}
+
+/* ---------- Chip in the attendance list ---------- */
+.pay-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  margin-top: 0.25rem;
+  padding: 0.125rem 0.75rem 0.125rem 0.5rem;
+  border: 1px solid #e2dccb;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cg-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 650;
+  text-align: left;
+}
+.pay-chip::after {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
+}
+.pay-chip:hover {
+  background: var(--cg-cream);
+}
+.pay-chip svg {
+  flex: none;
+}
+.pay-chip.due {
+  border-color: var(--cg-incorrect);
+  background: #fdecea;
+  color: #8f2f22;
+}
+.pay-chip.soon {
+  border-color: var(--cg-gold);
+  background: #fbf3e1;
+  color: var(--cg-gold-deep);
+}
+.pay-chip.prepaid {
+  color: var(--cg-correct);
+}
+
+/* ---------- To-collect list ---------- */
+.pay-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+}
+.pay-seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--pay-line);
+  border-radius: 14px;
+  background: #fff;
+}
+.pay-seg button {
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.pay-seg button[aria-pressed="true"] {
+  background: var(--cg-charcoal);
+  color: var(--cg-cream);
+}
+.pay-seg i {
+  margin-left: 0.25rem;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.pay-search {
+  position: relative;
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  min-width: 0;
+}
+.pay-search > svg {
+  position: absolute;
+  left: 0.875rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+.pay-tab .pay-search input {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.5rem 0.875rem 0.5rem 2.625rem;
+  border: 1px solid var(--pay-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.pay-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--pay-row-line);
+  background: var(--cg-cream-soft);
+  color: var(--cg-ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.pay-group h3 i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.pay-group.due h3 {
+  color: #8f2f22;
+}
+.pay-group.soon h3 {
+  color: var(--cg-gold-deep);
+}
+.pay-group.prepaid h3 {
+  color: var(--cg-correct);
+}
+.pay-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pay-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.3fr) minmax(8rem, 1fr) minmax(7rem, auto) auto;
+  grid-template-areas: "who prog amt act" "req req req req";
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--pay-row-line);
+  border-left: 4px solid transparent;
+}
+.pay-group.due .pay-row {
+  border-left-color: var(--cg-incorrect);
+}
+.pay-group.soon .pay-row {
+  border-left-color: var(--cg-gold);
+}
+.pay-row .who {
+  grid-area: who;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.pay-row .who > span:last-child {
+  min-width: 0;
+}
+.pay-row .who b {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.pay-row .who small,
+.pay-row .prog small,
+.pay-row .amt small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.pay-row .prog {
+  grid-area: prog;
+  min-width: 0;
+}
+.pay-row .track {
+  height: 0.375rem;
+  margin-bottom: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ede8d9;
+}
+.pay-row .track i {
+  display: block;
+  height: 100%;
+  background: var(--cg-charcoal);
+}
+.pay-group.due .track i {
+  background: var(--cg-incorrect);
+}
+.pay-group.soon .track i {
+  background: var(--cg-gold);
+}
+.pay-group.prepaid .track i {
+  background: var(--cg-correct);
+}
+.pay-row .amt {
+  grid-area: amt;
+  text-align: right;
+}
+.pay-row .amt b {
+  display: block;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pay-row .act {
+  grid-area: act;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.pay-row .act button {
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.pay-lastreq {
+  grid-area: req;
+  margin: 0.375rem 0 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.pay-rule {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--pay-row-line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.pay-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  padding: 2rem 1rem;
+  border-top: 1px solid var(--pay-row-line);
+  color: var(--muted);
+  text-align: center;
+}
+.pay-empty b {
+  color: var(--ink);
+  font-family: var(--cg-font-serif);
+  font-size: 1.1875rem;
+}
+.pay-skel {
+  margin: 0;
+  padding: 0 1rem 0.5rem;
+  list-style: none;
+}
+.pay-skel li {
+  height: 3.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 12px;
+  background: #f4f0e6;
+}
+@container paytab (max-width: 52rem) {
+  .pay-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "who amt" "prog prog" "act act" "req req";
+    row-gap: 0.625rem;
+  }
+  .pay-row .act > button {
+    flex: 1;
+    max-width: 16rem;
+  }
+}
+@container paytab (max-width: 30rem) {
+  .pay-tools,
+  .pay-group h3,
+  .pay-row,
+  .pay-rule {
+    padding-inline: 0.75rem;
+  }
+  .pay-seg {
+    width: 100%;
+  }
+  .pay-seg button {
+    flex: 1;
+    padding: 0 0.375rem;
+  }
+  .pay-search {
+    flex-basis: 100%;
+  }
+  /* a long name gets the full width; the amount moves to its own line */
+  .pay-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "who" "amt" "prog" "act" "req";
+  }
+  .pay-row .amt {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    text-align: left;
+  }
+  .pay-row .act > button {
+    max-width: none;
+    padding: 0 0.5rem;
+  }
+}
+
+/* ---------- Record-payment picker ---------- */
+.pay-pick {
+  display: grid;
+  max-height: min(22rem, 45dvh);
+  overflow: auto;
+  border: 1px solid #e2dccb;
+  border-radius: 12px;
+}
+.pay-pick > button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid #ede8d9;
+  background: #fff;
+  text-align: left;
+}
+.pay-pick > button:hover {
+  background: var(--cg-cream);
+}
+.pay-pick span:nth-child(2) {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.pay-pick small {
+  color: var(--muted);
+}
+.pay-pick > p {
+  padding: 0.75rem;
+}
+
+/* ---------- Dialogs ---------- */
+.pay-hero {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.625rem;
+}
+.pay-hero small {
+  color: var(--muted);
+}
+.pay-hero.small b {
+  display: block;
+}
+.pay-badge {
+  display: inline-block;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 999px;
+  background: var(--cg-cream);
+  color: var(--cg-charcoal);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.pay-badge.due {
+  background: #fdecea;
+  color: #8f2f22;
+}
+.pay-badge.soon {
+  background: #fbf3e1;
+  color: var(--cg-gold-deep);
+}
+.pay-badge.prepaid {
+  background: #eaf6ef;
+  color: var(--cg-correct);
+}
+/* shared dialog rules: People dialogs rely on these too, so they are not scoped */
+.ac-modal header {
+  gap: 0.75rem;
+}
+.ac-modal header h2 {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.ac-modal header .ac-x {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+/* the dialog itself takes focus so the keyboard starts inside it; a ring round the whole box says nothing */
+.ac-modal:focus {
+  outline: none;
+}
+.ac-modal h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+}
+.ac-field textarea {
+  line-height: 1.5;
+}
+@media (max-width: 560px) {
+  .ac-modal .ac-actions {
+    gap: 0.5rem;
+  }
+  .ac-modal .ac-actions .primary {
+    flex: 1 1 100%;
+    order: 3;
+  }
+  .ac-modal .ac-actions .secondary {
+    flex: 1;
+  }
+}
+.pay-kv {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  gap: 0.375rem 0.625rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.pay-kv dt {
+  color: var(--muted);
+}
+.pay-kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pay-kv i {
+  color: var(--muted);
+}
+.pay-hist {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pay-hist li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #ede8d9;
+  border-radius: 10px;
+}
+.pay-hist li div {
+  flex: 1;
+  min-width: 0;
+}
+.pay-hist b {
+  display: block;
+  font-size: 0.875rem;
+}
+.pay-hist small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.pay-hist span {
+  font-size: 0.875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.pay-hist li > button {
+  min-height: 2.75rem;
+  padding-inline: 0.625rem;
+}
+.pay-after {
+  margin-bottom: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 10px;
+  background: var(--cg-cream);
+  color: var(--cg-charcoal);
+  font-size: 0.875rem;
+}
+.pay-after.pre {
+  background: #eaf6ef;
+  color: var(--cg-correct);
+}
+.pay-after.still,
+.pay-warn {
+  background: #fbf3e1;
+  color: var(--cg-gold-deep);
+}
+.pay-warn {
+  margin-bottom: 0.75rem;
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid #ecd9a8;
+  border-radius: 10px;
+  font-size: 0.875rem;
+}
+.pay-check {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.pay-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--cg-charcoal);
+}
+.pay-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.pay-langs button {
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid #e2dccb;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+.pay-langs button.on {
+  border-color: var(--cg-charcoal);
+  background: var(--cg-charcoal);
+  color: var(--cg-cream);
+}
+.pay-langs .reset {
+  margin-left: auto;
+  border-style: dashed;
+}
+.pay-card {
+  margin-bottom: 0.875rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid #e2dccb;
+  border-radius: 14px;
+  background: var(--cg-cream-soft);
+}
+.pay-card .ac-field > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.pay-card input {
+  background: #fff;
+}
+.pay-bad {
+  color: var(--cg-incorrect);
+  font-size: 0.8125rem;
+}
+
+/* ---------- Payment details ---------- */
+.pm-hero {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 0.875rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #e2dccb;
+  border-radius: 16px;
+  background: var(--cg-cream-soft);
+}
+.pm-ring {
+  position: relative;
+  flex: none;
+  width: 5.25rem;
+  height: 5.25rem;
+}
+.pm-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.pm-ring circle {
+  fill: none;
+  stroke-width: 5;
+}
+.pm-ring .bg {
+  stroke: #e6e1d3;
+}
+.pm-ring .fg {
+  stroke: var(--cg-charcoal);
+  stroke-linecap: round;
+}
+.pm-hero.due .pm-ring .fg {
+  stroke: var(--cg-incorrect);
+}
+.pm-hero.soon .pm-ring .fg {
+  stroke: var(--cg-gold);
+}
+.pm-hero.prepaid .pm-ring .fg {
+  stroke: var(--cg-correct);
+}
+.pm-ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding-bottom: 0.75rem;
+  font-family: var(--cg-font-serif);
+  font-size: 1.625rem;
+  line-height: 1;
+}
+.pm-ring small {
+  position: absolute;
+  right: 0;
+  bottom: 1.125rem;
+  left: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+.pm-sum {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.pm-sum p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.pm-sum small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.pm-sum .pay-badge {
+  justify-self: start;
+}
+.pm-amount {
+  font-family: var(--cg-font-serif);
+  font-size: 1.625rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.pm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.pm-actions button {
+  width: 100%;
+  min-height: 3rem;
+}
+.pm-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  gap: 0.875rem;
+}
+.pm-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid #e2dccb;
+  border-radius: 16px;
+}
+.pm-card h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.9375rem;
+}
+.pm-card .pm-bottom {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: auto;
+}
+.pm-calc {
+  margin: -0.25rem 0 0.25rem !important;
+  font-size: 0.8125rem;
+}
+.pm-card .ac-row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+}
+@media (max-width: 700px) {
+  .pm-grid {
+    grid-template-columns: 1fr;
+  }
+  .pm-hero {
+    gap: 0.875rem;
+    padding: 0.875rem;
+  }
+  .pm-ring {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .pm-ring b {
+    font-size: 1.375rem;
+  }
+  .pm-amount {
+    font-size: 1.375rem;
+  }
+}

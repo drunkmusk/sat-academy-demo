@@ -17,6 +17,8 @@ const H = (t: string) => ({ Authorization: `Bearer ${t}` });
 const J = (t: string) => ({ ...H(t), "Content-Type": "application/json" });
 const BLANK: Ans = { answer: "", marked: false, eliminated: [] };
 
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
 /** Runs one attempt end to end: countdown, modules, breaks. The server owns the clock; this screen only displays it. */
 export default function Exam({
   token,
@@ -264,8 +266,8 @@ function Between({
             {next ? (
               <>
                 Up next: <b>{next.name}</b> ({next.questionCount} questions
-                {st.attempt.mode === "TIMED" ? `, ${Math.round(next.durationSeconds / 60)} minutes` : ""}). Its timer
-                starts when you press Continue.
+                {st.attempt.mode === "TIMED" ? `, ${plural(Math.round(next.durationSeconds / 60), "minute")}` : ""}).
+                Its timer starts when you press Continue.
               </>
             ) : (
               ""

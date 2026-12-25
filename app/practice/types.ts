@@ -75,9 +75,27 @@ export type ModuleResult = {
   }[];
 };
 export type ScoreReport = {
-  sections: { section: string; sectionName: string; correct: number; total: number; scaled: number }[];
+  /** scaled is the midpoint of low–high; all of these are missing when the section does not qualify. */
+  sections: {
+    section: string;
+    sectionName: string;
+    correct: number;
+    total: number;
+    scaled?: number;
+    low?: number;
+    high?: number;
+    percentileLow?: string;
+    percentileHigh?: string;
+  }[];
   total?: number;
+  totalLow?: number;
+  totalHigh?: number;
+  percentileLow?: string;
+  percentileHigh?: string;
   estimated: boolean;
+  /** False when no section has both modules answered and submitted: only raw counts are shown. */
+  eligible?: boolean;
+  reason?: string;
 };
 export type Results = {
   attemptId: number;

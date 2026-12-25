@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../shared/ui-text";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { API } from "../config";
 import "./account.css";
@@ -75,11 +76,18 @@ export const initials = (n: string) =>
     .map((x) => x[0])
     .join("")
     .toUpperCase();
-export const fmtDate = (s: string | number) =>
-  s ? new Date(s).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) : "—";
-export function ago(ms: number) {
-  if (!ms) return "Never";
+/** `loc` is the chosen language of a student; staff screens leave it out and follow the browser. */
+export const fmtDate = (s: string | number, loc?: string) =>
+  s ? new Date(s).toLocaleDateString(loc ?? [], { day: "numeric", month: "short", year: "numeric" }) : "—";
+export function ago(ms: number, loc?: string) {
+  if (!ms) return loc && loc !== "en" ? "—" : "Never";
   const d = Math.floor((Date.now() - ms) / 1000);
+  if (loc && loc !== "en") {
+    const rel = new Intl.RelativeTimeFormat(loc, { numeric: "auto" });
+    if (d < 3600) return rel.format(-Math.floor(d / 60), "minute");
+    if (d < 86400) return rel.format(-Math.floor(d / 3600), "hour");
+    return d < 30 * 86400 ? rel.format(-Math.floor(d / 86400), "day") : fmtDate(ms, loc);
+  }
   if (d < 60) return "Just now";
   if (d < 3600) return `${Math.floor(d / 60)} min ago`;
   if (d < 86400) return `${Math.floor(d / 3600)} h ago`;
@@ -87,7 +95,7 @@ export function ago(ms: number) {
   return days === 1 ? "Yesterday" : days < 30 ? `${days} days ago` : fmtDate(ms);
 }
 export const KINDS: Record<string, string> = {
-  OFFICIAL: "Official SAT",
+  OFFICIAL: "SAT-style",
   PRACTICE: "Practice test",
   DIAGNOSTIC: "Diagnostic",
   OTHER: "Other",
@@ -241,7 +249,7 @@ export function InviteSent({
 }
 
 /** Score history as a small line chart (oldest to newest). */
-export function ScoreTrend({ scores }: { scores: Score[] }) {
+export function ScoreTrend({ scores, loc }: { scores: Score[]; loc?: string }) {
   const pts = [...scores].sort((a, b) => a.takenOn.localeCompare(b.takenOn));
   if (!pts.length) return null;
   const W = 520,
@@ -259,7 +267,7 @@ export function ScoreTrend({ scores }: { scores: Score[] }) {
       className="ac-trend"
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`Score trend from ${pts[0].total} to ${pts[pts.length - 1].total}`}
+      aria-label={tr("Score trend from {a} to {b}", { a: pts[0].total, b: pts[pts.length - 1].total })}
     >
       {[min, (min + max) / 2, max].map((v) => (
         <g key={v}>
@@ -277,7 +285,7 @@ export function ScoreTrend({ scores }: { scores: Score[] }) {
             {p.total}
           </text>
           <text x={x(i)} y={H - 6} textAnchor="middle">
-            {fmtDate(p.takenOn).replace(/,? \d{4}$/, "")}
+            {fmtDate(p.takenOn, loc).replace(/,? \d{4}$/, "")}
           </text>
         </g>
       ))}
@@ -285,7 +293,15 @@ export function ScoreTrend({ scores }: { scores: Score[] }) {
   );
 }
 
-export function ScoreTable({ scores, onDelete }: { scores: Score[]; onDelete?: (s: Score) => void }) {
+export function ScoreTable({
+  scores,
+  onDelete,
+  loc,
+}: {
+  scores: Score[];
+  onDelete?: (s: Score) => void;
+  loc?: string;
+}) {
   if (!scores.length) return <p className="ac-muted">No scores recorded yet.</p>;
   return (
     <div className="ac-scores">
@@ -295,8 +311,8 @@ export function ScoreTable({ scores, onDelete }: { scores: Score[]; onDelete?: (
         return (
           <div className="ac-score" key={s.id}>
             <div className="when">
-              <b>{fmtDate(s.takenOn)}</b>
-              <small>{KINDS[s.kind] ?? s.kind}</small>
+              <b>{fmtDate(s.takenOn, loc)}</b>
+              <small>{tr(KINDS[s.kind] ?? s.kind)}</small>
             </div>
             <div className="parts">
               {s.math != null && (

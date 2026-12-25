@@ -1,6 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
-import { api, Err } from "../account/lib";
+import { Fragment, useEffect, useState } from "react";
+import { api } from "../account/lib";
+import { Chips, Empty, Fail, Skeleton } from "../staff/assess";
+import { Icon } from "../staff/icons";
 
 type Item = {
   id: number;
@@ -27,149 +29,153 @@ const dur = (s: number) => {
     m = Math.floor((s % 3600) / 60);
   return h ? `${h} h ${m} min` : m ? `${m} min` : `${s} s`;
 };
-const when = (iso: string | null) => (iso ? new Date(iso.replace(" ", "T")).toLocaleString() : "Never");
+const when = (iso: string | null) =>
+  iso ? new Date(iso.replace(" ", "T")).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "Never";
 
 /** Staff: how students use books and recordings. Teachers see only their own students. */
-export default function UsageStats({ token }: { token: string }) {
-  const [kind, setKind] = useState<"book" | "recording">("book"),
+export default function UsageStats({ token, only }: { token: string; only?: "book" | "recording" }) {
+  const [kind, setKind] = useState<"book" | "recording">(only ?? "book"),
     [days, setDays] = useState(30),
-    [rows, setRows] = useState<Item[] | null>(null),
     [open, setOpen] = useState<Item | null>(null),
-    [who, setWho] = useState<Who[] | null>(null),
-    [err, setErr] = useState("");
+    [tick, setTick] = useState(0),
+    [whoTick, setWhoTick] = useState(0),
+    // each answer is kept with the question it answers, so a changed filter shows as loading by itself
+    [got, setGot] = useState<{ key: string; rows: Item[] | null } | null>(null),
+    [gotWho, setGotWho] = useState<{ key: string; who: Who[] | null } | null>(null);
+  const key = `${kind}:${days}:${tick}`,
+    whoKey = open ? `${kind}:${open.id}:${whoTick}` : "";
   useEffect(() => {
-    setRows(null);
-    setOpen(null);
     api<Item[]>(token, `/usage/summary?kind=${kind}&days=${days}`)
-      .then(setRows)
-      .catch((e) => setErr(e.message));
-  }, [token, kind, days]);
+      .then((rows) => setGot({ key, rows }))
+      .catch(() => setGot({ key, rows: null }));
+  }, [token, kind, days, key]);
   useEffect(() => {
-    setWho(null);
-    if (open)
-      api<Who[]>(token, `/usage/item/${kind}/${open.id}`)
-        .then(setWho)
-        .catch((e) => setErr(e.message));
-  }, [token, kind, open]);
+    if (!open) return;
+    api<Who[]>(token, `/usage/item/${kind}/${open.id}`)
+      .then((who) => setGotWho({ key: whoKey, who }))
+      .catch(() => setGotWho({ key: whoKey, who: null }));
+  }, [token, kind, open, whoKey]);
+  const rows = got?.key === key ? got.rows : null,
+    failed = got?.key === key && !got.rows,
+    who = gotWho?.key === whoKey ? gotWho.who : null,
+    whoFailed = gotWho?.key === whoKey && !gotWho.who;
   const book = kind === "book";
   return (
-    <section className="panel tp-results" aria-label="Reading and watching">
-      <div className="panel-head">
-        <div>
-          <h2>{book ? "Book reading" : "Recording watching"}</h2>
-          <p>
-            “Open” is how long it was on screen. “Active” is real use:{" "}
-            {book ? "scrolling, turning pages or touching the page" : "the video playing"}.
-          </p>
-        </div>
-        <div className="qb-tabs" role="tablist" aria-label="What to show">
-          {(["book", "recording"] as const).map((k) => (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={kind === k}
-              className={kind === k ? "on" : ""}
-              onClick={() => setKind(k)}
-            >
-              {k === "book" ? "Books" : "Recordings"}
-            </button>
-          ))}
-          <select value={days} onChange={(e) => setDays(+e.target.value)} aria-label="Period">
+    <>
+      <div className="as-bar">
+        {!only && (
+          <Chips
+            label="What to show"
+            value={kind}
+            onChange={(k) => {
+              setKind(k);
+              setOpen(null);
+            }}
+            options={[
+              { key: "book", label: "Books" },
+              { key: "recording", label: "Recordings" },
+            ]}
+          />
+        )}
+        <label className="as-select as-end">
+          Period
+          <select
+            value={days}
+            onChange={(e) => {
+              setDays(+e.target.value);
+              setOpen(null);
+            }}
+          >
             <option value={7}>Last 7 days</option>
             <option value={30}>Last 30 days</option>
             <option value={90}>Last 90 days</option>
             <option value={0}>All time</option>
           </select>
-        </div>
+        </label>
       </div>
-      <Err msg={err} />
-      <table>
-        <thead>
-          <tr>
-            <th>{book ? "Book" : "Recording"}</th>
-            <th>Students</th>
-            <th>Times opened</th>
-            <th>Open time</th>
-            <th>Active time</th>
-            <th>Last opened</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows === null ? (
-            <tr>
-              <td colSpan={6} className="tp-empty">
-                Loading…
-              </td>
-            </tr>
-          ) : (
-            rows.map((r) => (
-              <tr key={r.id} onClick={() => setOpen(open?.id === r.id ? null : r)} style={{ cursor: "pointer" }}>
-                <td>
-                  <b>{r.title}</b>
-                </td>
-                <td>{r.students || "—"}</td>
-                <td>{r.opens || "—"}</td>
-                <td>{dur(r.openSeconds)}</td>
-                <td>{dur(r.activeSeconds)}</td>
-                <td>{when(r.lastAt)}</td>
-              </tr>
-            ))
-          )}
-          {rows && !rows.length && (
-            <tr>
-              <td colSpan={6} className="tp-empty">
-                Nothing uploaded yet.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-      {open && (
-        <>
-          <h3 style={{ marginTop: "1.5rem" }}>{open.title}: by student</h3>
-          <table>
+      <p className="as-note">
+        “Open” is how long it was on screen. “Active” is real use:{" "}
+        {book ? "scrolling, turning pages or touching the page" : "the video playing"}.
+      </p>
+      {failed ? (
+        <Fail message="Could not load the usage figures." onRetry={() => setTick((n) => n + 1)} />
+      ) : !rows ? (
+        <Skeleton label="Loading usage figures" />
+      ) : !rows.length ? (
+        <Empty title={book ? "No books uploaded yet" : "No recordings uploaded yet"} />
+      ) : (
+        <div className="as-card">
+          <table className="as-table" aria-label={book ? "Book reading" : "Recording watching"}>
             <thead>
               <tr>
-                <th>Student</th>
-                <th>Times opened</th>
-                <th>Open time</th>
-                <th>Active time</th>
-                {book && <th>Furthest page</th>}
+                <th>{book ? "Book" : "Recording"}</th>
+                <th className="num">Students</th>
+                <th className="num">Times opened</th>
+                <th className="num">Open time</th>
+                <th className="num">Active time</th>
                 <th>Last opened</th>
               </tr>
             </thead>
             <tbody>
-              {who === null ? (
-                <tr>
-                  <td colSpan={6} className="tp-empty">
-                    Loading…
-                  </td>
-                </tr>
-              ) : (
-                who.map((w) => (
-                  <tr key={w.id}>
+              {rows.map((r) => (
+                <Fragment key={r.id}>
+                  <tr>
                     <td>
-                      <b>{w.name}</b>
+                      <button
+                        type="button"
+                        className="as-expand"
+                        aria-expanded={open?.id === r.id}
+                        onClick={() => setOpen(open?.id === r.id ? null : r)}
+                      >
+                        <Icon name={open?.id === r.id ? "down" : "right"} size={16} />
+                        {r.title}
+                      </button>
                     </td>
-                    <td>{w.opens}</td>
-                    <td>{dur(w.openSeconds)}</td>
-                    <td>{dur(w.activeSeconds)}</td>
-                    {book && <td>{w.maxPage ?? "—"}</td>}
-                    <td>{when(w.lastAt)}</td>
+                    <td className="num" data-label="Students">
+                      {r.students || "—"}
+                    </td>
+                    <td className="num" data-label="Times opened">
+                      {r.opens || "—"}
+                    </td>
+                    <td className="num" data-label="Open time">
+                      {dur(r.openSeconds)}
+                    </td>
+                    <td className="num" data-label="Active time">
+                      {dur(r.activeSeconds)}
+                    </td>
+                    <td data-label="Last opened">{when(r.lastAt)}</td>
                   </tr>
-                ))
-              )}
-              {who && !who.length && (
-                <tr>
-                  <td colSpan={6} className="tp-empty">
-                    No student has opened this yet.
-                  </td>
-                </tr>
-              )}
+                  {open?.id === r.id && (
+                    <tr className="as-detail">
+                      <td colSpan={6} className="wide">
+                        {whoFailed ? (
+                          <Fail message="Could not load the students." onRetry={() => setWhoTick((n) => n + 1)} />
+                        ) : !who ? (
+                          <Skeleton label="Loading students" rows={1} />
+                        ) : !who.length ? (
+                          <p className="as-note">No student has opened this yet.</p>
+                        ) : (
+                          <ul className="as-who" aria-label={`${r.title}, by student`}>
+                            {who.map((w) => (
+                              <li key={w.id}>
+                                <b>{w.name}</b>
+                                <span>
+                                  Opened {w.opens}× · {dur(w.openSeconds)} open · {dur(w.activeSeconds)} active
+                                  {book && w.maxPage ? ` · up to page ${w.maxPage}` : ""} · last {when(w.lastAt)}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))}
             </tbody>
           </table>
-        </>
+        </div>
       )}
-    </section>
+    </>
   );
 }

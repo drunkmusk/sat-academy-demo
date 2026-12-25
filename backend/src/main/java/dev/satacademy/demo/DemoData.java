@@ -9,14 +9,14 @@ import org.springframework.stereotype.Component;
 
 /**
  * Realistic practice, score and attendance history for the four demo students, so dashboards have
- * something to show. Switch off with app.demo-data=false.
+ * something to show. Off unless app.demo-data=true.
  */
 @Component
 public class DemoData {
   private final JdbcTemplate db;
   private final AccountsApi accounts;
 
-  @Value("${app.demo-data:true}")
+  @Value("${app.demo-data:false}")
   private boolean enabled;
 
   private boolean done;
@@ -35,7 +35,7 @@ public class DemoData {
     var qs = db.queryForList("select id,difficulty from test_questions");
     if (qs.isEmpty()) return;
     var rnd = new Random(42);
-    LocalDate today = LocalDate.now();
+    LocalDate today = Academy.today();
     Map<String, double[]> prof =
         new LinkedHashMap<>(); // email -> {activity probability, accuracy, silent recent days}
     prof.put("lilit@student.test", new double[] {.85, .76, 0});
@@ -171,6 +171,11 @@ public class DemoData {
       var u = db.queryForList("select id from users where email=?", t[0]);
       if (u.isEmpty()) continue;
       long id = ((Number) u.get(0).get("ID")).longValue();
+      // Seeded once: a restart must never add the same payments again.
+      Integer recorded =
+          db.queryForObject(
+              "select count(*) from att_payments where student_id=?", Integer.class, id);
+      if (recorded != null && recorded > 0) continue;
       var dates =
           db.queryForList(
               "select att_day from att_records where student_id=? and status in ('PRESENT','LATE') order by att_day",
@@ -183,7 +188,7 @@ public class DemoData {
         done += chunk;
         LocalDate d =
             ((java.sql.Date) dates.get(done - 1).get("ATT_DAY")).toLocalDate().plusDays(1);
-        if (d.isAfter(LocalDate.now())) d = LocalDate.now();
+        if (d.isAfter(Academy.today())) d = Academy.today();
         db.update(
             "insert into att_payments(student_id,paid_on,lessons,amount,currency,note,recorded_by) values(?,?,?,?,'AMD',?,?)",
             id,
@@ -205,7 +210,7 @@ public class DemoData {
             "select count(*) from student_scores where student_id=?", Integer.class, id);
     if (n != null && n > 0) return;
     for (var r : rows) {
-      LocalDate d = LocalDate.now().minusDays((Integer) r[0]);
+      LocalDate d = Academy.today().minusDays((Integer) r[0]);
       int t = (Integer) r[2];
       db.update(
           "insert into student_scores(student_id,taken_on,kind,math_score,rw_score,total_score,note,created_by,created_at) values(?,?,?,?,?,?,?,?,?)",

@@ -1,0 +1,636 @@
+/* ===== Question Bank V1 (Phase 3C): student browse page + practice screen refinements =====
+   Browse-page rules are scoped to .stu-shell so the staff Question Bank keeps its layout.
+   Practice-screen rules use .qp-* classes that only exist in the practice player. */
+
+/* ---------- Browse page ---------- */
+.stu-shell .qb-page .qb-tabs {
+  gap: 0.125rem;
+  margin-bottom: 1rem;
+}
+.stu-shell .qb-page .qb-tabs button {
+  min-height: 2.75rem;
+  color: var(--cg-ink-soft);
+}
+.stu-shell .qb-page .qb-tabs button.on {
+  color: var(--cg-ink);
+  border-color: var(--cg-gold);
+}
+
+/* the one bank a student usually has should not dominate the screen */
+.stu-shell .qb-page .qb-banks {
+  gap: 0.625rem;
+  margin-bottom: 0.875rem;
+}
+.stu-shell .qb-page .qb-bank-main {
+  min-height: 0;
+  padding: 0.875rem 1rem;
+  border-radius: 14px;
+  box-shadow: none;
+}
+.stu-shell .qb-page .qb-bank-top b {
+  font-size: 1.0625rem;
+}
+.stu-shell .qb-page .qb-bank.on .qb-bank-main {
+  background: #fff;
+  border-color: var(--cg-charcoal);
+  box-shadow: 0 0 0 1px var(--cg-charcoal);
+}
+.stu-shell .qb-page .qb-bank-top i {
+  background: var(--cg-charcoal);
+}
+.stu-shell .qb-page .qb-bank.locked .qb-bank-main {
+  background: var(--cg-cream-soft);
+  border-style: dashed;
+  opacity: 1;
+}
+.stu-shell .qb-page .qb-lock-note {
+  color: #84590c;
+}
+
+/* quick-practice shortcuts: one calm row of solid tiles */
+.stu-shell .qb-page .qb-shortcuts {
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: 0.625rem;
+  margin-bottom: 1rem;
+}
+.stu-shell .qb-page .qb-shortcuts button {
+  min-height: 3.5rem;
+  padding: 0.625rem 0.875rem;
+  gap: 0.75rem;
+  border-color: var(--cg-border);
+  border-radius: 14px;
+  box-shadow: none;
+}
+.stu-shell .qb-page .qb-shortcuts button:hover:not(:disabled) {
+  border-color: var(--cg-charcoal);
+}
+.stu-shell .qb-page .qb-shortcuts button:disabled {
+  opacity: 0.6;
+}
+.stu-shell .qb-page .qb-shortcuts b {
+  min-width: 2.75rem;
+  height: 2.5rem;
+  padding: 0 0.375rem;
+  border-radius: 10px;
+  background: #f3e7cf;
+  color: var(--cg-gold-deep);
+  font-size: 1.0625rem;
+}
+.stu-shell .qb-page .qb-shortcuts small {
+  max-width: none;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--cg-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* section switch */
+.stu-shell .qb-page .qb-sections {
+  gap: 0.5rem;
+  margin-bottom: 0.875rem;
+}
+.stu-shell .qb-page .qb-sections button {
+  gap: 0.25rem;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+  border-color: var(--cg-border);
+  border-radius: 14px;
+}
+.stu-shell .qb-page .qb-sections button.on {
+  border-color: var(--cg-charcoal);
+  box-shadow: 0 0 0 1px var(--cg-charcoal);
+}
+.stu-shell .qb-page .qb-sections button.soon {
+  background: transparent;
+  border-style: dashed;
+}
+.stu-shell .qb-page .qb-sections button.soon strong {
+  color: var(--cg-ink-soft);
+}
+.stu-shell .qb-page .qb-sections button.soon .tp-bar {
+  display: none;
+}
+.stu-shell .qb-page .qb-sections span {
+  color: var(--cg-ink-soft);
+}
+.stu-shell .qb-page .tp-bar {
+  height: 0.375rem;
+}
+.stu-shell .qb-page .tp-bar i {
+  background: var(--cg-charcoal);
+}
+
+/* filters: grouped, labelled, easy to hit */
+.stu-shell .qb-page .qb-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.875rem 1.5rem;
+  padding: 0.875rem 1rem;
+  margin-bottom: 0.625rem;
+  border: 1px solid var(--cg-border);
+  border-radius: 14px;
+  background: #fff;
+}
+.stu-shell .qb-page .qb-fgroup {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.stu-shell .qb-page .qb-fgroup.qb-fend {
+  margin-left: auto;
+  align-items: center;
+  grid-auto-flow: column;
+  gap: 1rem;
+}
+.stu-shell .qb-page .qb-flabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cg-ink-soft);
+}
+.stu-shell .qb-page .qb-chips {
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.stu-shell .qb-page .qb-chips button {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border-color: var(--cg-border);
+  color: var(--cg-ink);
+}
+.stu-shell .qb-page .qb-chips button.on {
+  background: var(--cg-charcoal);
+  border-color: var(--cg-charcoal);
+  color: #fff;
+}
+.stu-shell .qb-page .qb-switch {
+  min-height: 2.25rem;
+  color: var(--cg-ink);
+}
+.stu-shell .qb-page .qb-switch input {
+  accent-color: var(--cg-charcoal);
+}
+.stu-shell .qb-page .qb-clear {
+  min-height: 2.25rem;
+  padding: 0 0.25rem;
+  color: var(--cg-charcoal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stu-shell .qb-page .qb-countline {
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cg-ink);
+}
+.stu-shell .qb-page .qb-legend {
+  margin: 0 0 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--cg-ink-soft);
+  max-width: 62ch;
+}
+
+/* domains: collapsible, solid, lightly separated */
+.stu-shell .qb-page .qb-domain {
+  margin-bottom: 0.625rem;
+  border-color: var(--cg-border);
+  border-radius: 14px;
+  box-shadow: none;
+}
+.stu-shell .qb-page .qb-domain > header {
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  min-height: 3.25rem;
+  background: var(--cg-cream-soft);
+  border-bottom: 1px solid transparent;
+}
+.stu-shell .qb-page .qb-domain.open > header {
+  border-bottom-color: var(--cg-border);
+}
+.stu-shell .qb-page .qb-domain h2 {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+.stu-shell .qb-page .qb-dom-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cg-ink);
+  font: inherit;
+  text-align: left;
+}
+.stu-shell .qb-page .qb-dom-name {
+  font-family: var(--cg-font-serif);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.stu-shell .qb-page .qb-dom-toggle svg {
+  flex: none;
+  color: var(--cg-ink-soft);
+  transition: transform 0.15s;
+}
+.stu-shell .qb-page .qb-domain.open .qb-dom-toggle svg {
+  transform: rotate(180deg);
+}
+.stu-shell .qb-page .qb-domain > header small {
+  flex: none;
+  color: var(--cg-ink-soft);
+}
+.stu-shell .qb-page .qb-skill {
+  padding: 0.5rem 1rem;
+  min-height: 2.875rem;
+  border-top-color: var(--cg-border);
+}
+.stu-shell .qb-page .qb-skill-name {
+  min-height: 2.25rem;
+  color: var(--cg-ink);
+}
+.stu-shell .qb-page .qb-skill-name:hover:not(:disabled) {
+  color: var(--cg-charcoal);
+}
+.stu-shell .qb-page .qb-acc.mid {
+  color: var(--cg-warning);
+}
+.stu-shell .qb-page .qb-acc.good {
+  color: var(--cg-correct);
+}
+.stu-shell .qb-page .qb-acc.low {
+  color: var(--cg-incorrect);
+}
+.stu-shell .qb-page .qb-check span {
+  border-color: #8b948f;
+}
+.stu-shell .qb-page .qb-check input:checked + span {
+  background: var(--cg-charcoal);
+  border-color: var(--cg-charcoal);
+}
+.stu-shell .qb-page .qb-selectall {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 1rem 0.5rem;
+  color: var(--cg-ink);
+}
+.stu-shell .qb-page .qb-selectall small {
+  color: var(--cg-ink-soft);
+}
+
+/* start bar: always visible while topics are picked, above the phone tab bar */
+.qb-startbar {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+  max-width: calc(100vw - 1.5rem);
+}
+.qb-startinfo {
+  display: grid;
+  gap: 0.0625rem;
+  white-space: normal;
+}
+.qb-startinfo small {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+.stu-shell .qb-startbar {
+  background: var(--cg-charcoal-deep);
+  bottom: 1.5rem;
+}
+.stu-shell .qb-page .qb-startbar .qb-clear {
+  color: #f2ead8;
+}
+.stu-shell .qb-start {
+  min-height: 2.75rem;
+  background: var(--cg-gold);
+  color: var(--cg-ink);
+}
+@media (max-width: 1023px) {
+  .stu-shell .qb-startbar {
+    left: 0.75rem;
+    right: 0.75rem;
+    transform: none;
+    max-width: none;
+    justify-content: space-between;
+    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* states */
+.qb-state,
+.stu-shell .qb-page .qb-locked-hint {
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  border: 1px dashed var(--cg-border);
+  border-radius: 14px;
+  color: var(--cg-ink-soft);
+  background: var(--cg-cream-soft);
+  text-align: center;
+}
+.qb-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.qb-retry,
+.qc-retry button {
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font-weight: 700;
+}
+.qb-skel {
+  display: grid;
+  gap: 0.625rem;
+}
+.qb-skel i {
+  display: block;
+  height: 4.5rem;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #ece6d6 25%, #f6f2e8 50%, #ece6d6 75%);
+  background-size: 200% 100%;
+  animation: qbShimmer 1.4s linear infinite;
+}
+@keyframes qbShimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qb-skel i {
+    animation: none;
+  }
+  .stu-shell .qb-page .qb-dom-toggle svg {
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .stu-shell .qb-page .qb-shortcuts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .stu-shell .qb-page .page-title p {
+    font-size: 0.9375rem;
+  }
+  .stu-shell .qb-page .qb-shortcuts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stu-shell .qb-page .qb-shortcuts button {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+    padding: 0.625rem 0.75rem;
+  }
+  .stu-shell .qb-page .qb-shortcuts b {
+    height: 2rem;
+    min-width: 2.5rem;
+  }
+  .stu-shell .qb-page .qb-sections {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stu-shell .qb-page .qb-sections button {
+    padding: 0.625rem 0.75rem;
+  }
+  .stu-shell .qb-page .qb-sections strong {
+    font-size: 1rem;
+  }
+  .stu-shell .qb-page .qb-filters {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+  .stu-shell .qb-page .qb-fgroup {
+    width: 100%;
+  }
+  .stu-shell .qb-page .qb-chips button {
+    min-height: 2.5rem;
+  }
+  .stu-shell .qb-page .qb-fgroup.qb-fend {
+    margin-left: 0;
+    grid-auto-flow: row;
+    grid-template-columns: 1fr auto;
+  }
+  .stu-shell .qb-page .qb-skill {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 0.5rem 0.625rem;
+  }
+  .stu-shell .qb-page .qb-count {
+    min-width: 2.25rem;
+  }
+  .stu-shell .qb-page .qb-acc {
+    min-width: 2.25rem;
+  }
+  .stu-shell .qb-page .qb-domain > header small {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .stu-shell .qb-page .qb-shortcuts {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Practice screen ---------- */
+
+/* readable maths: slightly larger body text and equations, long equations scroll instead of clipping */
+.qp .qc-text {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.7;
+}
+.qp .qc-m {
+  font-size: 1.1em;
+}
+.qp .qc-display {
+  padding: 0.625rem 0;
+  overflow-y: hidden;
+}
+.qp .qp-problem,
+.qp .qp-explain-body {
+  overflow-wrap: anywhere;
+}
+
+/* explanation: retry + unavailable states */
+.qc-retry {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid #e7b9b2;
+  border-radius: 12px;
+  background: #fdf1ef;
+  color: #9b3326;
+}
+.qc-retry p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.qp .qp-dock {
+  margin: 0;
+}
+
+/* with the calculator docked beside the question, the overlay explanation only covers the question side */
+@media (min-width: 701px) {
+  .qp-body .qp-explain.with-dock {
+    width: calc(100% - var(--dockw, 46%));
+  }
+}
+
+/* the narrowest phones: Report keeps only its flag so the question header row fits */
+@media (max-width: 340px) {
+  .qp-ghost .qp-lbl {
+    display: none;
+  }
+}
+
+/* "Back to question" shows where the explanation covers the question */
+.qp-backq {
+  display: none;
+}
+.qp-dock-fs {
+  display: none;
+}
+@media (max-width: 900px) {
+  .qp-explain > header {
+    gap: 0.5rem;
+  }
+  .qp-explain > header > strong {
+    display: none;
+  }
+  .qp-explain > header > .qp-backq {
+    display: inline-flex;
+    margin-right: auto;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--ink);
+  }
+  .qp-explain > header > span > button[aria-label="Close explanation"] {
+    display: none;
+  }
+}
+
+/* tablets with the calculator beside the question: keep the question's header row inside its narrower column */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .qp-body:has(.qp-dock) .qp-pill {
+    display: none;
+  }
+  .qp-body:has(.qp-dock) .qp-flag,
+  .qp-body:has(.qp-dock) .qp-ghost {
+    padding: 0.375rem 0.4375rem;
+    font-size: 0.8125rem;
+    gap: 0.3125rem;
+  }
+}
+
+/* phones: the calculator takes the lower half so the question stays visible; "Full screen" expands it */
+@media (max-width: 700px) {
+  .qp-body {
+    flex-direction: column;
+  }
+  .qp-main {
+    order: 1;
+    flex: 1 1 0;
+    min-height: 7rem;
+  }
+  .qp-dock {
+    order: 2;
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    flex: 0 0 52%;
+    width: 100% !important;
+    min-width: 0;
+    margin: 0;
+    border-top: 2px solid var(--cg-charcoal, var(--ink));
+    border-right: 0;
+  }
+  .qp-dock.full {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    border-top: 0;
+  }
+  .qp-dock > header .qp-dock-fs {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+  }
+  .qp-dock > header button {
+    min-height: 2.25rem;
+  }
+  .qp-dock-body .bb-desmos-host {
+    min-height: 12rem;
+  }
+  .qp .qp-explain,
+  .qp .qp-explain.pinned {
+    left: 0;
+    width: 100%;
+    border-left: 0;
+  }
+}
+
+/* which bank is showing (only when there is more than one) and what the counts mean */
+.stu-shell .qb-page .qb-bankhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--cg-ink-soft);
+}
+.stu-shell .qb-page .qb-bankhead b {
+  font: 700 0.75rem var(--cg-font-sans, inherit);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cg-ink);
+}
+.stu-shell .qb-page .qb-statusnote {
+  margin: -0.25rem 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--sd-warning-tint);
+  color: var(--sd-warning);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* phones: every bank is visible at once (no sideways scrolling to find a second bank) */
+@media (max-width: 700px) {
+  .stu-shell .qb-page .qb-banks:not(.px-packs) {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    overflow: visible;
+    margin-right: 0;
+    gap: 0.5rem;
+  }
+  .stu-shell .qb-page .qb-banks:not(.px-packs) .qb-bank {
+    min-width: 0;
+    width: auto;
+    flex: none;
+  }
+  .stu-shell .qb-page .qb-banks:not(.px-packs) .qb-bank:not(.on) .qb-bank-main small {
+    display: none;
+  }
+}

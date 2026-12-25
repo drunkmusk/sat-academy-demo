@@ -1,0 +1,412 @@
+/* Small interaction touches. Short on purpose, and switched off for "reduce motion" at the end.
+   Nothing here targets the practice-test screen (.bb*, px-exam). */
+
+/* ---------- gliding highlight ---------- */
+.has-glide {
+  position: relative;
+  isolation: isolate;
+}
+.mo-glide {
+  position: absolute;
+  z-index: -1;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+}
+.mo-glide[data-dir="fwd"] {
+  transition:
+    right 0.18s cubic-bezier(0.3, 0.7, 0.2, 1),
+    left 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) 0.07s,
+    top 0.2s ease,
+    opacity 0.15s;
+}
+.mo-glide[data-dir="back"] {
+  transition:
+    left 0.18s cubic-bezier(0.3, 0.7, 0.2, 1),
+    right 0.26s cubic-bezier(0.3, 0.7, 0.2, 1) 0.07s,
+    top 0.2s ease,
+    opacity 0.15s;
+}
+.gl .gl-domains ul.has-glide > .mo-glide {
+  background: var(--cg-charcoal, #2f3b3a);
+}
+.gl .gl-domains ul.has-glide > li:hover,
+.gl .gl-domains ul.has-glide > li:active,
+.gl .gl-domains ul.has-glide > li[data-glide] {
+  background: transparent;
+  color: #fff;
+}
+.gl .gl-domains ul.has-glide > li[data-glide] .gl-sym {
+  color: var(--cg-gold, #c29139);
+}
+/* ---------- WhatsApp button leans ---------- */
+.gl-btn[data-cta="contact_whatsapp"] {
+  transition:
+    translate 0.18s ease-out,
+    transform 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+/* ---------- upload button ---------- */
+.mo-up {
+  position: relative;
+  overflow: hidden;
+}
+.mo-up > i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: rgba(255, 255, 255, 0.45);
+  transition: transform 0.25s ease;
+}
+.mo-up > span {
+  position: relative;
+}
+button.mo-up.busy:disabled,
+button.mo-up.done:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+button.mo-up.done:disabled {
+  background: #3f7d58;
+  color: #fff;
+  cursor: default;
+}
+button.mo-up.done > i {
+  opacity: 0;
+}
+
+/* ---------- hold to delete ---------- */
+.mo-hold {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.mo-hold > i {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: rgba(0, 0, 0, 0.28);
+  transition: transform 0.25s ease-out; /* draining */
+}
+.mo-hold.held > i {
+  transform: scaleX(1);
+  transition: transform 1.1s linear; /* filling: same length as the hold */
+}
+.mo-hold > span {
+  position: relative;
+}
+
+/* ---------- picked students ---------- */
+.mo-stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  margin-right: auto;
+  align-self: center;
+  color: var(--muted, #5b6766);
+  font-size: 0.875rem;
+}
+.mo-stack-faces {
+  display: inline-flex;
+  margin-right: 0.3em;
+}
+.mo-stack-faces > i {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: -0.3rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--navy, #2f3b3a);
+  color: #fff;
+  font: 600 0.625rem/1 var(--font-sans, sans-serif);
+  font-style: normal;
+  animation: mo-stack-in 0.22s ease-out;
+}
+.mo-stack-faces > i:first-child {
+  margin-left: 0;
+}
+.mo-stack > b {
+  color: var(--ink, #1f2928);
+  animation: mo-tick 0.2s ease-out;
+}
+@keyframes mo-stack-in {
+  from {
+    opacity: 0;
+    transform: translateX(0.6rem) scale(0.7);
+  }
+}
+@keyframes mo-tick {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+
+/* ---------- loading shimmer ---------- */
+.mo-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: rgba(47, 59, 58, 0.09);
+  border-radius: 0.75rem;
+}
+.mo-shimmer::after,
+.gl-mq-shot:not(.in)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: mo-sweep 1.2s ease-in-out infinite;
+}
+@keyframes mo-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+.gl-mq-shot {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: rgba(47, 59, 58, 0.12);
+  aspect-ratio: 4 / 5;
+}
+.gl-mq-shot > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.gl-mq-shot.in > img {
+  opacity: 1;
+}
+/* ---------- content fades in once it arrives, also after an empty state ---------- */
+.ov-grid > .ov-w,
+.ov-kpis > .ov-k,
+.bk-grid > *,
+.rec-grid > *,
+.hw-grid > * {
+  animation: mo-arrive 0.28s ease-out backwards;
+}
+.bk-grid > :nth-child(2),
+.rec-grid > :nth-child(2),
+.hw-grid > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+.bk-grid > :nth-child(n + 3),
+.rec-grid > :nth-child(n + 3),
+.hw-grid > :nth-child(n + 3) {
+  animation-delay: 0.08s;
+}
+.empty > *,
+.ac-empty > *,
+.ov-empty > *,
+.as-empty > *,
+.at-empty > *,
+.ct-empty > *,
+.fin-empty > *,
+.hm-empty > *,
+.pay-empty > *,
+.pp-empty > *,
+.sp-empty > *,
+.tp-empty > * {
+  animation: mo-arrive 0.35s ease-out backwards;
+}
+.empty.bk-empty > .bk-empty-icon,
+.ov-empty > span {
+  animation: mo-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes mo-arrive {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@keyframes mo-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* ---------- menus grow out of their button ---------- */
+.pm-menu,
+.ct-attachmenu,
+.qp-menu,
+.gl-mpanel:not([hidden]),
+.cp-pop {
+  animation: mo-grow 0.17s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.pm-menu.down,
+.qp-menu,
+.gl-mpanel {
+  transform-origin: top right;
+}
+.pm-menu.up {
+  transform-origin: bottom left;
+}
+.ct-attachmenu {
+  transform-origin: bottom left;
+}
+.cp-pop {
+  transform-origin: top left;
+}
+@keyframes mo-grow {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* ---------- homework steps: done, current, left ---------- */
+.hw-flow > .hw-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: center;
+}
+.hw-step > i {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid rgba(47, 59, 58, 0.22);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--muted, #5b6766);
+  font: 700 0.6875rem/1 var(--font-sans, sans-serif);
+  font-style: normal;
+  z-index: 1;
+}
+.hw-step.done > i {
+  border-color: #3f7d58;
+  background: #3f7d58;
+  color: #fff;
+}
+.hw-step.current > i {
+  border-color: #c29139;
+  color: #8a6420;
+  box-shadow: 0 0 0 4px rgba(194, 145, 57, 0.18);
+}
+.hw-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(0.75rem - 1px);
+  top: calc(50% + 0.75rem);
+  height: calc(100% - 1.5rem + 0.5rem);
+  width: 2px;
+  background: rgba(47, 59, 58, 0.18);
+}
+.hw-step.done:not(:last-child)::after {
+  background: #3f7d58;
+}
+
+/* the card inside a step takes the space beside its number */
+.hw-flow > .hw-step > button {
+  min-width: 0;
+}
+
+/* ---------- field problems ---------- */
+.mo-note {
+  display: block;
+  margin-top: 0.3rem;
+  color: #a5432f;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  animation: mo-arrive 0.18s ease-out;
+}
+input[aria-invalid="true"] {
+  border-color: #c2553d !important;
+}
+.gl-tr-card .mo-note {
+  color: #ffb4a2;
+}
+
+/* ---------- score burst ---------- */
+.mo-burstbox {
+  position: relative;
+}
+.mo-burst {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  pointer-events: none;
+  z-index: 2;
+}
+.mo-burst > i {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: #c29139;
+  animation: mo-fly 0.9s cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+.mo-burst > i:nth-child(3n) {
+  background: #3f7d58;
+}
+.mo-burst > i:nth-child(3n + 1) {
+  background: #2f3b3a;
+  border-radius: 50%;
+}
+@keyframes mo-fly {
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(220deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-glide,
+  .mo-glide[data-dir],
+  .mo-up > i,
+  .gl-mq-shot > img {
+    transition: none;
+  }
+  .mo-shimmer::after,
+  .gl-mq-shot::before,
+  .mo-burst {
+    display: none;
+  }
+  .mo-stack-faces > i,
+  .mo-stack > b,
+  .mo-note,
+  .ov-grid > .ov-w,
+  .ov-kpis > .ov-k,
+  .bk-grid > *,
+  .rec-grid > *,
+  .hw-grid > *,
+  .empty > *,
+  .ac-empty > *,
+  .ov-empty > *,
+  .as-empty > *,
+  .at-empty > *,
+  .ct-empty > *,
+  .fin-empty > *,
+  .hm-empty > *,
+  .pay-empty > *,
+  .pp-empty > *,
+  .sp-empty > *,
+  .tp-empty > *,
+  .pm-menu,
+  .ct-attachmenu,
+  .qp-menu,
+  .gl-mpanel:not([hidden]),
+  .cp-pop {
+    animation: none !important;
+  }
+  /* the hold still has to show how far it has got */
+  .mo-hold.held > i {
+    transition: transform 1.1s steps(4);
+  }
+}

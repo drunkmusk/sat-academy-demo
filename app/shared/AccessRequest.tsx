@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../shared/ui-text";
 import { useState } from "react";
 import { api, Err, Modal } from "../account/lib";
 
@@ -25,7 +26,6 @@ export function AccessDialog({
   const [busy, setBusy] = useState(false),
     [err, setErr] = useState(""),
     [sent, setSent] = useState(status === "PENDING");
-  const what = kind === "BANK" ? "question bank" : kind === "RECORDING" ? "class recording" : "practice test";
   async function send() {
     setBusy(true);
     setErr("");
@@ -39,28 +39,37 @@ export function AccessDialog({
     setBusy(false);
   }
   return (
-    <Modal title={sent ? "Request sent" : "Ask your teacher for access"} onClose={onClose} busy={busy}>
+    <Modal title={sent ? tr("Request sent") : tr("Ask your teacher for access")} onClose={onClose} busy={busy}>
       <p className="ac-muted" style={{ marginTop: 0 }}>
-        <b>{name}</b> is a {what}.{" "}
+        <b>
+          {tr(
+            kind === "BANK"
+              ? "{name} is a question bank."
+              : kind === "RECORDING"
+                ? "{name} is a class recording."
+                : "{name} is a practice test.",
+            { name },
+          )}
+        </b>{" "}
         {sent
-          ? "Your teacher was notified. You can start as soon as they approve it, and you will get a notification."
+          ? tr("Your teacher was notified. You can start as soon as they approve it, and you will get a notification.")
           : status === "DENIED"
-            ? "Your last request was not approved. You can ask again."
-            : "You can see it, but you need your teacher or an admin to open it for you first."}
+            ? tr("Your last request was not approved. You can ask again.")
+            : tr("You can see it, but you need your teacher or an admin to open it for you first.")}
       </p>
       <Err msg={err} />
       <div className="ac-actions">
         {sent ? (
           <button className="primary" onClick={onClose}>
-            OK
+            {tr("OK")}
           </button>
         ) : (
           <>
             <button className="secondary" onClick={onClose} disabled={busy}>
-              Not now
+              {tr("Not now")}
             </button>
             <button className="primary" onClick={send} disabled={busy}>
-              {busy ? "Sending…" : "Send request"}
+              {busy ? tr("Sending…") : tr("Send request")}
             </button>
           </>
         )}

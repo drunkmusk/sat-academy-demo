@@ -131,8 +131,13 @@ public class BookPages {
     if (rows.isEmpty() || !available()) return;
     String stored = rows.get(0).get("stored_name").toString();
     Path pdf = Uploads.DIR.resolve("books").resolve(stored);
-    if (!Files.isRegularFile(pdf) || Files.size(pdf) < minBookBytes || info(stored).isPresent())
-      return;
+    if (!Files.isRegularFile(pdf)) return;
+    try {
+      cover(pdf);
+    } catch (IOException e) {
+      log.warn("Could not draw the cover of book {}: {}", id, e.toString());
+    }
+    if (Files.size(pdf) < minBookBytes || info(stored).isPresent()) return;
     Path dir = folder(stored);
     Path work = dir.resolve("work");
     Files.createDirectories(work);
@@ -161,6 +166,40 @@ public class BookPages {
     Files.move(work.resolve(INFO), dir.resolve(INFO), StandardCopyOption.ATOMIC_MOVE);
     db.update("update books set page_count=? where id=?", total, id);
     log.info("Pages of book {} are ready: {}", id, total);
+  }
+
+  /** Page 1 as the cover picture, next to the PDF. A cover that is already there is kept. */
+  private void cover(Path pdf) throws IOException, InterruptedException {
+    Path target = pdf.resolveSibling(pdf.getFileName() + ".jpg");
+    if (Files.exists(target)) return;
+    Path work = Files.createTempDirectory(pdf.getParent(), "cover-");
+    try {
+      run(
+          List.of(
+              pdftoppm,
+              "-jpeg",
+              "-jpegopt",
+              "quality=80,optimize=y",
+              "-cropbox",
+              "-singlefile",
+              "-f",
+              "1",
+              "-scale-to-x",
+              "480",
+              "-scale-to-y",
+              "-1",
+              pdf.toString(),
+              work.resolve("cover").toString()),
+          work.resolve("log.txt"));
+      // Not if the book was deleted while the picture was being drawn.
+      if (Files.isRegularFile(pdf))
+        Files.move(work.resolve("cover.jpg"), target, StandardCopyOption.ATOMIC_MOVE);
+    } finally {
+      try (var files = Files.list(work)) {
+        for (Path file : files.toList()) Files.delete(file);
+      }
+      Files.delete(work);
+    }
   }
 
   private static boolean missing(String stored, String size, int from, int to) {

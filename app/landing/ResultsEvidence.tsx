@@ -7,6 +7,9 @@ import { EVIDENCE, EVIDENCE_SIZE, evidenceSrc, evidenceThumb } from "./results";
 export type EvidenceCopy = {
   title: string;
   carousel: string;
+  pause: string;
+  play: string;
+  skip: string;
   scoreName: string;
   outOf: string;
   open: string;
@@ -20,6 +23,7 @@ export type EvidenceCopy = {
     prev: string;
     next: string;
     missing: string;
+    loading: string;
   };
 };
 
@@ -32,7 +36,7 @@ const LIST = [...EVIDENCE].sort((a, b) => b.math - a.math || b.total - a.total);
 /** Endless horizontal drift. The track holds the list twice; when the first copy has scrolled out the position wraps back by one
  *  copy's width, which looks identical, so there is no end. Touch, drag, wheel and keyboard scrolling all still work, hovering or
  *  focusing pauses it, and people who asked for reduced motion get a plain swipeable strip. */
-function useMarquee(ref: React.RefObject<HTMLDivElement | null>) {
+function useMarquee(ref: React.RefObject<HTMLDivElement | null>, paused: React.RefObject<boolean>) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -55,7 +59,7 @@ function useMarquee(ref: React.RefObject<HTMLDivElement | null>) {
       last = now;
       const w = half();
       if (w > 0) {
-        if (now >= hold && !reduce.matches) {
+        if (now >= hold && !reduce.matches && !paused.current) {
           pos += dt * 0.035; // about 35 px per second
           if (pos >= w) pos -= w;
           el.scrollLeft = pos;
@@ -98,7 +102,7 @@ function useMarquee(ref: React.RefObject<HTMLDivElement | null>) {
       el.removeEventListener("focusout", leave);
       document.removeEventListener("visibilitychange", start);
     };
-  }, [ref]);
+  }, [ref, paused]);
 }
 
 /** The score tiles plus an accessible viewer for the original report excerpts behind them.
@@ -145,7 +149,12 @@ export default function ResultsEvidence({ copy }: { copy: EvidenceCopy }) {
   useEffect(() => () => void (document.documentElement.style.overflow = ""), []);
 
   const strip = useRef<HTMLDivElement>(null);
-  useMarquee(strip);
+  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+  useMarquee(strip, pausedRef);
   const nudge = (d: number) => {
     const el = strip.current;
     if (!el) return;
@@ -161,8 +170,33 @@ export default function ResultsEvidence({ copy }: { copy: EvidenceCopy }) {
 
   const step = (d: number) => setCurrentId(list[(index + d + list.length) % list.length].id);
 
+  /* Full-size reports are large: show the small version at once (it is already cached), fade the sharp one in when it has
+   * arrived, and fetch the neighbours quietly so the arrows feel instant. */
+  const [ready, setReady] = useState<Record<string, boolean>>({});
+  const markReady = useCallback((id: string) => setReady((r) => (r[id] ? r : { ...r, [id]: true })), []);
+  useEffect(() => {
+    if (!open) return;
+    for (const d of [1, -1]) new Image().src = evidenceSrc(list[(index + d + list.length) % list.length]);
+  }, [open, index, list]);
+
   return (
     <>
+      <div className="gl-mq-bar">
+        <a className="gl-mq-skip" href="#method">
+          {copy.skip}
+        </a>
+        <button
+          type="button"
+          className="gl-mq-pause"
+          aria-label={paused ? copy.play : copy.pause}
+          title={paused ? copy.play : copy.pause}
+          onClick={() => setPaused((p) => !p)}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden fill="currentColor">
+            {paused ? <path d="M8 5v14l11-7z" /> : <path d="M7 5h4v14H7zM13 5h4v14h-4z" />}
+          </svg>
+        </button>
+      </div>
       <div className="gl-marquee" role="region" aria-label={copy.carousel}>
         <button type="button" className="gl-mq-arrow prev" aria-label={copy.viewer.prev} onClick={() => nudge(-1)}>
           <svg
@@ -194,7 +228,7 @@ export default function ResultsEvidence({ copy }: { copy: EvidenceCopy }) {
             <path d="M9 5l7 7-7 7" />
           </svg>
         </button>
-        <div className="gl-marquee-track" ref={strip} tabIndex={0}>
+        <div className="gl-marquee-track" ref={strip}>
           {[0, 1].map((copyNo) => (
             <ul key={copyNo} className="gl-marquee-set" aria-hidden={copyNo ? true : undefined}>
               {LIST.map((e) => (
@@ -205,15 +239,21 @@ export default function ResultsEvidence({ copy }: { copy: EvidenceCopy }) {
                     onClick={(ev) => show(e.id, ev.currentTarget)}
                     aria-label={fill(copy.viewer.alt, { math: e.math, total: e.total })}
                   >
-                    <img
-                      src={evidenceThumb(e)}
-                      width={EVIDENCE_SIZE.thumbWidth}
-                      height={EVIDENCE_SIZE.thumbHeight}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                    />
+                    <span className="gl-mq-shot">
+                      <img
+                        src={evidenceThumb(e)}
+                        width={EVIDENCE_SIZE.thumbWidth}
+                        height={EVIDENCE_SIZE.thumbHeight}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        onLoad={(ev) => ev.currentTarget.parentElement?.classList.add("in")}
+                        ref={(el) => {
+                          if (el?.complete && el.naturalWidth) el.parentElement?.classList.add("in");
+                        }}
+                      />
+                    </span>
                     <span className="gl-mq-cap">
                       <b>{e.math}</b>
                       <small>
@@ -268,14 +308,30 @@ export default function ResultsEvidence({ copy }: { copy: EvidenceCopy }) {
                   {v.missing}
                 </p>
               ) : (
-                <img
-                  key={current.id}
-                  src={evidenceSrc(current)}
-                  width={EVIDENCE_SIZE.width}
-                  height={EVIDENCE_SIZE.height}
-                  alt={fill(v.alt, { math: current.math, total: current.total })}
-                  onError={() => setFailed((f) => ({ ...f, [current.id]: true }))}
-                />
+                <>
+                  {!ready[current.id] && (
+                    <>
+                      <img className="gl-viewer-ph" src={evidenceThumb(current)} alt="" aria-hidden draggable={false} />
+                      <span className="gl-viewer-load" role="status">
+                        <i aria-hidden />
+                        <span className="gl-sr">{v.loading}</span>
+                      </span>
+                    </>
+                  )}
+                  <img
+                    key={current.id}
+                    ref={(el) => {
+                      if (el?.complete && el.naturalWidth) markReady(current.id);
+                    }}
+                    className={ready[current.id] ? "is-ready" : undefined}
+                    src={evidenceSrc(current)}
+                    width={EVIDENCE_SIZE.width}
+                    height={EVIDENCE_SIZE.height}
+                    alt={fill(v.alt, { math: current.math, total: current.total })}
+                    onLoad={() => markReady(current.id)}
+                    onError={() => setFailed((f) => ({ ...f, [current.id]: true }))}
+                  />
+                </>
               )}
             </div>
             <div className="gl-viewer-info">

@@ -1,0 +1,101 @@
+/* The sliding highlight of one-of-several switches. SegmentSlide.tsx supplies the geometry and sets data-seg;
+   without it (before the script runs) each switch keeps its own highlight on the button. */
+html [data-seg] {
+  position: relative;
+  isolation: isolate;
+}
+html [data-seg]::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: var(--seg-x);
+  right: var(--seg-r);
+  height: var(--seg-h);
+  transform: translateY(var(--seg-y));
+  border-radius: var(--seg-radius, 11px);
+  background: var(--seg-bg, #2f3b3a);
+  box-shadow: var(--seg-shadow, none);
+  pointer-events: none;
+}
+/* the edge facing the new choice moves first */
+html [data-seg="slide"][data-seg-dir="fwd"]::before {
+  transition:
+    right 0.18s cubic-bezier(0.3, 0.7, 0.2, 1),
+    left 0.24s cubic-bezier(0.3, 0.7, 0.2, 1) 0.07s;
+}
+html [data-seg="slide"][data-seg-dir="back"]::before {
+  transition:
+    left 0.18s cubic-bezier(0.3, 0.7, 0.2, 1),
+    right 0.24s cubic-bezier(0.3, 0.7, 0.2, 1) 0.07s;
+}
+html body [data-seg] > * {
+  position: relative;
+  z-index: 1;
+}
+/* the button gives its own fill to the highlight */
+html
+  [data-seg]
+  > :is(.on, .selected, [aria-pressed="true"], [aria-selected="true"], [aria-current="true"]):is(a, button) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html [data-seg="slide"] > :is(a, button) {
+  transition: color 0.2s ease;
+}
+
+/* what the highlight looks like in each place */
+html .gl-lang {
+  --seg-bg: var(--cg-cream);
+  --seg-radius: 999px;
+}
+html .language-switch {
+  --seg-bg: #fff;
+  --seg-radius: 0.4375rem;
+  --seg-shadow: 0 1px 4px var(--line);
+}
+html .px-seg,
+html .ac-seg {
+  --seg-bg: #fff;
+  --seg-radius: 0.5625rem;
+  --seg-shadow: var(--shadow-sm);
+}
+html .stu-shell .px-seg {
+  --seg-bg: var(--cg-charcoal);
+  --seg-shadow: none;
+}
+html .stu-shell .ac-seg {
+  --seg-bg: var(--sd-charcoal);
+  --seg-radius: 999px;
+  --seg-shadow: none;
+}
+html .stf .stf-acc .ac-seg {
+  --seg-bg: #2f3b3a;
+}
+html .sd-seg {
+  --seg-bg: #fff;
+  --seg-radius: 999px;
+  --seg-shadow: 0 1px 3px rgba(31, 41, 40, 0.18);
+}
+html .ov-seg {
+  --seg-radius: 999px;
+}
+html .bk-mode {
+  --seg-bg: #fff;
+  --seg-radius: 0.625rem;
+}
+html .pp-status {
+  --seg-bg: var(--cg-cream);
+  --seg-shadow: inset 0 0 0 1px rgba(47, 59, 58, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html [data-seg="slide"][data-seg-dir]::before {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  html [data-seg]::before {
+    display: none;
+  }
+}

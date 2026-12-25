@@ -428,7 +428,7 @@ public class HomeworkApi {
       } catch (Exception e) {
         throw bad("The due date looks wrong");
       }
-      if (due.isBefore(LocalDate.now())) throw bad("The due date cannot be in the past");
+      if (due.isBefore(Academy.today())) throw bad("The due date cannot be in the past");
     }
     var its = new ArrayList<Map<String, Object>>();
     if (in.get("items") instanceof List<?> l)
@@ -471,7 +471,7 @@ public class HomeworkApi {
     // a title is optional: when it is left empty it is made from the materials (or the date), and
     // the teacher can always rename the text they typed
     if (title.length() < 2) {
-      if (its.isEmpty()) title = "Homework · " + LocalDate.now();
+      if (its.isEmpty()) title = "Homework · " + Academy.today();
       else {
         var names = new ArrayList<String>();
         for (var x : its) names.add(str(x.get("title")));

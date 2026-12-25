@@ -65,6 +65,19 @@
   --cg-shadow-glass: 0 1px 2px rgba(0, 0, 0, 0.2), 0 28px 60px -24px rgba(0, 0, 0, 0.55);
   --cg-shadow-card: 0 1px 2px rgba(47, 59, 58, 0.06), 0 12px 32px -16px rgba(47, 59, 58, 0.18);
 
+  /* Navigation glass: one material for the staff sidebar and dock and the student bars (shell/glass.css).
+     Translucent charcoal-green, so warm and green light shows through it (the original Phase 4B material). */
+  --cg-nav-top: rgba(47, 59, 58, 0.77);
+  --cg-nav-bottom: rgba(31, 41, 40, 0.8);
+  /* bars and docks float over scrolling content, so they are less see-through than the sidebar */
+  --cg-nav-bar-top: rgba(47, 59, 58, 0.855);
+  --cg-nav-bar-bottom: rgba(31, 41, 40, 0.89);
+  --cg-nav-selected:
+    linear-gradient(135deg, rgba(220, 176, 103, 0.38), rgba(220, 176, 103, 0.12)),
+    linear-gradient(rgba(20, 28, 27, 0.46), rgba(20, 28, 27, 0.46));
+  --cg-nav-selected-border: rgba(240, 205, 140, 0.55);
+  --cg-nav-selected-ink: #fff6e4;
+
   /* Motion */
   --cg-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --cg-fast: 160ms;

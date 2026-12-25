@@ -107,7 +107,8 @@
   font-weight: 650;
   color: var(--cg-charcoal);
 }
-.gl-tr-card input[type="email"] {
+.gl-tr-card input[type="email"],
+.gl-tr-card input[type="tel"] {
   width: 100%;
   min-height: 48px;
   padding: 0 var(--cg-s4);
@@ -117,7 +118,8 @@
   background: var(--cg-white);
   color: var(--cg-charcoal);
 }
-.gl-tr-card input[type="email"]:focus {
+.gl-tr-card input[type="email"]:focus,
+.gl-tr-card input[type="tel"]:focus {
   outline: 2px solid var(--cg-gold);
   outline-offset: 2px;
   border-color: var(--cg-gold-deep);
@@ -238,3 +240,6 @@
   outline: 2px solid var(--cg-gold-deep);
   outline-offset: 2px;
 }
+
+/* The strip behind the status bar takes the dark hero colour instead of cream, as on the home page */
+html:has(.gl-tr-hero),body:has(.gl-tr-hero){background:#1f2928}

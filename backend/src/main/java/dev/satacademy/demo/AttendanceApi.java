@@ -175,7 +175,7 @@ public class AttendanceApi {
     var u = staff(a);
     long sid = lng(in.get("studentId"));
     LocalDate d = date(in.get("date"));
-    if (d.isAfter(LocalDate.now())) throw bad("You cannot mark attendance for a future day");
+    if (d.isAfter(Academy.today())) throw bad("You cannot mark attendance for a future day");
     check(u, sid, null);
     String st = in.get("status") == null ? null : norm(in.get("status").toString().toUpperCase());
     String note = in.get("note") == null ? "" : in.get("note").toString().trim();
@@ -206,7 +206,7 @@ public class AttendanceApi {
       @RequestBody Map<String, Object> in) {
     var u = staff(a);
     LocalDate d = date(in.get("date"));
-    if (d.isAfter(LocalDate.now())) throw bad("You cannot mark attendance for a future day");
+    if (d.isAfter(Academy.today())) throw bad("You cannot mark attendance for a future day");
     String st = in.getOrDefault("status", "PRESENT").toString().toUpperCase();
     if (!STATUSES.contains(st)) throw bad("Unknown status");
     Long tid = in.get("teacherId") == null ? null : lng(in.get("teacherId"));
@@ -255,7 +255,7 @@ public class AttendanceApi {
       @RequestParam(value = "teacherId", required = false) Long teacherId) {
     var u = staff(a);
     int weeks = Math.max(4, Math.min(16, weeksIn));
-    LocalDate today = LocalDate.now(), first = today.with(DayOfWeek.MONDAY).minusWeeks(weeks - 1);
+    LocalDate today = Academy.today(), first = today.with(DayOfWeek.MONDAY).minusWeeks(weeks - 1);
     var stu = students(u, teacherId);
     var ids = new ArrayList<Long>();
     for (var s : stu) ids.add(lng(s.get("ID")));

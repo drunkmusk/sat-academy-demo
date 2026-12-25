@@ -997,7 +997,7 @@ public class ChatApi {
     String title = str(in.get("title"));
     if (title.isEmpty()) title = str(r.get("TITLE"));
     byte[] pdf = QuestionsPdf.build(title, shots);
-    String day = java.time.LocalDate.now().toString();
+    String day = Academy.today().toString();
     String fileName =
         ("Questions - " + title + " - " + day + ".pdf").replaceAll("[\\\\/:*?\"<>|]", "_");
     if (Boolean.TRUE.equals(in.get("post"))) {

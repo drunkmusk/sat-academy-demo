@@ -87,6 +87,10 @@ public class TrialApi {
     if (email.length() > 200 || !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}"))
       throw new ResponseStatusException(
           HttpStatus.BAD_REQUEST, "Please enter a valid email address");
+    String phone = Objects.toString(in.get("phone"), "").trim();
+    if (!phone.isEmpty() && !phone.matches("\\+?[0-9 ()\\-]{7,20}"))
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Phone number looks incorrect. Example: +1 555 010 1234");
     boolean marketing = Boolean.TRUE.equals(in.get("marketing"));
     long test = testId();
     if (demoHosted && !email.endsWith(".test"))
@@ -119,6 +123,7 @@ public class TrialApi {
       db.update(
           "insert into trial_leads(email,user_id,marketing) values(?,?,?)", email, uid, marketing);
     else if (marketing) db.update("update trial_leads set marketing=true where user_id=?", uid);
+    if (!phone.isEmpty()) db.update("update trial_leads set phone=? where user_id=?", phone, uid);
     if (db.update(
             "update access_grants set status='APPROVED',decided_at=current_timestamp where user_id=? and kind='TEST' and ref_id=?",
             uid,
@@ -150,6 +155,6 @@ public class TrialApi {
     if (!(u.get("roles") instanceof List<?> r && r.contains("ADMIN")))
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admins only");
     return db.queryForList(
-        "select l.email, l.marketing, l.created_at, (select count(*) from pt_attempts t where t.user_id=l.user_id and t.status='COMPLETED') finished from trial_leads l order by l.created_at desc");
+        "select l.email, l.phone, l.marketing, l.created_at, (select count(*) from pt_attempts t where t.user_id=l.user_id and t.status='COMPLETED') finished from trial_leads l order by l.created_at desc");
   }
 }

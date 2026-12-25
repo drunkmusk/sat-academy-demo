@@ -1,8 +1,11 @@
 "use client";
+import { setUiLang } from "../shared/ui-text";
+import { FieldNote, emailProblem, useTouched } from "../shared/motion";
 import "../shared/http";
 import { useCallback, useEffect, useState } from "react";
 import "../landing/landing.css";
 import "./trial.css";
+import ChromeColor from "../landing/ChromeColor";
 import { API } from "../config";
 import { COPY, type Lang } from "../landing/copy";
 import { HomeLangSwitch } from "../landing/Landing";
@@ -37,6 +40,10 @@ export default function Trial() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [account, setAccount] = useState(false);
+  useEffect(() => {
+    const html = document.documentElement;
+    html.lang = ((lang as Lang) in COPY ? lang : "EN").toLowerCase();
+  }, [lang]);
 
   useEffect(() => {
     const q = new URLSearchParams(location.search).get("lang");
@@ -61,10 +68,12 @@ export default function Trial() {
     return () => clearTimeout(id);
   }, [load]);
 
+  const field = useTouched();
+  const emailBad = field.touched("email") && emailProblem(email) ? t.invalid : "";
   async function join(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email.trim())) return setErr(t.invalid);
+    if (emailProblem(email)) return field.leave("email")();
     setBusy(true);
     try {
       const r = await fetch(`${API}/trial/start`, {
@@ -166,8 +175,10 @@ export default function Trial() {
   const done = test?.attempts.find((a) => a.status === "COMPLETED");
   const open = test?.attempts.find((a) => a.status === "IN_PROGRESS");
   const L = ((lang as Lang) in COPY ? lang : "EN") as Lang;
+  setUiLang(L); // the shared result screens below follow this page's language
   return (
     <main className="gl gl-trial" lang={L.toLowerCase()}>
+      <ChromeColor />
       <HomeHeader
         lang={L}
         onTry={() => (location.href = `/?login=1&lang=${L}`)}
@@ -210,9 +221,12 @@ export default function Trial() {
                   inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  onBlur={() => email && field.leave("email")()}
                   placeholder="visitor@example.test"
                   aria-describedby="tr-hint"
+                  aria-invalid={!!emailBad}
                 />
+                <FieldNote msg={emailBad} />
                 <small id="tr-hint">{t.emailHint}</small>
                 {err && (
                   <p className="tr-err" role="alert">

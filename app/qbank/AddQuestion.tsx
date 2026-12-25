@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import katex from "katex";
-import "katex/dist/katex.min.css";
+import { useEffect, useState } from "react";
 import { api, Err, Modal } from "../account/lib";
+import { ChoiceBody, Runs, Stem, type Row } from "../shared/QContent";
+import "../staff/assess.css";
 import type { Bank } from "./BankCards";
 
 const DOMAINS = ["Algebra", "Advanced Math", "Problem-Solving and Data Analysis", "Geometry and Trigonometry"];
@@ -41,29 +41,60 @@ function stemText(stem: any[], figs: any[]) {
     )
     .join("\n\n");
 }
-function Preview({ text }: { text: string }) {
-  const html = useMemo(
-    () =>
-      blocks(text)
-        .filter((b) => !b.fig)
-        .map((b) =>
-          ("d" in b ? b.d : b.p)
-            .map((r: any) =>
-              "m" in r
-                ? katex.renderToString(r.m, { throwOnError: false, strict: false })
-                : r.t.replace(/&/g, "&amp;").replace(/</g, "&lt;"),
-            )
-            .join(""),
-        ),
-    [text],
-  );
-  if (!text.trim()) return null;
+type Form = {
+  domain: string;
+  skill: string;
+  difficulty: string;
+  stem: string;
+  kind: "mc" | "typed";
+  A: string;
+  B: string;
+  C: string;
+  D: string;
+  correct: string;
+  typed: string;
+  why: string;
+};
+const LETTERS = ["A", "B", "C", "D"] as const;
+/** The question as a student will see it, drawn by the same renderer. */
+function Preview({ f, figs, locked }: { f: Form; figs?: any[]; locked?: Record<string, Row[]> }) {
+  const why = blocks(f.why);
   return (
-    <div className="aq-preview" aria-label="Preview">
-      {html.map((h, i) => (
-        <p key={i} dangerouslySetInnerHTML={{ __html: h }} />
-      ))}
-    </div>
+    <section className="aq-side" aria-label="Preview">
+      <h3>Preview</h3>
+      {!f.stem.trim() ? (
+        <p className="as-note">The question appears here as you type it.</p>
+      ) : (
+        <Stem blocks={blocks(f.stem, figs)} />
+      )}
+      {f.kind === "mc" ? (
+        <div className="qc-review-opts">
+          {LETTERS.map((l) => (
+            <div key={l} className={f.correct === l ? "is-key" : ""}>
+              <b>{l}</b>
+              <ChoiceBody rows={locked?.[l] ?? (f[l].trim() ? [{ runs: runs(f[l]) }] : [])} />
+              {f.correct === l && <em className="qc-tag">Correct answer</em>}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="as-note">
+          Correct answer: <b>{f.typed.trim() || "—"}</b>
+        </p>
+      )}
+      {why.length > 0 && (
+        <>
+          <h4>Explanation</h4>
+          <div className="qc-text">
+            {why.map((x, i) => (
+              <p key={i}>
+                <Runs runs={"d" in x ? x.d : x.p} />
+              </p>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -79,17 +110,17 @@ export default function AddQuestion({
   bank?: Bank;
   questionId?: number;
   onClose: () => void;
-  onDone: (more: boolean) => void;
+  onDone: (more: boolean, removed?: boolean) => void;
 }) {
   const editing = questionId != null;
   const [bankId, setBankId] = useState<number | null>(bank?.id ?? null);
   const [skills, setSkills] = useState<string[]>([]);
-  const [f, setF] = useState({
+  const [f, setF] = useState<Form>({
     domain: DOMAINS[0],
     skill: "",
     difficulty: "Medium",
     stem: "",
-    kind: "mc" as "mc" | "typed",
+    kind: "mc",
     A: "",
     B: "",
     C: "",
@@ -109,7 +140,9 @@ export default function AddQuestion({
   const [busy, setBusy] = useState(false),
     [err, setErr] = useState(""),
     [added, setAdded] = useState(0),
-    [confirm, setConfirm] = useState<null | "save" | "more" | "delete">(null);
+    [confirm, setConfirm] = useState<null | "save" | "more" | "delete" | "discard">(null);
+  // what the form held when it was last saved or loaded, so closing never throws away typing by accident
+  const [clean, setClean] = useState(() => JSON.stringify(f));
   useEffect(() => {
     if (!editing) return;
     api(token, `/qb/questions/${questionId}/edit`)
@@ -126,7 +159,7 @@ export default function AddQuestion({
           }
         }
         const mc = q.answerType === "MULTIPLE_CHOICE";
-        setF({
+        const loaded: Form = {
           domain: q.domain || DOMAINS[0],
           skill: q.skill || "",
           difficulty: q.difficulty || "Medium",
@@ -139,7 +172,9 @@ export default function AddQuestion({
           correct: mc ? q.correct : "A",
           typed: mc ? "" : q.correct,
           why: (q.rationale ?? []).map((para: any[]) => toText(para)).join("\n\n"),
-        });
+        };
+        setF(loaded);
+        setClean(JSON.stringify(loaded));
         setMeta({ externalId: q.externalId, test: q.test || "Math", oldCorrect: q.correct, figs, locked });
         setBankId(q.bankId);
         setLoading(false);
@@ -162,6 +197,8 @@ export default function AddQuestion({
       .catch(() => {});
   }, [token, bankId]);
   const set = (k: string, v: string) => setF((o) => ({ ...o, [k]: v }));
+  const dirty = JSON.stringify(f) !== clean;
+  const tryClose = () => (dirty && !loading ? setConfirm("discard") : onClose());
   const lockedOf = (l: string) => meta?.locked[l];
   const optOk = (l: string) => !!(f as any)[l].trim() || !!lockedOf(l);
   const ready =
@@ -197,6 +234,10 @@ export default function AddQuestion({
     };
     if (meta) item.externalId = meta.externalId;
     try {
+      // checked before anything is written, so a refusal says why and leaves the question as it was
+      const check: any = await api(token, `/qb/banks/${bankId}/import?dryRun=true`, "POST", [item]);
+      if (check.errorCount)
+        throw new Error(`${check.errors?.[0]?.message || "The question could not be saved"}. Nothing was saved.`);
       if (meta && ans !== meta.oldCorrect)
         await api(token, `/qb/questions/${questionId}/key`, "PUT", {
           correctAnswer: ans,
@@ -211,7 +252,9 @@ export default function AddQuestion({
       }
       setAdded((n) => n + 1);
       if (another) {
-        setF((o) => ({ ...o, stem: "", A: "", B: "", C: "", D: "", typed: "", why: "", correct: "A" }));
+        const next: Form = { ...f, stem: "", A: "", B: "", C: "", D: "", typed: "", why: "", correct: "A" };
+        setF(next);
+        setClean(JSON.stringify(next));
         onDone(true);
       } else {
         onDone(false);
@@ -228,7 +271,7 @@ export default function AddQuestion({
     setConfirm(null);
     try {
       await api(token, `/qb/questions/${questionId}`, "DELETE");
-      onDone(false);
+      onDone(false, true);
     } catch (e: any) {
       setErr(e.message);
       setBusy(false);
@@ -244,6 +287,20 @@ export default function AddQuestion({
     </label>
   );
   const title = editing ? "Edit question" : `Add a question to “${bank?.name}”`;
+  if (confirm === "discard")
+    return (
+      <Modal title="Discard what you typed?" onClose={() => setConfirm(null)}>
+        <p style={{ marginTop: 0 }}>This question has not been saved.</p>
+        <div className="ac-actions">
+          <button className="secondary" autoFocus onClick={() => setConfirm(null)}>
+            Keep editing
+          </button>
+          <button className="confirm-delete-chat" onClick={onClose}>
+            Discard
+          </button>
+        </div>
+      </Modal>
+    );
   if (confirm) {
     const del = confirm === "delete";
     return (
@@ -256,7 +313,7 @@ export default function AddQuestion({
               : `Add this question to “${bank?.name}”? Students will see it straight away.`}
         </p>
         <div className="ac-actions">
-          <button className="secondary" onClick={() => setConfirm(null)}>
+          <button className="secondary" autoFocus onClick={() => setConfirm(null)}>
             Go back
           </button>
           {del ? (
@@ -273,130 +330,149 @@ export default function AddQuestion({
     );
   }
   return (
-    <Modal title={title} onClose={onClose} wide busy={busy}>
+    <Modal title={title} onClose={tryClose} wide busy={busy}>
       <Err msg={err} />
       {loading && <p className="ac-muted">Loading…</p>}
       {!loading && (
-        <>
+        <div className="aq-grid">
           {added > 0 && (
-            <p className="aq-ok">
+            <p className="aq-ok" role="status">
               ✓ {added} question{added === 1 ? "" : "s"} added. The form is ready for the next one.
             </p>
           )}
-          <div className="ac-row2">
-            {L(
-              "Topic",
-              <select value={f.domain} onChange={(e) => set("domain", e.target.value)}>
-                {[...new Set([f.domain, ...DOMAINS])].map((d) => (
-                  <option key={d}>{d}</option>
-                ))}
-              </select>,
+          <div className="aq-form">
+            {!editing && (
+              <p className="as-note aq-scope">
+                This form adds Math questions. Reading and Writing questions are added with Import file.
+              </p>
             )}
-            {L(
-              "Skill",
-              <>
-                <input
-                  list="aq-skills"
-                  value={f.skill}
-                  onChange={(e) => set("skill", e.target.value)}
-                  placeholder="e.g. Linear equations"
-                />
-                <datalist id="aq-skills">
-                  {skills.map((x) => (
-                    <option key={x} value={x} />
+            <div className="ac-row2">
+              {L(
+                "Topic",
+                <select value={f.domain} onChange={(e) => set("domain", e.target.value)}>
+                  {[...new Set([f.domain, ...DOMAINS])].map((d) => (
+                    <option key={d}>{d}</option>
                   ))}
-                </datalist>
-              </>,
-            )}
-          </div>
-          <div className="ac-field">
-            <span>Difficulty</span>
-            <div className="ac-seg">
-              {["Easy", "Medium", "Hard"].map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  className={f.difficulty === d ? "on" : ""}
-                  onClick={() => set("difficulty", d)}
-                >
-                  {d}
-                </button>
-              ))}
+                </select>,
+              )}
+              {L(
+                "Skill",
+                <>
+                  <input
+                    list="aq-skills"
+                    value={f.skill}
+                    onChange={(e) => set("skill", e.target.value)}
+                    placeholder="e.g. Linear equations"
+                  />
+                  <datalist id="aq-skills">
+                    {skills.map((x) => (
+                      <option key={x} value={x} />
+                    ))}
+                  </datalist>
+                </>,
+              )}
             </div>
-          </div>
-          {L(
-            "Question",
-            <textarea
-              value={f.stem}
-              onChange={(e) => set("stem", e.target.value)}
-              rows={5}
-              placeholder={"If $\\frac{3}{4}x + 2 = 11$, what is the value of $x$?"}
-            />,
-            "Math between $ signs · blank line = new paragraph" +
-              (meta?.figs.length ? " · keep the [figure] lines" : ""),
-          )}
-          <Preview text={f.stem} />
-          {!editing && (
             <div className="ac-field">
-              <span>Answer type</span>
-              <div className="ac-seg">
-                <button type="button" className={f.kind === "mc" ? "on" : ""} onClick={() => set("kind", "mc")}>
-                  Multiple choice
-                </button>
-                <button type="button" className={f.kind === "typed" ? "on" : ""} onClick={() => set("kind", "typed")}>
-                  Student types the answer
-                </button>
+              <span>Difficulty</span>
+              <div className="ac-seg" role="group" aria-label="Difficulty">
+                {["Easy", "Medium", "Hard"].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    className={f.difficulty === d ? "on" : ""}
+                    aria-pressed={f.difficulty === d}
+                    onClick={() => set("difficulty", d)}
+                  >
+                    {d}
+                  </button>
+                ))}
               </div>
             </div>
-          )}
-          {f.kind === "mc" ? (
-            <div className="aq-opts">
-              {["A", "B", "C", "D"].map((l) => (
-                <div className="aq-opt" key={l}>
+            {L(
+              "Question",
+              <textarea
+                value={f.stem}
+                onChange={(e) => set("stem", e.target.value)}
+                rows={5}
+                placeholder={"If $\\frac{3}{4}x + 2 = 11$, what is the value of $x$?"}
+              />,
+              "Math between $ signs · blank line = new paragraph" +
+                (meta?.figs.length ? " · keep the [figure] lines" : ""),
+            )}
+            {!editing && (
+              <div className="ac-field">
+                <span>Answer type</span>
+                <div className="ac-seg" role="group" aria-label="Answer type">
                   <button
                     type="button"
-                    className={`aq-radio ${f.correct === l ? "on" : ""}`}
-                    onClick={() => set("correct", l)}
-                    aria-label={`${l} is the correct answer`}
-                    title="Mark as the correct answer"
+                    aria-pressed={f.kind === "mc"}
+                    className={f.kind === "mc" ? "on" : ""}
+                    onClick={() => set("kind", "mc")}
                   >
-                    {l}
+                    Multiple choice
                   </button>
-                  {lockedOf(l) ? (
-                    <span className="aq-locked">Contains a drawing or several lines, kept as it is</span>
-                  ) : (
-                    <input
-                      value={(f as any)[l]}
-                      onChange={(e) => set(l, e.target.value)}
-                      placeholder={`Choice ${l}`}
-                      aria-label={`Choice ${l}`}
-                    />
-                  )}
+                  <button
+                    type="button"
+                    aria-pressed={f.kind === "typed"}
+                    className={f.kind === "typed" ? "on" : ""}
+                    onClick={() => set("kind", "typed")}
+                  >
+                    Student types the answer
+                  </button>
                 </div>
-              ))}
-              <small className="ac-muted">Tap a letter to mark the correct choice (now: {f.correct}).</small>
-            </div>
-          ) : (
-            L(
-              "Correct answer",
-              <input
-                value={f.typed}
-                onChange={(e) => set("typed", e.target.value)}
-                placeholder="e.g. 12  or  0.4, 2/5"
+              </div>
+            )}
+            {f.kind === "mc" ? (
+              <div className="aq-opts">
+                {["A", "B", "C", "D"].map((l) => (
+                  <div className="aq-opt" key={l}>
+                    <button
+                      type="button"
+                      className={`aq-radio ${f.correct === l ? "on" : ""}`}
+                      onClick={() => set("correct", l)}
+                      aria-label={`${l} is the correct answer`}
+                      aria-pressed={f.correct === l}
+                      title="Mark as the correct answer"
+                    >
+                      {l}
+                    </button>
+                    {lockedOf(l) ? (
+                      <span className="aq-locked">Contains a drawing or several lines, kept as it is</span>
+                    ) : (
+                      <input
+                        value={(f as any)[l]}
+                        onChange={(e) => set(l, e.target.value)}
+                        placeholder={`Choice ${l}`}
+                        aria-label={`Choice ${l}`}
+                      />
+                    )}
+                  </div>
+                ))}
+                <small className="ac-muted">Tap a letter to mark the correct choice (now: {f.correct}).</small>
+              </div>
+            ) : (
+              L(
+                "Correct answer",
+                <input
+                  value={f.typed}
+                  onChange={(e) => set("typed", e.target.value)}
+                  placeholder="e.g. 12  or  0.4, 2/5"
+                />,
+                "A fraction and its decimal count as the same answer",
+              )
+            )}
+            {L(
+              "Explanation",
+              <textarea
+                value={f.why}
+                onChange={(e) => set("why", e.target.value)}
+                rows={3}
+                placeholder="1–2 sentences. If empty, only the correct answer is shown."
               />,
-              "A fraction and its decimal count as the same answer",
-            )
-          )}
-          {L(
-            "Explanation",
-            <textarea
-              value={f.why}
-              onChange={(e) => set("why", e.target.value)}
-              rows={3}
-              placeholder="1–2 sentences. If empty, only the correct answer is shown."
-            />,
-            "Optional",
-          )}
+              "Optional",
+            )}
+          </div>
+          <Preview f={f} figs={meta?.figs} locked={meta?.locked} />
           <div className="ac-actions">
             {editing && (
               <button
@@ -408,7 +484,7 @@ export default function AddQuestion({
                 Delete question
               </button>
             )}
-            <button className="secondary" onClick={onClose} disabled={busy}>
+            <button className="secondary" onClick={tryClose} disabled={busy}>
               Close
             </button>
             {!editing && (
@@ -420,7 +496,7 @@ export default function AddQuestion({
               {busy ? "Saving…" : editing ? "Save changes" : "Save question"}
             </button>
           </div>
-        </>
+        </div>
       )}
     </Modal>
   );

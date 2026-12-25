@@ -226,7 +226,8 @@ public class RecordingsApi {
       @RequestHeader(value = "Authorization", required = false) String authz, @PathVariable long id)
       throws IOException {
     var user = auth.require(authz);
-    if (auth.isStudent(user)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+    if (!((List<?>) user.get("roles")).contains("ADMIN"))
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only admins can delete recordings");
     var rows = db.queryForList("select stored_name from recordings where id=?", id);
     if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     db.update("delete from recording_progress where recording_id=?", id);

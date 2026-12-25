@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../shared/ui-text";
 import { useEffect, useState } from "react";
 import { API } from "../config";
 import { clock } from "./types";
@@ -43,9 +44,9 @@ export function Leaderboard({
     return (
       <section className="lb" aria-label={title}>
         <p role="alert">
-          Couldn’t load the leaderboard.{" "}
+          {tr("Couldn’t load the leaderboard.")}{" "}
           <button className="px-retry" onClick={() => setAttempt((x) => x + 1)}>
-            Try again
+            {tr("Try again")}
           </button>
         </p>
       </section>
@@ -57,12 +58,12 @@ export function Leaderboard({
   const medal = (n: number) => (n === 1 ? "🥇" : n === 2 ? "🥈" : n === 3 ? "🥉" : String(n));
   const row = (r: Row) => (
     <li key={`${r.rank}-${r.name}`} className={`lb-row${r.me ? " me" : ""}`}>
-      <span className="lb-rank" aria-label={`Rank ${r.rank}`}>
+      <span className="lb-rank" aria-label={tr("Rank {n}", { n: r.rank })}>
         {medal(r.rank)}
       </span>
       <span className="lb-name">
         {r.name}
-        {r.me ? <em> (you)</em> : null}
+        {r.me ? <em> {tr("(you)")}</em> : null}
       </span>
       <span className="lb-score">
         <b>{r.score || "—"}</b>
@@ -78,7 +79,11 @@ export function Leaderboard({
       <header>
         <h2>{title}</h2>
         {data.tests.length > 1 ? (
-          <select value={data.testId} onChange={(e) => setPick(Number(e.target.value))} aria-label="Practice test">
+          <select
+            value={data.testId}
+            onChange={(e) => setPick(Number(e.target.value))}
+            aria-label={tr("Practice test")}
+          >
             {data.tests.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
@@ -93,9 +98,9 @@ export function Leaderboard({
         <>
           <div className="lb-head">
             <span>#</span>
-            <span>Student</span>
-            <span>Score</span>
-            <span>Time</span>
+            <span>{tr("Student")}</span>
+            <span>{tr("Score")}</span>
+            <span>{tr("Time")}</span>
           </div>
           <ol>
             {shown.map(row)}
@@ -109,12 +114,13 @@ export function Leaderboard({
             )}
           </ol>
           <p className="lb-note">
-            Estimated SAT score (out of 1600) of each active student’s best finished full-length attempt. Ties are
-            broken by time.
+            {tr(
+              "Estimated SAT score (out of 1600) of each active student’s best finished full-length attempt. Ties are broken by time.",
+            )}
           </p>
         </>
       ) : (
-        <p className="lb-empty">No one has finished this test yet. Be the first!</p>
+        <p className="lb-empty">{tr("No one has finished this test yet. Be the first!")}</p>
       )}
     </section>
   );

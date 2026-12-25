@@ -1,0 +1,513 @@
+/* ===== Student app frame: token bridge, floating navigation, More sheet, reload splash =====
+   Everything here is scoped to .stu-shell (or to the html attribute used for the reload splash), so it cannot reach the public
+   homepage, the login dialog, the staff app or the practice-test player (.bb). */
+
+/* ---------- Token bridge ----------
+   The older stylesheets read --bg, --ink, --muted, --blue ... Inside the student app those names now resolve to the
+   Charcoal Glass values. Nothing is changed on :root, so the rest of the site keeps its own colours. */
+.stu-shell {
+  --bg: var(--cg-cream);
+  --bg-soft: var(--cg-cream-soft);
+  --ink: var(--cg-ink);
+  --muted: var(--cg-ink-soft);
+  --blue: var(--cg-charcoal);
+  --navy: var(--cg-charcoal-deep);
+  --accent-soft: #f3e6c9;
+  --accent-ink: var(--cg-gold-deep);
+
+  /* new, named for what they mean; used by the shared student patterns (shared/ui.css) and the dashboard */
+  --sd-cream: var(--cg-cream);
+  --sd-surface: #fff;
+  --sd-surface-soft: var(--cg-cream-soft);
+  --sd-text: var(--cg-ink);
+  --sd-text-soft: var(--cg-ink-soft);
+  --sd-line: #e2dccb;
+  --sd-line-strong: rgba(47, 59, 58, 0.28);
+  --sd-charcoal: var(--cg-charcoal);
+  --sd-charcoal-deep: var(--cg-charcoal-deep);
+  --sd-gold: var(--cg-gold);
+  --sd-gold-bright: var(--cg-gold-bright);
+  --sd-gold-deep: var(--cg-gold-deep);
+  --sd-gold-tint: #f3e6c9;
+  --sd-ink-on-gold: var(--cg-ink);
+  --sd-selected: rgba(47, 59, 58, 0.07);
+  --sd-track: rgba(47, 59, 58, 0.12);
+  --sd-correct: var(--cg-correct);
+  --sd-correct-ink: #1f6a49;
+  --sd-correct-tint: #eaf6ef;
+  --sd-incorrect: var(--cg-incorrect);
+  --sd-incorrect-ink: #8f2f21;
+  --sd-incorrect-tint: #fdecea;
+  --sd-warning: #8a5a07; /* the old accent-ink: 5.4:1 on its tint, where #9a6a12 only reached 4.2:1 */
+  --sd-warning-tint: #fff1d8;
+  --sd-info: var(--cg-info);
+  --sd-disabled-bg: #e6e1d3;
+  --sd-disabled-ink: #5d6461;
+  --sd-skel-a: rgba(47, 59, 58, 0.06);
+  --sd-skel-b: rgba(47, 59, 58, 0.12);
+  --sd-radius: 20px;
+}
+/* The practice-test player (.bb), its countdown and break screens (.px-center) and the question practice screen (.qp) keep exactly the colours they had before the bridge existed. */
+.stu-shell .bb,
+.stu-shell .qp,
+.stu-shell .px-center {
+  --bg: #f6f3ea;
+  --bg-soft: #faf8f2;
+  --ink: #1e2a26;
+  --muted: #5f6963;
+  --blue: #2d4a40;
+  --navy: #1f2f29;
+  --accent-soft: #fbf0d8;
+  --accent-ink: #8a5a07;
+}
+
+/* one focus indicator for the student app: dark ring on light, bright gold on the dark bars */
+.stu-shell :focus-visible:not(.bb *, .qp *, .px-center *) {
+  outline: 2px solid var(--cg-gold-deep);
+  outline-offset: 2px;
+}
+.stu-shell .st-top :focus-visible,
+.stu-shell .st-tabs :focus-visible {
+  outline-color: var(--cg-gold-bright);
+}
+.stu-shell .ui-btn.ui-primary:focus-visible {
+  outline-color: var(--cg-ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Frame ---------- */
+.stu-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+/* The page itself takes focus (programmatically) when a full-screen screen closes; a ring around the whole page helps nobody. */
+.stu-shell .stu-main:focus-visible {
+  outline: none;
+}
+.stu-main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-bottom: 2.5rem; /* wide screens: no tab bar to clear */
+}
+
+/* ---------- Floating top navigation ---------- */
+.st-top {
+  position: sticky;
+  top: max(0.5rem, env(safe-area-inset-top));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: max(0.5rem, env(safe-area-inset-top)) clamp(0.5rem, 2.5vw, 1.75rem) 0;
+  padding: 0.375rem 0.5rem 0.375rem 0.625rem;
+  border-radius: 999px;
+  /* the material itself (charcoal glass, lit edges, fallbacks) is .cg-glass in glass.css */
+}
+@media (max-width: 1023px) {
+  /* compact floating bar on phones and tablets: more of the screen is content */
+  .st-top {
+    margin-top: max(0.375rem, env(safe-area-inset-top));
+    padding: 0.1875rem 0.375rem 0.1875rem 0.5rem;
+  }
+  .st-logo img {
+    height: 28px !important;
+    padding: 3px 8px;
+  }
+}
+.st-logo {
+  flex: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  border-radius: 12px;
+}
+.st-logo img {
+  display: block;
+  max-width: none;
+  height: 34px !important;
+  width: auto;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: var(--cg-cream);
+}
+.st-nav {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+  gap: 0.125rem;
+}
+.st-nav button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: rgba(244, 239, 228, 0.94);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.st-nav button:hover {
+  background: rgba(244, 239, 228, 0.1);
+  color: var(--cg-cream);
+}
+.st-nav button.active {
+  background: var(--cg-nav-selected);
+  box-shadow:
+    inset 0 0 0 1px var(--cg-nav-selected-border),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  color: var(--cg-nav-selected-ink);
+}
+.st-nav .short {
+  display: none;
+}
+.st-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--cg-gold);
+  color: var(--cg-ink);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.st-nav .st-badge {
+  margin-left: 0.4rem;
+}
+.st-right {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.st-right .pm-trigger {
+  width: auto;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(244, 239, 228, 0.08);
+  border-color: rgba(244, 239, 228, 0.18);
+  color: var(--cg-cream);
+}
+.st-right .pm-trigger:hover {
+  background: rgba(244, 239, 228, 0.16);
+}
+.st-right .pm-id,
+.st-right .pm-trigger i {
+  display: none;
+}
+.st-right .avatar {
+  background: var(--cg-gold);
+  color: var(--cg-ink);
+}
+
+/* Wide: the full navigation sits in the bar; no tab bar. Middle widths use short labels so nothing is cut or scrolled. */
+@media (min-width: 1024px) {
+  .st-nav {
+    display: flex;
+  }
+  .st-nav .long {
+    display: none;
+  }
+  .st-nav .short {
+    display: inline;
+  }
+}
+@media (min-width: 1200px) {
+  .st-nav .long {
+    display: inline;
+  }
+  .st-nav .short {
+    display: none;
+  }
+}
+@media (min-width: 1360px) {
+  .st-right .pm-trigger {
+    padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  }
+  .st-right .pm-id {
+    display: grid;
+  }
+  .st-right .pm-trigger i {
+    display: block;
+  }
+  .st-right .pm-id small {
+    color: #fff;
+  }
+  .st-right .pm-trigger i {
+    color: rgba(244, 239, 228, 0.7);
+  }
+}
+/* Armenian and Russian labels are longer: they keep the short labels until the bar has real room for the long ones */
+.st-top[lang="hy"] .st-nav button,
+.st-top[lang="ru"] .st-nav button {
+  padding-inline: 0.625rem;
+  font-size: 0.875rem;
+}
+@media (min-width: 1200px) and (max-width: 1499px) {
+  .st-top[lang="hy"] .st-nav .long,
+  .st-top[lang="ru"] .st-nav .long {
+    display: none;
+  }
+  .st-top[lang="hy"] .st-nav .short,
+  .st-top[lang="ru"] .st-nav .short {
+    display: inline;
+  }
+}
+
+/* ---------- Tab bar for tablets and phones ---------- */
+.st-tabs {
+  position: fixed;
+  z-index: 40;
+  inset: auto 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+  max-width: 34rem;
+  margin: 0 auto;
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.3125rem;
+  border-radius: 26px;
+}
+.st-tabs button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.1875rem;
+  min-height: 3.25rem;
+  padding: 0.25rem 0.125rem;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: rgba(244, 239, 228, 0.94);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.st-tabs button span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-tabs button:hover {
+  color: var(--cg-cream);
+}
+.st-tabs button.active {
+  background: var(--cg-nav-selected);
+  box-shadow:
+    inset 0 0 0 1px var(--cg-nav-selected-border),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  color: var(--cg-nav-selected-ink);
+}
+.st-tabs button.active .st-ico {
+  color: var(--cg-gold-bright);
+}
+.st-tabs .st-badge {
+  position: absolute;
+  top: 0.25rem;
+  left: calc(50% + 0.375rem);
+}
+@media (min-width: 1024px) {
+  .st-tabs {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .st-tabs {
+    inset-inline: 0.25rem;
+    padding: 0.25rem;
+    gap: 0;
+  }
+}
+@media (max-width: 340px) {
+  .st-tabs button {
+    padding-inline: 0;
+    font-size: 0.6875rem;
+    letter-spacing: -0.01em;
+  }
+}
+@media (max-width: 1023px) {
+  .stu-main {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+/* fixed bars must never hide a focused control or the end of the page: scrolling keeps clear of them */
+html:has(.stu-shell) {
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: 6.5rem;
+}
+@media (min-width: 1024px) {
+  html:has(.stu-shell) {
+    scroll-padding-bottom: 1.5rem;
+  }
+}
+
+/* ---------- More sheet ---------- */
+.st-sheet-back {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(20, 28, 27, 0.5);
+}
+.st-sheet {
+  width: min(100%, 30rem);
+  max-height: calc(100dvh - 3rem);
+  overflow: auto;
+  padding: 0.5rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: var(--cg-cream-soft);
+  color: var(--cg-ink);
+  box-shadow: 0 -20px 50px -20px rgba(0, 0, 0, 0.5);
+  animation: stSheet 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.st-sheet:focus {
+  outline: none;
+}
+@keyframes stSheet {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+.st-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem 0.25rem 0.75rem;
+}
+.st-sheet h2 {
+  margin: 0;
+  font-family: var(--cg-font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.st-x {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cg-ink-soft);
+}
+.st-x:hover {
+  background: var(--sd-selected);
+}
+.st-sheet ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+}
+.st-sheet li button {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--cg-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  box-shadow: inset 0 0 0 1px #e2dccb;
+}
+.st-sheet li button:hover {
+  box-shadow: inset 0 0 0 1px var(--cg-charcoal);
+}
+.st-sheet li button.active {
+  background: var(--cg-charcoal);
+  color: var(--cg-cream);
+  box-shadow: none;
+}
+.st-sheet li .st-ico {
+  flex: none;
+  color: var(--cg-gold-deep);
+}
+.st-sheet li button.active .st-ico {
+  color: var(--cg-gold-bright);
+}
+@media (min-width: 640px) {
+  .st-sheet-back {
+    align-items: center;
+  }
+  .st-sheet {
+    border-radius: 24px;
+  }
+}
+
+/* ---------- Forced colours and reduced motion (transparency fallbacks are in glass.css) ---------- */
+@media (forced-colors: active) {
+  .st-nav button.active,
+  .st-tabs button.active {
+    border: 2px solid Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-sheet {
+    animation: none;
+  }
+  .st-nav button,
+  .st-tabs button {
+    transition: none;
+  }
+}
+
+/* ---------- Reload splash ----------
+   A signed-in reload (address like #/home) used to flash the public homepage for a few seconds while the session was checked.
+   A tiny script in page.tsx sets data-resume on <html> before the first paint; the homepage is hidden until the check ends.
+   Visitors without a #/ address never get the attribute, so the public page and its HTML are untouched. */
+html[data-resume="1"],
+html[data-resume="1"] body {
+  background: #f4efe4;
+}
+html[data-resume="1"] .gl {
+  display: none;
+}
+html[data-resume="1"] body::after {
+  content: "";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 2rem;
+  height: 2rem;
+  margin: -1rem 0 0 -1rem;
+  border: 3px solid rgba(47, 59, 58, 0.15);
+  border-top-color: #c3913a;
+  border-radius: 50%;
+  animation: stSpin 0.9s linear infinite;
+}
+@keyframes stSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-resume="1"] body::after {
+    animation: none;
+    border-top-color: rgba(47, 59, 58, 0.4);
+  }
+}

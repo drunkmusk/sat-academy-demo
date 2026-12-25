@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "../shared/ui-text";
 import { useEffect, useState } from "react";
 import { Modal } from "../account/lib";
 
@@ -32,23 +33,23 @@ export default function InstallHint() {
   return (
     <>
       {bar && (
-        <div className="ih-bar" role="region" aria-label="Install the app">
+        <div className="ih-bar" role="region" aria-label={tr("Install the app")}>
           <img src="/icon-192.png" alt="" width={44} height={44} />
           <div>
-            <b>Use Sample Prep like an app</b>
-            <small>Add it to your Home Screen for full screen and one-tap opening.</small>
+            <b>{tr("Use Sample Prep like an app")}</b>
+            <small>{tr("Add it to your Home Screen for full screen and one-tap opening.")}</small>
           </div>
           <button className="ih-how" onClick={() => setSteps(true)}>
-            Show me how
+            {tr("Show me how")}
           </button>
-          <button className="ih-x" onClick={dismiss} aria-label="Not now">
+          <button className="ih-x" onClick={dismiss} aria-label={tr("Not now")}>
             ×
           </button>
         </div>
       )}
       {steps && (
         <Modal
-          title="Add to Home Screen"
+          title={tr("Add to Home Screen")}
           onClose={() => {
             setSteps(false);
             dismiss();
@@ -58,25 +59,25 @@ export default function InstallHint() {
             <li>
               <span>1</span>
               <p>
-                In Safari, tap the <b>Share</b> button <i aria-hidden>⎋</i> (a square with an arrow, in the toolbar at
-                the top).
+                {tr("In Safari, tap the")} <b>{tr("Share")}</b> {tr("button")} <i aria-hidden>⎋</i>{" "}
+                {tr("(a square with an arrow, in the toolbar at the top).")}
               </p>
             </li>
             <li>
               <span>2</span>
               <p>
-                Scroll the menu and choose <b>Add to Home Screen</b>.
+                {tr("Scroll the menu and choose")} <b>{tr("Add to Home Screen")}</b>.
               </p>
             </li>
             <li>
               <span>3</span>
               <p>
-                Tap <b>Add</b>. The Sample Prep icon appears on your Home Screen.
+                {tr("Tap")} <b>{tr("Add")}</b>. {tr("The Sample Prep icon appears on your Home Screen.")}
               </p>
             </li>
           </ol>
           <p className="ac-muted" style={{ margin: "4px 0 14px" }}>
-            Open it from the Home Screen: it runs full screen, with no browser bars. Your login is kept.
+            {tr("Open it from the Home Screen: it runs full screen, with no browser bars. Your login is kept.")}
           </p>
           <div className="ac-actions">
             <button
@@ -86,7 +87,7 @@ export default function InstallHint() {
                 dismiss();
               }}
             >
-              Got it
+              {tr("Got it")}
             </button>
           </div>
         </Modal>

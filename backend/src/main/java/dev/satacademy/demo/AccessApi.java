@@ -294,6 +294,7 @@ public class AccessApi {
     return Map.of("revoked", removed);
   }
 
+  /** Direct approval without a request; used by backend/scripts/reload_data.py --grant-demo. */
   @PostMapping("/grant")
   Map<String, Object> grant(
       @RequestHeader(value = "Authorization", required = false) String a,

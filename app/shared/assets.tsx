@@ -43,14 +43,18 @@ export function Asset({
   get,
   alt,
   className,
+  retry,
 }: {
   path: string;
   get: (p: string) => Promise<string>;
   alt: string;
   className?: string;
+  /** When given, the failed state offers a button to try again. */
+  retry?: { fail: string; label: string };
 }) {
   const [url, setUrl] = useState("");
   const [failed, setFailed] = useState(false);
+  const [tick, setTick] = useState(0);
   const [big, setBig] = useState(false);
   const [wide, setWide] = useState(false),
     [cap, setCap] = useState(0);
@@ -64,7 +68,14 @@ export function Asset({
     return () => {
       live = false;
     };
-  }, [path, get]);
+  }, [path, get, tick]);
+  if (failed && retry)
+    return (
+      <div className="bb-asset-missing qc-retry" role="alert">
+        <p>{retry.fail}</p>
+        <button onClick={() => setTick((n) => n + 1)}>{retry.label}</button>
+      </div>
+    );
   if (failed) return <div className="bb-asset-missing">Could not load image</div>;
   if (!url) return <div className="bb-skeleton" aria-busy />;
   return (

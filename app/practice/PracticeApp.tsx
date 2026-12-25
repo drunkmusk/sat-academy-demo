@@ -1,8 +1,11 @@
 "use client";
+import { tr } from "../shared/ui-text";
+import { Burst } from "../shared/motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "../tests/tests.css";
 import "../qbank/qbank.css";
 import "./practice.css";
+import "./practice-student.css";
 import { API } from "../config";
 import KeyEditor from "../shared/KeyEditor";
 import { QReview } from "../shared/QContent";
@@ -11,21 +14,39 @@ import { Asset, useAssets } from "../shared/assets";
 import { Leaderboard } from "./Leaderboard";
 import { AccessDialog } from "../shared/AccessRequest";
 import { type Mod, type Results, type TestInfo, clock, hm } from "./types";
+import { copyFor, fmt, type Lang, LOCALE } from "../shell/student-copy";
 
 import BackLayer from "../shared/BackLayer";
 import { arrowNav, useDialog } from "../shared/useDialog";
 import AccessRequests from "../qbank/AccessRequests";
+import { StaffAttempts, StaffTests } from "./StaffTests";
+import ScoreView from "./ScoreView";
 const H = (t: string) => ({ Authorization: `Bearer ${t}` });
 const J = (t: string) => ({ ...H(t), "Content-Type": "application/json" });
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
-const when = (ms: number) => (ms ? new Date(ms).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "—");
+const when = (ms: number, loc?: string) =>
+  ms ? new Date(ms).toLocaleString(loc ?? [], { dateStyle: "medium", timeStyle: "short" }) : "—";
 type UserInfo = { id: number; name: string; roles: string[] };
 type View = { kind: "list" } | { kind: "exam"; id: number } | { kind: "results"; id: number; fresh?: boolean };
 type Tab = "tests" | "attempts" | "access";
-const PACKAGES = [
-  { no: 1, name: "Package 1", about: "Full-length practice tests." },
-  { no: 2, name: "Package 2", about: "Past exams, named by month and year." },
+const PACKAGES = [{ no: 1 }, { no: 2 }];
+/** An older backend does not send the package: those tests belong to Package 1. */
+const plr = (n: number, one: string, many: string) => (n === 1 ? one : fmt(many, { n }));
+const pkgOf = (t: TestInfo) => t.package ?? 1;
+type Flt = "all" | "progress" | "done" | "new" | "full" | "math";
+const FILTERS: [Flt, "fAll" | "fProgress" | "fDone" | "fNew" | "fFull" | "fMath"][] = [
+  ["all", "fAll"],
+  ["progress", "fProgress"],
+  ["done", "fDone"],
+  ["new", "fNew"],
+  ["full", "fFull"],
+  ["math", "fMath"],
 ];
+/** Full SAT / Math-only / Reading & Writing only, read from the sections the test's modules belong to. */
+const kindOf = (t: TestInfo): "full" | "math" | "rw" => {
+  const s = new Set(t.modules.map((m) => m.section));
+  return s.has("MATH") && s.size > 1 ? "full" : s.has("MATH") ? "math" : s.size === 1 ? "rw" : "full";
+};
 /** The part of the address after #/practice, so a refresh keeps the open tab or results page. */
 const fromHash = () => location.hash.replace(/^#\/?/, "").split("/").slice(1);
 
@@ -34,13 +55,18 @@ export default function Practice({
   user,
   auto,
   onAuto,
+  lang,
 }: {
   token: string;
   user: UserInfo;
   auto?: { id?: number; tab?: string } | null;
   onAuto?: () => void;
+  lang?: Lang;
 }) {
   const isStudent = user.roles.includes("STUDENT");
+  const copyLang: Lang = isStudent ? (lang ?? "EN") : "EN";
+  const L = copyFor(copyLang).pt;
+  const [flt, setFlt] = useState<Flt>("all");
   const [view, setView] = useState<View>(() => {
     const [page, id] = fromHash();
     return page === "results" && Number(id) ? { kind: "results", id: Number(id) } : { kind: "list" };
@@ -77,10 +103,10 @@ export default function Practice({
       setTests(await r.json());
       setError("");
     } catch {
-      setError("We couldn’t load the practice tests. Check your connection.");
+      setError(copyFor(copyLang).pt.loadFail);
       setTests([]);
     }
-  }, [token]);
+  }, [token, copyLang]);
   useEffect(() => {
     if (view.kind === "list") load();
   }, [load, view.kind]);
@@ -111,7 +137,7 @@ export default function Practice({
     if (!tests) return;
     const t = tests.find((x) => x.id === auto.id);
     if (t) {
-      pickPack(t.package);
+      pickPack(pkgOf(t));
       setDialog(t);
       onAuto?.();
     }
@@ -130,7 +156,7 @@ export default function Practice({
       setDialog(null);
       setView({ kind: "exam", id: d.id });
     } catch {
-      setError("Could not start the test. Please try again.");
+      setError(L.startFail);
     }
     setBusy(false);
   }
@@ -154,6 +180,7 @@ export default function Practice({
       <>
         <BackLayer onBack={() => setView({ kind: "list" })} />
         <ResultsView
+          lang={copyLang}
           fresh={view.fresh}
           token={token}
           isAdmin={user.roles.includes("ADMIN")}
@@ -163,18 +190,20 @@ export default function Practice({
       </>
     );
 
-  const shown = tests?.filter((t) => t.package === pack);
+  const inPack = tests?.filter((t) => pkgOf(t) === pack);
+  const shown = inPack?.filter((t) => {
+    if (flt === "all") return true;
+    const active = t.attempts.some((a) => a.status === "IN_PROGRESS"),
+      done = t.attempts.some((a) => a.status === "COMPLETED");
+    return flt === "progress" ? active : flt === "done" ? done : flt === "new" ? !active && !done : kindOf(t) === flt;
+  });
 
   return (
-    <div className="page tests-page">
+    <div className={`page tests-page${isStudent ? "" : " pt-staff"}`}>
       <div className="page-title">
         <div>
-          <h1>Practice Tests</h1>
-          <p>
-            {isStudent
-              ? "Full-length tests that feel like the real Digital SAT: official module timing, full screen, no hints until you finish."
-              : "Full-length tests for your students, and how they did."}
-          </p>
+          <h1>{L.title}</h1>
+          <p>{isStudent ? L.intro : "The tests your students can take, and how they did."}</p>
         </div>
       </div>
       {!isStudent && (
@@ -190,6 +219,7 @@ export default function Practice({
               key={k}
               role="tab"
               aria-selected={tab === k}
+              tabIndex={tab === k ? 0 : -1}
               className={tab === k ? "on" : ""}
               onClick={() => setTab(k)}
             >
@@ -202,32 +232,46 @@ export default function Practice({
         <div className="bb-banner-error" role="alert">
           {error}{" "}
           <button className="px-retry" onClick={load}>
-            Try again
+            {L.retry}
           </button>
         </div>
       )}
-      {tab === "access" && !isStudent ? (
-        <AccessRequests token={token} isAdmin={user.roles.includes("ADMIN")} onChanged={load} />
-      ) : tab === "attempts" && !isStudent ? (
-        <Attempts token={token} onOpen={(id) => setView({ kind: "results", id })} />
+      {!isStudent ? (
+        <div className="as">
+          {tab === "access" ? (
+            <AccessRequests token={token} isAdmin={user.roles.includes("ADMIN")} onChanged={load} />
+          ) : tab === "attempts" ? (
+            <StaffAttempts token={token} onOpen={(id) => setView({ kind: "results", id })} />
+          ) : error ? null : (
+            <StaffTests
+              tests={tests}
+              pack={pack}
+              onPack={pickPack}
+              kindOf={kindOf}
+              onStart={setDialog}
+              onContinue={(id) => setView({ kind: "exam", id })}
+              onResults={(id) => setView({ kind: "results", id })}
+            />
+          )}
+        </div>
       ) : (
         <>
           {!!tests?.length && (
-            <div className="qb-banks px-packs" role="group" aria-label="Test packages">
+            <div className="qb-banks px-packs" role="group" aria-label={L.pkgLabel}>
               {PACKAGES.map((p) => {
-                const inside = tests.filter((t) => t.package === p.no);
-                const completed = inside.filter((t) => t.attempts.some((a) => a.status === "COMPLETED")).length;
+                const inside = tests.filter((x) => pkgOf(x) === p.no);
+                const completed = inside.filter((x) => x.attempts.some((a) => a.status === "COMPLETED")).length;
                 return (
                   <div className={`qb-bank${pack === p.no ? " on" : ""}`} key={p.no}>
                     <button className="qb-bank-main" aria-pressed={pack === p.no} onClick={() => pickPack(p.no)}>
                       <span className="qb-bank-top">
-                        <b>{p.name}</b>
+                        <b>{fmt(L.pkgName, { n: p.no })}</b>
                         {pack === p.no && <i aria-hidden="true">✓</i>}
                       </span>
-                      <small>{p.about}</small>
+                      <small>{p.no === 1 ? L.pkg1 : L.pkg2}</small>
                       <span className="qb-bank-stat">
-                        <strong>{inside.length}</strong> test{inside.length === 1 ? "" : "s"}
-                        {isStudent && completed > 0 && ` · ${completed} completed`}
+                        <strong>{inside.length === 1 ? L.testOne : fmt(L.testsN, { n: inside.length })}</strong>
+                        {completed > 0 && ` · ${fmt(L.doneN, { n: completed })}`}
                       </span>
                     </button>
                   </div>
@@ -235,65 +279,102 @@ export default function Practice({
               })}
             </div>
           )}
+          {!!tests?.length && (
+            <div className="px-filter" role="group" aria-label={L.showLabel}>
+              {FILTERS.map(([k, label]) => (
+                <button key={k} className="px-chip" aria-pressed={flt === k} onClick={() => setFlt(k)}>
+                  {L[label]}
+                </button>
+              ))}
+            </div>
+          )}
+          {tests === null && !error && (
+            <div className="px-skel" role="status" aria-busy="true" aria-label={L.loading}>
+              <i />
+              <i />
+            </div>
+          )}
           <div className="px-list">
             {shown?.map((t) => {
               const active = t.attempts.find((a) => a.status === "IN_PROGRESS"),
                 done = t.attempts.filter((a) => a.status === "COMPLETED");
               const sections = [...new Set(t.modules.map((m) => m.sectionName))];
+              const kind = kindOf(t);
               // no approval for a new attempt; an unfinished one can still be continued
-              const locked = isStudent && !!t.access && t.access !== "APPROVED";
+              const locked = !!t.access && t.access !== "APPROVED";
+              const state = active ? "progress" : done.length ? "done" : "new";
               return (
-                <article className="px-card" key={t.id}>
+                <article className={`px-card is-${state}`} key={t.id}>
                   <div>
-                    <span className="ts-kicker">FULL-LENGTH PRACTICE TEST</span>
+                    <div className="px-tags">
+                      <span className={`px-kind k-${kind}`}>
+                        {kind === "full" ? L.kindFull : kind === "math" ? L.kindMath : L.kindRW}
+                      </span>
+                      <span className={`px-state s-${state}`}>
+                        {active
+                          ? L.stProgress
+                          : done.length > 1
+                            ? fmt(L.stDoneN, { n: done.length })
+                            : done.length
+                              ? L.stDone
+                              : L.stNew}
+                      </span>
+                    </div>
                     <h2>{t.name}</h2>
-                    <p>{t.description}</p>
+                    <p>{tr(t.description)}</p>
                     <ul className="px-meta">
                       <li>{sections.join(" + ")}</li>
-                      <li>{t.modules.length} modules</li>
-                      <li>{t.questionCount} questions</li>
-                      <li>{hm(t.totalSeconds)} timed</li>
+                      <li>{plr(t.modules.length, L.moduleOne, L.modulesN)}</li>
+                      <li>{plr(t.questionCount, L.questionOne, L.questionsN)}</li>
+                      <li>{fmt(L.timedFor, { t: hm(t.totalSeconds) })}</li>
                     </ul>
                     {done.length > 0 && (
                       <div className="px-past">
-                        <small>Past attempts</small>
+                        <small>{L.past}</small>
                         {done.slice(0, 3).map((a) => (
                           <button key={a.id} onClick={() => setView({ kind: "results", id: a.id })}>
                             <span>
-                              {when(a.finishedAt || a.startedAt)} · {a.mode === "TIMED" ? "Timed" : "Untimed"}
+                              {when(a.finishedAt || a.startedAt, isStudent ? LOCALE[copyLang] : undefined)} ·{" "}
+                              {a.mode === "TIMED" ? L.timedM : L.untimedM}
                             </span>
-                            <b>View results →</b>
+                            <b>{L.viewResults}</b>
                           </button>
                         ))}
                       </div>
                     )}
                   </div>
                   <div className="px-side">
-                    {active && !locked && <div className="px-note">You have a test in progress.</div>}
+                    {active && !locked && <div className="px-note">{L.contHelp}</div>}
                     {active ? (
                       <button className="tp-open" onClick={() => setView({ kind: "exam", id: active.id })}>
-                        Continue test
+                        {L.cont}
                       </button>
                     ) : null}
-                    {active && locked && (
-                      <p className="px-hint">You can finish this attempt. A new one needs approval.</p>
-                    )}
+                    {active && locked && <p className="px-hint">{L.canFinish}</p>}
                     {locked ? (
                       <button className={active ? "secondary" : "tp-open"} onClick={() => setAsk(t)}>
                         {!active && <span aria-hidden="true">🔒</span>}
-                        {t.access === "PENDING" ? "Request sent" : "Ask for access"}
+                        {t.access === "PENDING" ? L.sent : L.ask}
                       </button>
                     ) : (
                       <button className={active ? "secondary" : "tp-open"} onClick={() => setDialog(t)}>
-                        {active ? "Start a new attempt" : done.length ? "Take it again" : "Start test"}
+                        {active ? L.startNew : done.length ? L.again : L.start}
                       </button>
                     )}
                   </div>
                 </article>
               );
             })}
-            {tests && !tests.length && !error && <div className="empty">No practice tests are available yet.</div>}
-            {!!tests?.length && !shown?.length && <div className="empty">No tests in this package yet.</div>}
+            {tests && !tests.length && !error && <div className="empty">{L.empty}</div>}
+            {!!tests?.length && !inPack?.length && <div className="empty">{L.emptyPack}</div>}
+            {!!inPack?.length && !shown?.length && (
+              <div className="empty">
+                {L.emptyFilter}{" "}
+                <button className="px-retry" onClick={() => setFlt("all")}>
+                  {L.clearFilter}
+                </button>
+              </div>
+            )}
           </div>
         </>
       )}
@@ -310,6 +391,7 @@ export default function Practice({
       )}
       {dialog && (
         <StartDialog
+          L={L}
           test={dialog}
           busy={busy}
           error={error}
@@ -323,6 +405,7 @@ export default function Practice({
 }
 
 function StartDialog({
+  L,
   test,
   busy,
   error,
@@ -330,6 +413,7 @@ function StartDialog({
   onClose,
   onStart,
 }: {
+  L: ReturnType<typeof copyFor>["pt"];
   test: TestInfo;
   busy: boolean;
   error: string;
@@ -363,23 +447,27 @@ function StartDialog({
     });
   const [armed, setArmed] = useState(false);
   const box = useDialog<HTMLElement>(true, onClose);
+  const kind = kindOf(test);
   return (
     <div className="modal-back px-dialog" onClick={onClose}>
       <section
         className="editor"
         role="dialog"
         aria-modal="true"
-        aria-label={`Start ${test.name}`}
+        aria-label={fmt(L.dTitle, { name: test.name })}
         tabIndex={-1}
         ref={box}
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="modal-x" onClick={onClose} aria-label="Close">
+        <button className="modal-x" onClick={onClose} aria-label={L.dClose}>
           ×
         </button>
+        <span className={`px-kind k-${kind}`}>
+          {kind === "full" ? L.kindFull : kind === "math" ? L.kindMath : L.kindRW}
+        </span>
         <h2>{test.name}</h2>
-        <p>Choose what to take and how you want to take it.</p>
-        <h3>Sections and modules</h3>
+        <p>{L.dIntro}</p>
+        <h3>{L.dSections}</h3>
         {groups.map(([name, mods]) => {
           const all = mods.every((m) => picked.has(m.id)),
             some = mods.some((m) => picked.has(m.id));
@@ -396,43 +484,57 @@ function StartDialog({
                 />{" "}
                 {name}
                 <small style={{ marginLeft: "auto", color: "var(--muted)", fontWeight: 500 }}>
-                  {mods.length} modules
+                  {plr(mods.length, L.moduleOne, L.modulesN)}
                 </small>
               </label>
               {mods.map((m) => (
                 <label className="px-mod" key={m.id}>
                   <input type="checkbox" checked={picked.has(m.id)} onChange={() => toggle(m.id)} /> {m.name}
                   <small>
-                    {m.questionCount} questions · {Math.round(m.durationSeconds / 60)} min
+                    {plr(m.questionCount, L.questionOne, L.questionsN)} ·{" "}
+                    {fmt(L.dMin, { m: Math.round(m.durationSeconds / 60) })}
                   </small>
                 </label>
               ))}
             </div>
           );
         })}
-        <h3>Timer</h3>
-        <div className="px-seg" role="group" aria-label="Timer">
-          <button className={mode === "TIMED" ? "on" : ""} onClick={() => setMode("TIMED")}>
-            Timed
+        <h3>{L.dTimer}</h3>
+        <div className="px-seg" role="group" aria-label={L.dTimer}>
+          <button
+            className={mode === "TIMED" ? "on" : ""}
+            aria-pressed={mode === "TIMED"}
+            onClick={() => setMode("TIMED")}
+          >
+            {L.timedM}
           </button>
-          <button className={mode === "UNTIMED" ? "on" : ""} onClick={() => setMode("UNTIMED")}>
-            Untimed
+          <button
+            className={mode === "UNTIMED" ? "on" : ""}
+            aria-pressed={mode === "UNTIMED"}
+            onClick={() => setMode("UNTIMED")}
+          >
+            {L.untimedM}
           </button>
         </div>
-        <small style={{ display: "block", marginTop: 8, color: "var(--muted)", lineHeight: 1.5 }}>
-          {mode === "TIMED"
-            ? "Official time limits. Each module submits itself when the clock reaches zero."
-            : "No time limit. Your time is still recorded."}
-        </small>
-        <div className="px-sum">
-          {chosen.length} module{chosen.length === 1 ? "" : "s"} · {qn} questions ·{" "}
-          {mode === "TIMED" ? hm(secs) : "no time limit"}
+        <small className="px-help">{mode === "TIMED" ? L.dTimedHelp : L.dUntimedHelp}</small>
+        <div className="px-expect">
+          <b>{L.dExpectTitle}</b>
+          <ul>
+            <li>{L.dE1}</li>
+            <li>{L.dE2}</li>
+            <li>{L.dE3}</li>
+          </ul>
         </div>
-        {hasActive && (
-          <div className="px-note" style={{ marginBottom: 12 }}>
-            Starting a new attempt closes your unfinished one.
-          </div>
-        )}
+        <div className="px-sum" aria-live="polite">
+          {chosen.length
+            ? fmt(L.dSummary, {
+                mods: plr(chosen.length, L.moduleOne, L.modulesN),
+                qs: plr(qn, L.questionOne, L.questionsN),
+                time: mode === "TIMED" ? hm(secs) : L.dNoLimit,
+              })
+            : L.dPickOne}
+        </div>
+        {hasActive && <div className="px-note px-note-dlg">{L.dActive}</div>}
         {error && (
           <div className="bb-banner-error" role="alert">
             {error}
@@ -450,105 +552,10 @@ function StartDialog({
             );
           }}
         >
-          {busy ? "Starting…" : armed ? "Close unfinished attempt and start" : "Start"}
+          {busy ? L.dStarting : armed ? L.dArmed : L.dStart}
         </button>
       </section>
     </div>
-  );
-}
-
-function Attempts({ token, onOpen }: { token: string; onOpen: (id: number) => void }) {
-  const [rows, setRows] = useState<any[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  const load = useCallback(() => {
-    setFailed(false);
-    setRows(null);
-    fetch(`${API}/pt/attempts`, { headers: H(token) })
-      .then((r) => {
-        if (!r.ok) throw new Error();
-        return r.json();
-      })
-      .then(setRows)
-      .catch(() => setFailed(true));
-  }, [token]);
-  useEffect(load, [load]);
-  return (
-    <section className="panel tp-results">
-      <div className="panel-head">
-        <div>
-          <h2>Student attempts</h2>
-          <p>Every practice test your students started</p>
-        </div>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Student</th>
-            <th>Test</th>
-            <th>Mode</th>
-            <th>Status</th>
-            <th>Score</th>
-            <th>Started</th>
-            <th>
-              <span className="px-sr">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {failed ? (
-            <tr>
-              <td colSpan={7} className="tp-empty" role="alert">
-                Couldn’t load attempts.{" "}
-                <button className="px-retry" onClick={load}>
-                  Try again
-                </button>
-              </td>
-            </tr>
-          ) : rows === null ? (
-            <tr>
-              <td colSpan={7} className="tp-empty">
-                Loading…
-              </td>
-            </tr>
-          ) : (
-            rows.map((r) => {
-              const c = r.modules.reduce((a: number, m: any) => a + m.correct, 0),
-                t = r.modules.reduce((a: number, m: any) => a + m.total, 0);
-              return (
-                <tr key={r.id}>
-                  <td>
-                    <b>{r.student}</b>
-                  </td>
-                  <td>{r.test}</td>
-                  <td>{r.mode === "TIMED" ? "Timed" : "Untimed"}</td>
-                  <td>
-                    <span className={`tp-pill ${r.status === "COMPLETED" ? "completed" : "in_progress"}`}>
-                      {r.status === "COMPLETED" ? "Completed" : r.status === "ABANDONED" ? "Closed" : "In progress"}
-                    </span>
-                  </td>
-                  <td>{r.status === "COMPLETED" && t ? `${c} / ${t} (${pct(c, t)}%)` : "—"}</td>
-                  <td>{when(r.startedAt)}</td>
-                  <td>
-                    {r.status === "COMPLETED" && (
-                      <button className="secondary" onClick={() => onOpen(r.id)}>
-                        Results
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              );
-            })
-          )}
-          {rows && !rows.length && (
-            <tr>
-              <td colSpan={7} className="tp-empty">
-                No attempts yet.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </section>
   );
 }
 
@@ -560,7 +567,8 @@ export function ResultsView({
   onBack,
   trial = false,
   after,
-  backLabel = "← Practice Tests",
+  backLabel,
+  lang,
 }: {
   token: string;
   isAdmin?: boolean;
@@ -572,7 +580,10 @@ export function ResultsView({
   /** Shown right under the score (the website uses it for the sign-up message). */
   after?: React.ReactNode;
   backLabel?: string;
+  lang?: Lang;
 }) {
+  const L = copyFor(lang ?? "EN").pt;
+  const [qf, setQf] = useState<"all" | "wrong" | "blank" | "marked">("all");
   const [res, setRes] = useState<Results | null>(null),
     [wrongOnly, setWrongOnly] = useState(false),
     [err, setErr] = useState(""),
@@ -588,21 +599,23 @@ export function ResultsView({
         return r.json();
       })
       .then(setRes)
-      .catch(() => setErr("Could not load these results."));
-  }, [id, token, reload]);
+      .catch(() => setErr(L.resFail));
+  }, [id, token, reload]); // eslint-disable-line react-hooks/exhaustive-deps
   if (err)
     return (
       <div className="page">
         <div className="bb-banner-error">{err}</div>
         <button className="primary" onClick={onBack}>
-          Back
+          {L.backBtn}
         </button>
       </div>
     );
   if (!res)
     return (
       <div className="page">
-        <div className="empty">Loading results…</div>
+        <div className="empty px-resload" role="status">
+          {L.resLoading}
+        </div>
       </div>
     );
   const c = res.modules.reduce((a, m) => a + m.correct, 0),
@@ -610,9 +623,31 @@ export function ResultsView({
     ans = res.modules.reduce((a, m) => a + m.answered, 0);
   const secs = res.modules.reduce((a, m) => a + (m.seconds ?? 0), 0);
   const sections = [...new Set(res.modules.map((m) => m.sectionName))];
+  const keep = (q: NonNullable<Results["modules"][number]["questions"]>[number]) =>
+    trial
+      ? !wrongOnly || !q.correct
+      : qf === "all" ||
+        (qf === "wrong" && !q.correct && !!q.yourAnswer) ||
+        (qf === "blank" && !q.yourAnswer) ||
+        (qf === "marked" && q.marked);
+  const allQ = res.modules.flatMap((m) => m.questions ?? []);
+  const nWrong = allQ.filter((q) => !q.correct && q.yourAnswer).length,
+    nBlank = allQ.filter((q) => !q.yourAnswer).length,
+    nMarked = allQ.filter((q) => q.marked).length;
+  const bySkill = [
+    ...allQ
+      .reduce((m, q) => {
+        if (!q.skill) return m;
+        const r = m.get(q.skill) ?? { skill: q.skill, c: 0, t: 0 };
+        r.t += 1;
+        if (q.correct) r.c += 1;
+        return m.set(q.skill, r);
+      }, new Map<string, { skill: string; c: number; t: number }>())
+      .values(),
+  ].sort((a, b) => a.c / a.t - b.c / b.t || b.t - a.t);
   const expList = res.modules.flatMap((m) =>
       (m.questions ?? [])
-        .filter((q) => q.hasExplanation && (!wrongOnly || !q.correct))
+        .filter((q) => q.hasExplanation && keep(q))
         .map((q) => ({ id: q.questionId, n: q.ordinal, mod: m.name, mine: q.yourAnswer, key: q.correctAnswer })),
     ),
     expIdx = exp ? expList.findIndex((e) => e.id === exp.id) : -1;
@@ -623,69 +658,64 @@ export function ResultsView({
   return (
     <div className="page tests-page px-res">
       <button className="back" onClick={onBack}>
-        {backLabel}
+        {backLabel ?? L.back}
       </button>
       <div className="page-title">
         <div>
           <h1>{res.testName}</h1>
           <p>
-            {res.student} · {res.mode === "TIMED" ? "Timed" : "Untimed"} · {when(res.finishedAt || res.startedAt)}
+            {res.student} · {res.mode === "TIMED" ? L.timedM : L.untimedM} ·{" "}
+            {when(res.finishedAt || res.startedAt, lang && LOCALE[lang])}
           </p>
         </div>
       </div>
-      {res.scores && res.scores.sections.length > 0 && (
-        <section className={`px-score${fresh ? " fresh" : ""}`} aria-label="Estimated score">
+      {res.scores && res.scores.sections.length > 0 && res.scores.eligible === false && (
+        <section className={`px-score raw-only${fresh ? " fresh" : ""}`} aria-label={L.ineligibleTitle}>
           <div className="px-score-main">
-            <small>{res.scores.total ? "ESTIMATED SAT SCORE" : "ESTIMATED SECTION SCORE"}</small>
-            <strong>{res.scores.total ?? res.scores.sections[0].scaled}</strong>
-            <span>{res.scores.total ? "out of 1600" : "out of 800"}</span>
+            <small>{L.ineligibleTitle}</small>
+            <strong>
+              {c} / {t}
+            </strong>
+            <span>{fmt(L.rawPct, { p: pct(c, t) })}</span>
+            <p className="px-score-raw">
+              {L.ineligibleBody}
+              {res.scores.reason ? ` ${res.scores.reason}` : ""}
+            </p>
           </div>
-          <div className="px-score-secs">
-            {res.scores.sections.map((s) => (
-              <div key={s.section}>
-                <small>{s.sectionName.toUpperCase()}</small>
-                <b>{s.scaled}</b>
-                <span>
-                  {s.correct} of {s.total} correct · out of 800
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="px-score-note">
-            An estimate: the College Board does not publish its scoring formula (real scores also depend on which Module
-            2 you get and on each question’s difficulty). Expect the real test to differ by about ±40 points per
-            section.
-          </p>
         </section>
+      )}
+      {res.scores && res.scores.eligible !== false && (
+        <div className="mo-burstbox">
+          {fresh && <Burst />}
+          <ScoreView scores={res.scores} token={token} lang={lang} fresh={fresh} />
+        </div>
       )}
       {after}
       <div className="report-stats">
         <article>
-          <small>RAW SCORE</small>
+          <small>{L.rawTitle}</small>
           <strong>
             {c} / {t}
           </strong>
-          <p>{pct(c, t)}% correct</p>
+          <p>{fmt(L.rawPct, { p: pct(c, t) })}</p>
         </article>
         <article>
-          <small>ANSWERED</small>
+          <small>{L.answered}</small>
           <strong>
             {ans} / {t}
           </strong>
-          <p>{t - ans} left blank</p>
+          <p>{fmt(L.blankN, { n: t - ans })}</p>
         </article>
         <article>
-          <small>TIME</small>
+          <small>{L.time}</small>
           <strong>{secs ? clock(secs) : "—"}</strong>
-          <p>
-            across {res.modules.length} module{res.modules.length === 1 ? "" : "s"}
-          </p>
+          <p>{res.modules.length === 1 ? L.acrossOne : fmt(L.acrossN, { n: res.modules.length })}</p>
         </article>
       </div>
       {sections.length > 1 && (
         <section className="panel">
-          <h2>By section</h2>
-          <p>Number of correct answers in each section.</p>
+          <h2>{L.bySection}</h2>
+          <p>{L.bySectionSub}</p>
           {sections.map((s) => {
             const ms = res.modules.filter((m) => m.sectionName === s),
               cc = ms.reduce((a, m) => a + m.correct, 0),
@@ -704,63 +734,107 @@ export function ResultsView({
           })}
         </section>
       )}
-      {!trial && <Leaderboard token={token} testId={res.testId} title="Leaderboard" />}
+      {!trial && (
+        <section className="panel px-mistakes">
+          <h2>{L.mistakeTitle}</h2>
+          {nWrong + nBlank === 0 ? (
+            <p>{L.mistakeNone}</p>
+          ) : (
+            <>
+              <p>{fmt(L.mistakeLine, { w: nWrong, b: nBlank, m: nMarked })}</p>
+              <p>{L.mistakeHint}</p>
+            </>
+          )}
+        </section>
+      )}
+      {!trial && bySkill.length > 0 && (
+        <section className="panel">
+          <h2>{L.bySkill}</h2>
+          <p>{L.bySkillSub}</p>
+          {bySkill.map((k) => (
+            <div className="bb-domain px-skill" key={k.skill}>
+              <span>{k.skill}</span>
+              <div className="tp-bar">
+                <i style={{ width: `${pct(k.c, k.t)}%` }} />
+              </div>
+              <b>{fmt(L.skillCount, { c: k.c, t: k.t })}</b>
+            </div>
+          ))}
+        </section>
+      )}
+      {!trial && <Leaderboard token={token} testId={res.testId} title={L.leaderboard} />}
       <section className="panel">
         <div
           className="panel-head"
           style={{ padding: 0, display: "flex", justifyContent: "space-between", alignItems: "center" }}
         >
           <div>
-            <h2>Questions</h2>
-            <p>Your answers compared with the key</p>
+            <h2>{L.questions}</h2>
+            <p>{L.questionsSub}</p>
           </div>
-          <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
-            <input type="checkbox" checked={wrongOnly} onChange={(e) => setWrongOnly(e.target.checked)} /> Only mistakes
-            and blanks
-          </label>
+          {trial ? (
+            <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 14 }}>
+              <input type="checkbox" checked={wrongOnly} onChange={(e) => setWrongOnly(e.target.checked)} />{" "}
+              {tr("Only mistakes and blanks")}
+            </label>
+          ) : (
+            <div className="px-filter" role="group" aria-label={L.questions}>
+              {(
+                [
+                  ["all", L.qAll],
+                  ["wrong", `${L.qWrong} · ${nWrong}`],
+                  ["blank", `${L.qBlank} · ${nBlank}`],
+                  ["marked", `${L.qMarked} · ${nMarked}`],
+                ] as const
+              ).map(([k, label]) => (
+                <button key={k} className="px-chip" aria-pressed={qf === k} onClick={() => setQf(k)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
       {res.modules.map((m) => (
         <section className="panel" key={m.moduleId}>
           <h2>{m.name}</h2>
           <p>
-            {m.correct} of {m.total} correct{m.seconds ? ` · ${clock(m.seconds)}` : ""}
-            {m.submitted ? "" : " · not submitted"}
+            {fmt(L.mCorrect, { c: m.correct, t: m.total })}
+            {m.seconds ? ` · ${clock(m.seconds)}` : ""}
+            {m.submitted ? "" : ` · ${L.notSubmitted}`}
           </p>
           <div className="px-qrows">
-            {m.questions
-              ?.filter((q) => !wrongOnly || !q.correct)
-              .map((q) => (
-                <div
-                  key={q.questionId}
-                  className={`px-qrow ${q.correct ? "ok" : q.yourAnswer ? "bad" : "skip"}${isAdmin ? " adm" : ""}`}
-                >
-                  <b>{q.ordinal}</b>
-                  <span>{q.skill || "—"}</span>
-                  <span>
-                    <small>You</small> {q.yourAnswer || "—"}
-                  </span>
-                  <span>
-                    <small>Key</small> <strong className="px-key">{q.correctAnswer}</strong>
-                  </span>
-                  <span className={q.correct ? "px-yes" : "px-no"}>
-                    {q.correct ? "Correct" : q.yourAnswer ? "Incorrect" : "Blank"}
-                    {q.marked ? " ⚑" : ""}
-                  </span>
-                  <span className="px-acts">
-                    {q.hasExplanation && (
-                      <button className="px-exp" onClick={() => setExp({ id: q.questionId, n: q.ordinal })}>
-                        Explanation
-                      </button>
-                    )}
-                    {isAdmin && (
-                      <button className="px-exp" onClick={() => setKeyFor({ id: q.questionId, n: q.ordinal })}>
-                        ✎ Key
-                      </button>
-                    )}
-                  </span>
-                </div>
-              ))}
+            {m.questions?.filter(keep).map((q) => (
+              <div
+                key={q.questionId}
+                className={`px-qrow ${q.correct ? "ok" : q.yourAnswer ? "bad" : "skip"}${isAdmin ? " adm" : ""}`}
+              >
+                <b>{q.ordinal}</b>
+                <span>{q.skill || "—"}</span>
+                <span>
+                  <small>{L.you}</small> {q.yourAnswer || "—"}
+                </span>
+                <span>
+                  <small>{L.key}</small> <strong className="px-key">{q.correctAnswer}</strong>
+                </span>
+                <span className={q.correct ? "px-yes" : "px-no"}>
+                  {q.correct ? L.correct : q.yourAnswer ? L.incorrect : L.blank}
+                  {q.marked ? " ⚑" : ""}
+                </span>
+                <span className="px-acts">
+                  {q.hasExplanation && (
+                    <button className="px-exp" onClick={() => setExp({ id: q.questionId, n: q.ordinal })}>
+                      {L.explanation}
+                    </button>
+                  )}
+                  {isAdmin && (
+                    <button className="px-exp" onClick={() => setKeyFor({ id: q.questionId, n: q.ordinal })}>
+                      ✎ Key
+                    </button>
+                  )}
+                </span>
+              </div>
+            ))}
           </div>
         </section>
       ))}
@@ -781,32 +855,30 @@ export function ResultsView({
           <aside
             role="dialog"
             aria-modal="true"
-            aria-label={`Explanation for question ${exp.n}`}
+            aria-label={tr("Explanation for question {n}", { n: exp.n })}
             tabIndex={-1}
             ref={panel}
             onClick={(e) => e.stopPropagation()}
           >
             <header>
               <h3>
-                Question {exp.n}
+                {tr("Question {n}", { n: exp.n })}
                 <small className="px-exp-mod">{expList[expIdx]?.mod}</small>
               </h3>
               <div className="px-exp-nav">
-                <button disabled={expIdx <= 0} onClick={() => go(-1)} aria-label="Previous explanation">
-                  ← Previous
+                <button disabled={expIdx <= 0} onClick={() => go(-1)} aria-label={tr("Previous explanation")}>
+                  {tr("← Previous")}
                 </button>
-                <span>
-                  {expIdx + 1} of {expList.length}
-                </span>
+                <span>{tr("{a} of {b}", { a: expIdx + 1, b: expList.length })}</span>
                 <button
                   disabled={expIdx < 0 || expIdx >= expList.length - 1}
                   onClick={() => go(1)}
-                  aria-label="Next explanation"
+                  aria-label={tr("Next explanation")}
                 >
-                  Next →
+                  {tr("Next →")}
                 </button>
               </div>
-              <button onClick={() => setExp(null)} aria-label="Close">
+              <button onClick={() => setExp(null)} aria-label={tr("Close")}>
                 ×
               </button>
             </header>
@@ -817,9 +889,9 @@ export function ResultsView({
               correctAnswer={expList[expIdx]?.key}
               fallback={
                 <>
-                  <Asset path={`/api/tests/questions/${exp.id}/asset/problem`} get={get} alt="Question" />
-                  <h4>Explanation</h4>
-                  <Asset path={`/api/tests/questions/${exp.id}/asset/explanation`} get={get} alt="Explanation" />
+                  <Asset path={`/api/tests/questions/${exp.id}/asset/problem`} get={get} alt={tr("Question")} />
+                  <h4>{tr("Explanation")}</h4>
+                  <Asset path={`/api/tests/questions/${exp.id}/asset/explanation`} get={get} alt={tr("Explanation")} />
                 </>
               }
             />

@@ -1,36 +1,51 @@
 "use client";
 // Every stylesheet is imported here, in this order, so that loading screens later cannot change which rule wins.
-// app-glass.css stays last: it layers the Charcoal Glass look over the shell and page styles above.
 import "./account/account.css";
+import "./staff/assess.css";
 import "./tests/tests.css";
 import "./qbank/qbank.css";
 import "./shared/qcontent.css";
+import "./qbank/qbank-student.css";
 import "./practice/practice.css";
+import "./practice/practice-student.css";
 import "./practice/leaderboard.css";
+import "./practice/score-view.css";
 import "./books/books.css";
+import "./shared/learning-student.css";
+import "./staff/resources.css";
 import "./recordings/recordings.css";
 import "./landing/landing.css";
 import "./fonts.css";
 import "./tokens.css";
 import "./landing/home.css";
+import "./motion.css";
 import "./auth/login.css";
+import "./shell/glass.css";
+import "./shell/student.css";
+import "./shared/student-extras.css";
+import "./staff/staff.css";
+import "./attendance/payments.css";
+import "./account/account-staff.css";
+import "./people/people.css";
 import "./messages/chat.css";
-import "./shared/calendar.css";
+import "./messages/chat-staff.css";
 import "./assignments/assignments.css";
+import "./shared/calendar.css";
 import "./finance/finance.css";
 import "./overview/overview.css";
 import "./attendance/attendance.css";
-import "./home/home.css";
+import "./home/dashboard.css";
+import "./shared/ui.css";
 import "./shell/shell.css";
 import "./app-glass.css";
+import { setUiLang } from "./shared/ui-text";
 import { resetSessionKey } from "./shared/http";
-import { Fragment, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { API } from "./config";
 import Landing from "./landing/Landing";
 import Login from "./auth/Login";
 import screen from "./shared/screen";
-import Logo from "./brand/Logo";
-import ProfileMenu from "./shell/ProfileMenu";
+import { langOf } from "./shell/student-copy";
 import InstallHint from "./shell/InstallHint";
 import { ChatToasts, chatState, openRoomEvent, useChatAlerts } from "./messages/alerts";
 import { api, type Person } from "./account/lib";
@@ -41,6 +56,8 @@ const QBank = screen(() => import("./qbank/QBankApp"));
 const Practice = screen(() => import("./practice/PracticeApp"));
 const Books = screen(() => import("./books/BooksApp"));
 const Recordings = screen(() => import("./recordings/RecordingsApp"));
+const StudentShell = screen(() => import("./shell/StudentShell"));
+const StaffShell = screen(() => import("./staff/StaffShell"));
 const AccountPage = screen(() => import("./account/AccountPage"));
 const People = screen(() => import("./people/PeopleApp"));
 const Chat = screen(() => import("./messages/Chat"));
@@ -49,7 +66,7 @@ const FinancePage = screen(() => import("./finance/Finance"));
 const OverviewPage = screen(() => import("./overview/Overview"));
 const AttendancePage = screen(() => import("./attendance/Attendance"));
 const CompleteProfile = screen(() => import("./account/CompleteProfile"));
-const StudentHome = screen(() => import("./home/Home").then((m) => ({ default: m.StudentHome })));
+const StudentDashboard = screen(() => import("./home/StudentDashboard").then((m) => ({ default: m.StudentDashboard })));
 type User = {
   id: number;
   name: string;
@@ -216,7 +233,6 @@ export default function Home() {
     [token, setToken] = useState(""),
     [data, setData] = useState<Boot | null>(null),
     [view, setView] = useState<View>("home"),
-    [notices, setNotices] = useState(false),
     [deep, setDeep] = useState<{
       view: string;
       id?: number;
@@ -252,8 +268,8 @@ export default function Home() {
       setMeInfo(null);
       setPublicPage(false);
       setSessionMsg(
-        /another device/i.test(why)
-          ? why + " Log in again to continue here."
+        /another device|այլ սարքում|другом устройстве/i.test(why) // the message arrives in the page's language
+          ? "You were signed out because your account was opened on another device. Log in again to continue here."
           : "Your session ended. Please log in again.",
       );
     };
@@ -380,13 +396,25 @@ export default function Home() {
       });
     return () => clearTimeout(giveUp);
   }, []);
+  // The reload splash (see shell/student.css) hides the public page while a signed-in reload is being checked. Lift it as soon as
+  // the check is over, whichever page then shows.
+  useEffect(() => {
+    if (!publicPage || !checking) document.documentElement.removeAttribute("data-resume");
+  }, [publicPage, checking]);
   function goHome() {
     setPublicPage(true);
-    setNotices(false);
   }
+  if (publicPage) setUiLang(lang);
+  else if (data) setUiLang(data.user.roles.includes("STUDENT") ? langOf(data.user.language) : "EN");
   if (publicPage)
     return (
       <>
+        {/* Runs while the page is parsed, before first paint: an address like /#/home means a signed-in reload, so the public page stays hidden until the session check ends. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(location.hash.indexOf("#/")===0)document.documentElement.setAttribute("data-resume","1")`,
+          }}
+        />
         <Landing
           checking={checking}
           lang={lang}
@@ -418,12 +446,6 @@ export default function Home() {
         }}
       />
     );
-  const badge = (v: string) =>
-    v === "inbox" && unread > 0 ? (
-      <b className="nav-badge" aria-label={`${unread} unread`}>
-        {unread > 9 ? "9+" : unread}
-      </b>
-    ) : null;
   const nav: [View, string][] = [
     ["home", "Home"],
     ["qbank", "Question Bank"],
@@ -482,26 +504,8 @@ export default function Home() {
     setDeep(arg ? { view: v, ...arg } : null);
   };
   goToRef.current = goTo;
-  const icons: any = {
-    finance: "◐",
-    people: "☺",
-    inbox: "✉",
-    home: "⌂",
-    overview: "▦",
-    students: "◉",
-    groups: "◎",
-    files: "⌁",
-    messages: "✦",
-    attendance: "✓",
-    assignments: "▱",
-    qbank: "◇",
-    practice: "◔",
-    books: "▤",
-    recordings: "▶",
-  };
   // Where a notification takes you. Submissions go to Assignments, access requests to the Question Bank, everything else about a student to People.
   function openNotification(n: Notification) {
-    setNotices(false);
     if (n.type === "ACCESS") goTo("qbank", { tab: data?.user.roles.includes("STUDENT") ? "practice" : "requests" });
     else if (n.type === "SUBMISSION") goTo("assignments");
     else if (n.targetId) goTo("people", { id: Number(n.targetId) });
@@ -511,15 +515,22 @@ export default function Home() {
       <Suspense fallback={<div className="empty">Loading…</div>}>
         {view === "home" &&
           (studentOnly ? (
-            <StudentHome token={token} name={data.user.name} go={goTo} testsOnly={data.testsOnly} />
+            <StudentDashboard
+              token={token}
+              name={data.user.name}
+              go={goTo}
+              testsOnly={data.testsOnly}
+              lang={langOf(data.user.language)}
+            />
           ) : (
-            <OverviewPage token={token} user={data.user} go={goTo} />
+            <OverviewPage token={token} user={data.user} go={goTo} can={(v) => !unavailable(v)} />
           ))}
         {view === "account" && (
           <AccountPage
             token={token}
             go={goTo}
             testsOnly={data.testsOnly}
+            lang={studentOnly ? langOf(data.user.language) : undefined}
             onChanged={() => {
               load();
               refreshMe();
@@ -527,13 +538,20 @@ export default function Home() {
           />
         )}
         {view === "people" && !studentOnly && (
-          <People token={token} user={data.user} go={goTo} openReq={deep?.view === "people" ? deep : null} />
+          <People
+            token={token}
+            user={data.user}
+            go={goTo}
+            openReq={deep?.view === "people" ? deep : null}
+            can={(v) => !unavailable(v)}
+          />
         )}
         {view === "inbox" && (
           <Chat
             token={token}
             user={data.user}
             withId={deep?.view === "inbox" ? deep.id : undefined}
+            lang={studentOnly ? langOf(data.user.language) : undefined}
             onRead={refreshUnread}
             onOpenBook={(id: number) => goTo("books", { id })}
             onOpenTest={(id: number) => goTo("practice", { id })}
@@ -552,7 +570,13 @@ export default function Home() {
           <FinancePage token={token} user={data.user} go={goTo} auto={deep?.view === "finance" ? deep : null} />
         )}{" "}
         {view === "assignments" && (
-          <HomeworkApp token={token} user={data.user} go={goTo} auto={deep?.view === "assignments" ? deep : null} />
+          <HomeworkApp
+            token={token}
+            user={data.user}
+            go={goTo}
+            auto={deep?.view === "assignments" ? deep : null}
+            lang={langOf(data.user.language)}
+          />
         )}{" "}
         {view === "qbank" && (
           <QBank
@@ -560,6 +584,7 @@ export default function Home() {
             user={data.user}
             auto={deep?.view === "qbank" ? deep : null}
             onAuto={() => setDeep(null)}
+            lang={langOf(data.user.language)}
           />
         )}
         {view === "practice" && (
@@ -568,6 +593,7 @@ export default function Home() {
             user={data.user}
             auto={deep?.view === "practice" ? deep : null}
             onAuto={() => setDeep(null)}
+            lang={langOf(data.user.language)}
           />
         )}
         {view === "books" && (
@@ -576,9 +602,10 @@ export default function Home() {
             user={data.user}
             autoOpen={deep?.view === "books" ? deep.id : undefined}
             onOpened={() => setDeep(null)}
+            lang={langOf(data.user.language)}
           />
         )}
-        {view === "recordings" && <Recordings token={token} user={data.user} />}
+        {view === "recordings" && <Recordings token={token} user={data.user} lang={langOf(data.user.language)} />}
       </Suspense>
       <InstallHint />
       <ChatToasts
@@ -592,195 +619,44 @@ export default function Home() {
       />
     </>
   );
-  const mobileNav = (
-    <nav className="mobile-nav" aria-label="Main navigation">
-      {visibleNav.map(([v, label]) => (
-        <button
-          className={view === v || (v === "students" && view === "student") ? "active" : ""}
-          key={v}
-          onClick={() => goTo(v)}
-        >
-          <span>{icons[v]}</span>
-          <small>{label}</small>
-          {badge(v)}
-        </button>
-      ))}
-    </nav>
-  );
-  // a button, not a #main link: the address after # belongs to the screen router
-  const skip = (
-    <button className="skip-link" onClick={() => document.getElementById("main")?.focus()}>
-      Skip to content
-    </button>
-  );
   if (studentOnly)
     return (
-      <div className="stu-shell">
-        {skip}
-        <header className="stu-top">
-          <button className="stu-logo" onClick={() => goTo("home")} aria-label="Home">
-            <Logo compact />
-          </button>
-          <nav className="stu-nav" aria-label="Main navigation">
-            {visibleNav.map(([v, label]) => (
-              <button className={view === v ? "active" : ""} key={v} onClick={() => goTo(v)}>
-                {label}
-                {badge(v)}
-              </button>
-            ))}
-          </nav>
-          <div className="stu-right">
-            <ProfileMenu
-              name={data.user.name}
-              role={roleLabel}
-              onAccount={() => goTo("account")}
-              onWebsite={goHome}
-              onLogout={logout}
-            />
-          </div>
-        </header>
-        <main className="stu-main" id="main" tabIndex={-1}>
+      <Suspense fallback={null}>
+        <StudentShell
+          lang={langOf(data.user.language)}
+          view={view}
+          nav={visibleNav.map(([v]) => v)}
+          unread={unread}
+          name={data.user.name}
+          go={(v) => goTo(v)}
+          onWebsite={goHome}
+          onLogout={logout}
+        >
           {views}
-        </main>
-        {mobileNav}
-      </div>
+        </StudentShell>
+      </Suspense>
     );
   return (
-    <main className="app-shell">
-      {skip}
-      <aside className="sidebar">
-        <button className="brand" onClick={() => goTo("home")} aria-label="Home">
-          <Logo />
-        </button>
-        <nav>
-          <p className="nav-label">WORKSPACE</p>
-          {visibleNav.map(([v, label]) => (
-            <Fragment key={v}>
-              <button
-                className={`nav-item ${view === v ? "active" : ""}`}
-                title={label}
-                aria-label={label}
-                onClick={() => goTo(v)}
-              >
-                <span>{icons[v]}</span>
-                {label}
-                {badge(v)}
-              </button>
-            </Fragment>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <ProfileMenu
-            name={data.user.name}
-            role={roleLabel}
-            onAccount={() => goTo("account")}
-            onWebsite={goHome}
-            onLogout={logout}
-            placement="up"
-          />
-        </div>
-      </aside>
-      {mobileNav}
-      <section className="workspace" id="main" tabIndex={-1}>
-        <header className="topbar">
-          <button className="mobile-brand" onClick={() => goTo("home")}>
-            <Logo compact />
-          </button>
-          <div className="top-actions">
-            <button className="icon-btn" onClick={() => setNotices(!notices)} aria-label={t.notifications}>
-              ♢{data.notifications.some((n) => !n.read) && <span />}
-            </button>
-            {/* The sidebar (and its profile menu) is hidden on phones, so staff get the menu here */}
-            <span className="top-pm">
-              <ProfileMenu
-                name={data.user.name}
-                role={roleLabel}
-                onAccount={() => goTo("account")}
-                onWebsite={goHome}
-                onLogout={logout}
-              />
-            </span>
-          </div>
-          {notices && (
-            <NotificationPanel
-              items={data.notifications}
-              token={token}
-              reload={() => load()}
-              close={() => setNotices(false)}
-              open={openNotification}
-            />
-          )}
-        </header>
+    <Suspense fallback={null}>
+      <StaffShell
+        items={visibleNav.map(([id, label]) => ({ id, label: id === "home" ? "Overview" : label }))}
+        view={view}
+        go={(v) => goTo(v)}
+        token={token}
+        userId={data.user.id}
+        name={data.user.name}
+        role={roleLabel}
+        isAdmin={data.user.roles.includes("ADMIN")}
+        unread={unread}
+        notifications={data.notifications}
+        reload={load}
+        openNotification={openNotification}
+        onAccount={() => goTo("account")}
+        onWebsite={goHome}
+        onLogout={logout}
+      >
         {views}
-      </section>
-    </main>
+      </StaffShell>
+    </Suspense>
   );
-}
-function NotificationPanel({ items, token, reload, close, open }: any) {
-  async function read() {
-    await post("/notifications/read", {}, token);
-    await reload();
-    close();
-  }
-  async function choose(n: Notification) {
-    if (!n.read) {
-      await post(`/notifications/${n.id}/read`, {}, token);
-      await reload();
-    }
-    open(n);
-  }
-  const unread = items.filter((n: any) => !n.read).length;
-  return (
-    <aside className="notification-panel">
-      <div className="notification-head">
-        <span>
-          <h3>Notifications</h3>
-          <small>{unread ? `${unread} unread` : "You're all caught up"}</small>
-        </span>
-        <button onClick={close} aria-label="Close notifications">
-          ×
-        </button>
-      </div>
-      <div className="notification-list">
-        {items.map((n: Notification) => (
-          <button className={`notification-item ${n.read ? "" : "unread"}`} onClick={() => choose(n)} key={n.id}>
-            <i />
-            <span>
-              <b>{n.body}</b>
-              <small>
-                {n.type === "ACCESS"
-                  ? "Open"
-                  : n.type === "SUBMISSION"
-                    ? "Open conversation"
-                    : n.type === "INVITED"
-                      ? "Open student report"
-                      : "Open payment report"}{" "}
-                →
-              </small>
-            </span>
-          </button>
-        ))}
-        {!items.length && <Empty text="No notifications" />}
-      </div>
-      {items.length > 0 && (
-        <div className="notification-footer">
-          <button className="secondary" disabled={!unread} onClick={read}>
-            {unread ? "Mark all as read" : "All notifications read"}
-          </button>
-        </div>
-      )}
-    </aside>
-  );
-}
-function Empty({ text }: { text: string }) {
-  return <div className="empty">{text}</div>;
-}
-async function post(path: string, body: any, token: string) {
-  const r = await fetch(API + path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify(body),
-  });
-  if (!r.ok) throw Error(await r.text());
-  return r.json();
 }

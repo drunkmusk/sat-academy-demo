@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./theme.css";
+import SegmentSlide from "./shared/SegmentSlide";
 
 // iPad Pro launch screens (CSS pixels at 2x). The installed app shows these while it opens.
 const splash = (name: string, w: number, h: number) => [
@@ -64,7 +65,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: detect }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <SegmentSlide />
+      </body>
     </html>
   );
 }

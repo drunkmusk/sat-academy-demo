@@ -1,4 +1,6 @@
 "use client";
+import { tr } from "../shared/ui-text";
+import { FieldNote, emailProblem, useTouched } from "../shared/motion";
 import { useState } from "react";
 import { API } from "../config";
 
@@ -11,7 +13,7 @@ async function post(path: string, body: unknown) {
       body: JSON.stringify(body),
     });
   } catch {
-    throw new Error("We can’t reach the server. Check your connection and try again.");
+    throw new Error(tr("We can’t reach the server. Check your connection and try again."));
   }
   const t = await r.text();
   let j: any = null;
@@ -20,7 +22,7 @@ async function post(path: string, body: unknown) {
   } catch {
     /* not json */
   }
-  if (!r.ok) throw new Error(j?.message || "Something went wrong. Please try again.");
+  if (!r.ok) throw new Error(j?.message || tr("Something went wrong. Please try again."));
   return j;
 }
 const Pass = ({
@@ -48,27 +50,29 @@ const Pass = ({
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
-        <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>
-          {show ? "Hide" : "Show"}
+        <button
+          type="button"
+          onClick={() => setShow(!show)}
+          aria-label={show ? tr("Hide password") : tr("Show password")}
+        >
+          {show ? tr("Hide") : tr("Show")}
         </button>
       </span>
     </label>
   );
 };
 const Steps = ({ n, of }: { n: number; of: number }) => (
-  <div className="lg-steps" aria-label={`Step ${n} of ${of}`}>
+  <div className="lg-steps" aria-label={tr("Step {n} of {of}", { n, of })}>
     {Array.from({ length: of }, (_, i) => (
       <i key={i} className={i < n ? "on" : ""} />
     ))}
-    <span>
-      Step {n} of {of}
-    </span>
+    <span>{tr("Step {n} of {of}", { n, of })}</span>
   </div>
 );
 const DevCode = ({ code }: { code?: string }) =>
   code ? (
     <div className="lg-dev">
-      <b>Test mode.</b> Email sending is not connected yet, so here is the code that would be emailed:{" "}
+      <b>{tr("Test mode.")}</b> {tr("Email sending is not connected yet, so here is the code that would be emailed:")}{" "}
       <strong>{code}</strong>
     </div>
   ) : null;
@@ -108,13 +112,13 @@ export function ForgotFlow({
     e.preventDefault();
     setErr("");
     if (pw !== pw2) {
-      setErr("The two passwords do not match.");
+      setErr(tr("The two passwords do not match."));
       return;
     }
     setBusy(true);
     try {
       await post("/acc/password/reset", { email: email.trim(), code: code.trim(), password: pw });
-      onDone("Your password was changed. Please log in.");
+      onDone(tr("Your password was changed. Please log in."));
     } catch (x: any) {
       setErr(x.message);
     }
@@ -122,16 +126,19 @@ export function ForgotFlow({
   }
   return (
     <>
-      <h1>Reset your password</h1>
+      <h1>{tr("Reset your password")}</h1>
       <p className="lg-sub">
         {step === 1
-          ? "Enter your email and we’ll send you a 6-digit code."
-          : `We sent a code to ${email.trim()}. Use the newest email; an older code stops working when you ask for a new one. If you were invited and have not signed in yet, the email contains an activation code: go back and use “Enter code”.`}
+          ? tr("Enter your email and we’ll send you a 6-digit code.")
+          : tr(
+              "We sent a code to {email}. Use the newest email; an older code stops working when you ask for a new one. If you were invited and have not signed in yet, the email contains an activation code: go back and use “Enter code”.",
+              { email: email.trim() },
+            )}
       </p>
       {step === 1 ? (
         <form onSubmit={send} noValidate>
           <label>
-            Email
+            {tr("Email")}
             <input
               type="email"
               autoComplete="username"
@@ -148,14 +155,14 @@ export function ForgotFlow({
             </div>
           )}
           <button className="primary lg-submit" disabled={busy || !email.trim()}>
-            {busy ? "Sending…" : "Send code"}
+            {busy ? tr("Sending…") : tr("Send code")}
           </button>
         </form>
       ) : (
         <form onSubmit={reset} noValidate>
           <DevCode code={dev} />
           <label>
-            6-digit code
+            {tr("6-digit code")}
             <input
               className="lg-code"
               inputMode="numeric"
@@ -168,20 +175,20 @@ export function ForgotFlow({
             />
           </label>
           <Pass
-            label="New password"
-            hint="8+ characters, letters and a number"
+            label={tr("New password")}
+            hint={tr("8+ characters, letters and a number")}
             value={pw}
             onChange={setPw}
             auto="new-password"
           />
-          <Pass label="Repeat new password" value={pw2} onChange={setPw2} auto="new-password" />
+          <Pass label={tr("Repeat new password")} value={pw2} onChange={setPw2} auto="new-password" />
           {err && (
             <div className="lg-error" role="alert">
               {err}
             </div>
           )}
           <button className="primary lg-submit" disabled={busy || code.length !== 6 || !pw}>
-            {busy ? "Saving…" : "Change password"}
+            {busy ? tr("Saving…") : tr("Change password")}
           </button>
           <button
             type="button"
@@ -191,13 +198,13 @@ export function ForgotFlow({
               setErr("");
             }}
           >
-            Send a new code
+            {tr("Send a new code")}
           </button>
         </form>
       )}
       <p className="lg-help">
         <button type="button" className="lg-link" onClick={back}>
-          ← Back to log in
+          {tr("← Back to log in")}
         </button>
       </p>
     </>
@@ -232,6 +239,22 @@ export function ActivateFlow({
   });
   const [busy, setBusy] = useState(false),
     [err, setErr] = useState("");
+  const field = useTouched();
+  const problems: Record<string, string> = {
+    email: emailProblem(email),
+    code: code.length === 6 ? "" : tr("The code has 6 digits."),
+    name: f.name.trim() ? "" : tr("Enter your full name."),
+    pw:
+      f.pw.length >= 8 && /\p{L}/u.test(f.pw) && /\d/.test(f.pw)
+        ? ""
+        : tr("Use 8+ characters with a letter and a number."),
+    pw2: f.pw2 === f.pw ? "" : tr("The two passwords do not match."),
+    phone: f.phone.replace(/\D/g, "").length >= 6 ? "" : tr("Enter a phone number we can reach you on."),
+  };
+  const bad = (k: string) => (field.touched(k) ? problems[k] : "");
+  // leaving a field for its own Show button is not leaving it
+  const leftBox = (k: string) => (e: React.FocusEvent) =>
+    e.currentTarget.contains(e.relatedTarget as Node) || field.leave(k)();
   async function check(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
@@ -250,7 +273,7 @@ export function ActivateFlow({
     e.preventDefault();
     setErr("");
     if (f.pw !== f.pw2) {
-      setErr("The two passwords do not match.");
+      setErr(tr("The two passwords do not match."));
       return;
     }
     setBusy(true);
@@ -281,13 +304,13 @@ export function ActivateFlow({
       <Steps n={step} of={2} />
       {step === 1 ? (
         <>
-          <h1>Activate your account</h1>
+          <h1>{tr("Activate your account")}</h1>
           <p className="lg-sub">
-            Enter the email address your invitation was sent to and the 6-digit code from that email.
+            {tr("Enter the email address your invitation was sent to and the 6-digit code from that email.")}
           </p>
           <form onSubmit={check} noValidate>
             <label>
-              Email
+              {tr("Email")}
               <input
                 type="email"
                 autoComplete="username"
@@ -295,11 +318,14 @@ export function ActivateFlow({
                 autoFocus
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onBlur={() => email && field.leave("email")()}
+                aria-invalid={!!bad("email")}
                 placeholder="you@example.com"
               />
+              <FieldNote msg={bad("email")} />
             </label>
             <label>
-              Invitation code
+              {tr("Invitation code")}
               <input
                 className="lg-code"
                 inputMode="numeric"
@@ -307,8 +333,11 @@ export function ActivateFlow({
                 maxLength={6}
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                onBlur={() => code && field.leave("code")()}
+                aria-invalid={!!bad("code")}
                 placeholder="000000"
               />
+              <FieldNote msg={bad("code")} />
             </label>
             {err && (
               <div className="lg-error" role="alert">
@@ -316,39 +345,61 @@ export function ActivateFlow({
               </div>
             )}
             <button className="primary lg-submit" disabled={busy || !email.trim() || code.length !== 6}>
-              {busy ? "Checking…" : "Continue"}
+              {busy ? tr("Checking…") : tr("Continue")}
             </button>
           </form>
         </>
       ) : (
         <>
-          <h1>Welcome, {who?.name.split(" ")[0]}</h1>
-          <p className="lg-sub">Choose your password and confirm how we can reach you.</p>
+          <h1>{tr("Welcome, {name}", { name: who?.name.split(" ")[0] ?? "" })}</h1>
+          <p className="lg-sub">{tr("Choose your password and confirm how we can reach you.")}</p>
           <form onSubmit={go} noValidate>
             <label>
-              Full name
-              <input autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+              {tr("Full name")}
+              <input
+                autoComplete="name"
+                value={f.name}
+                onChange={(e) => setF({ ...f, name: e.target.value })}
+                onBlur={field.leave("name")}
+                aria-invalid={!!bad("name")}
+              />
+              <FieldNote msg={bad("name")} />
             </label>
-            <Pass
-              label="Password"
-              hint="8+ characters, letters and a number"
-              value={f.pw}
-              onChange={(v) => setF({ ...f, pw: v })}
-              auto="new-password"
-            />
-            <Pass label="Repeat password" value={f.pw2} onChange={(v) => setF({ ...f, pw2: v })} auto="new-password" />
+            <div className="mo-field" onBlur={leftBox("pw")}>
+              <Pass
+                label={tr("Password")}
+                hint={tr("8+ characters, letters and a number")}
+                value={f.pw}
+                onChange={(v) => setF({ ...f, pw: v })}
+                auto="new-password"
+              />
+              <FieldNote msg={bad("pw")} />
+            </div>
+            <div className="mo-field" onBlur={leftBox("pw2")}>
+              <Pass
+                label={tr("Repeat password")}
+                value={f.pw2}
+                onChange={(v) => setF({ ...f, pw2: v })}
+                auto="new-password"
+              />
+              <FieldNote msg={bad("pw2")} />
+            </div>
             <label>
-              Phone / WhatsApp<small className="lg-hint">Required. For lesson reminders</small>
+              {tr("Phone / WhatsApp")}
+              <small className="lg-hint">{tr("Required. For lesson reminders")}</small>
               <input
                 inputMode="tel"
                 autoComplete="tel"
                 value={f.phone}
                 onChange={(e) => setF({ ...f, phone: e.target.value })}
+                onBlur={field.leave("phone")}
+                aria-invalid={!!bad("phone")}
                 placeholder="+1 555 010 1234"
               />
+              <FieldNote msg={bad("phone")} />
             </label>
             <div className="lg-grp">
-              <span>How should we contact you?</span>
+              <span>{tr("How should we contact you?")}</span>
               <div className="lg-seg">
                 {(
                   [
@@ -363,13 +414,13 @@ export function ActivateFlow({
                     className={f.pref === v ? "on" : ""}
                     onClick={() => setF({ ...f, pref: v })}
                   >
-                    {l}
+                    {tr(l)}
                   </button>
                 ))}
               </div>
             </div>
             <label>
-              Language
+              {tr("Language")}
               <select value={f.lang} onChange={(e) => setF({ ...f, lang: e.target.value })}>
                 <option value="EN">English</option>
                 <option value="HY">Հայերեն</option>
@@ -379,15 +430,15 @@ export function ActivateFlow({
             {student && (
               <fieldset className="lg-fs">
                 <legend>
-                  Parent or guardian <small>(optional)</small>
+                  {tr("Parent or guardian")} <small>{tr("(optional)")}</small>
                 </legend>
                 <label>
-                  Name
+                  {tr("Name")}
                   <input value={f.gName} onChange={(e) => setF({ ...f, gName: e.target.value })} autoComplete="off" />
                 </label>
                 <div className="lg-two">
                   <label>
-                    Phone
+                    {tr("Phone")}
                     <input
                       inputMode="tel"
                       value={f.gPhone}
@@ -396,7 +447,7 @@ export function ActivateFlow({
                     />
                   </label>
                   <label>
-                    Email
+                    {tr("Email")}
                     <input
                       type="email"
                       value={f.gEmail}
@@ -410,8 +461,9 @@ export function ActivateFlow({
             <label className="lg-check">
               <input type="checkbox" checked={f.accept} onChange={(e) => setF({ ...f, accept: e.target.checked })} />
               <span>
-                I agree that the academy may contact me about lessons and progress, and that my practice results are
-                visible to my teachers.
+                {tr(
+                  "I agree that the academy may contact me about lessons and progress, and that my practice results are visible to my teachers.",
+                )}
               </span>
             </label>
             {err && (
@@ -423,14 +475,14 @@ export function ActivateFlow({
               className="primary lg-submit"
               disabled={busy || !f.name.trim() || !f.phone.trim() || !f.pw || !f.accept}
             >
-              {busy ? "Creating your account…" : "Activate and log in"}
+              {busy ? tr("Creating your account…") : tr("Activate and log in")}
             </button>
           </form>
         </>
       )}
       <p className="lg-help">
         <button type="button" className="lg-link" onClick={back}>
-          ← Back to log in
+          {tr("← Back to log in")}
         </button>
       </p>
     </>

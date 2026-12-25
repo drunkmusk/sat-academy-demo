@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.math.*;
 import java.nio.file.*;
 import java.sql.Date;
-import java.time.LocalDate;
 import java.util.*;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -117,7 +116,7 @@ public class DemoSeed {
           mane);
       db.update(
           "update students set status='PASSIVE',end_date=?,final_score=?,phone=?,emergency_name=?,emergency_phone=?,lesson_price=?,archive_notes=?,group_name='Unassigned' where id=?",
-          Date.valueOf(LocalDate.now().minusDays(20)),
+          Date.valueOf(Academy.today().minusDays(20)),
           "86 / 100",
           "+1 555 010 0111",
           "Lusine Sargsyan",
@@ -128,14 +127,14 @@ public class DemoSeed {
       db.update(
           "insert into payments(student_id,paid_on,amount,currency,comment) values(?,?,?,?,?)",
           lilit,
-          Date.valueOf(LocalDate.now().minusDays(12)),
+          Date.valueOf(Academy.today().minusDays(12)),
           55000,
           "AMD",
           "Paid for the next 10-lesson cycle");
       db.update(
           "insert into payments(student_id,paid_on,amount,currency,comment) values(?,?,?,?,?)",
           aram,
-          Date.valueOf(LocalDate.now().minusDays(16)),
+          Date.valueOf(Academy.today().minusDays(16)),
           60000,
           "AMD",
           "Bank transfer - SAT Saturday group");
@@ -207,7 +206,7 @@ public class DemoSeed {
           "insert into assignments(title,student_name,due_on,details,created_by) values(?,?,?,?,?)",
           "Practice Set 08",
           "Lilit Harutyunyan",
-          Date.valueOf(LocalDate.now().plusDays(1)),
+          Date.valueOf(Academy.today().plusDays(1)),
           "Complete advanced algebra questions 1–20.",
           "Alex Morgan");
       for (String[] book : DEMO_BOOKS)
@@ -313,7 +312,7 @@ public class DemoSeed {
       db.update(
           "insert into attendance(student_id,attended_on,status) values(?,?,?)",
           sid,
-          Date.valueOf(LocalDate.now().minusDays(i * 2L)),
+          Date.valueOf(Academy.today().minusDays(i * 2L)),
           "PRESENT");
     return sid;
   }

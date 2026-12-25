@@ -64,7 +64,7 @@ public class FinanceApi {
       if ("ACTIVE".equals(s.get("STATUS"))) active.add(id);
     }
     String in = StaffScope.in(ids);
-    LocalDate today = LocalDate.now();
+    LocalDate today = Academy.today();
     YearMonth first = sel.minusMonths(11);
     LocalDate from = first.atDay(1);
     var price = new HashMap<Long, Integer>();
@@ -211,7 +211,8 @@ public class FinanceApi {
     for (long id : ids) {
       int att = attSel.getOrDefault(id, 0);
       long[] rv = byStuRecv.getOrDefault(id, new long[2]);
-      long owed = attAll.getOrDefault(id, 0) - paidAll.getOrDefault(id, 0L);
+      long owed =
+          attAll.getOrDefault(id, 0) + startOf.getOrDefault(id, 0) - paidAll.getOrDefault(id, 0L);
       boolean act = active.contains(id);
       if (att == 0 && rv[0] == 0 && !(act && owed > 0)) continue;
       var m = new LinkedHashMap<String, Object>();

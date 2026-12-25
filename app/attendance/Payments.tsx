@@ -1,8 +1,11 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, Avatar, Err, Field, Modal } from "../account/lib";
-
+import Layer from "../people/Layer";
 import { openExternalLink } from "../shared/openLink";
+import { Icon, type IconName } from "../staff/icons";
+import "./payments.css";
+import { today } from "../shared/today";
 export type Pay = {
   id: number;
   name: string;
@@ -105,32 +108,29 @@ export function buildMessage(
     : `Hi ${first}, this is ${teacher} from Sample Prep Demo. You have completed ${n} lessons, so it is time for the next payment${amt}.${c ? ` Please transfer to card: ${c}.` : ""} Please let me know once it is done. Thank you!`;
 }
 
+const STATUS_ICON: Record<Pay["status"], IconName> = { DUE: "alert", SOON: "clock", OK: "card", PREPAID: "check" };
+
 /** Lessons counter shown next to each student in the attendance list. */
 export function PayChip({ p, onOpen }: { p: Pay; onOpen: () => void }) {
-  const pct = Math.max(0, Math.min(100, (p.owed / p.packageSize) * 100));
   return (
     <button
+      type="button"
       className={`pay-chip ${p.status.toLowerCase()}`}
       onClick={(e) => {
         e.stopPropagation();
         onOpen();
       }}
-      title={
-        p.status === "DUE"
-          ? `${p.owed} unpaid lessons: payment due`
-          : `${Math.max(0, p.owed)} of ${p.packageSize} lessons toward the next payment`
-      }
+      title={`Open payment details for ${p.name}`}
     >
-      <svg viewBox="0 0 22 22" aria-hidden>
-        <circle cx="11" cy="11" r="8.5" className="bg" />
-        <circle cx="11" cy="11" r="8.5" className="fg" strokeDasharray={`${(pct / 100) * 53.4} 53.4`} />
-      </svg>
+      <Icon name={STATUS_ICON[p.status]} size={15} />
       <span>
         {p.status === "DUE"
-          ? `Payment due · ${p.owed}`
+          ? `Payment due · ${p.owed} lessons`
           : p.status === "PREPAID"
-            ? `Prepaid ${-p.owed}`
-            : `${Math.max(0, p.owed)}/${p.packageSize}`}
+            ? `${-p.owed} lessons prepaid`
+            : p.status === "SOON"
+              ? `Almost due · ${Math.max(0, p.owed)} of ${p.packageSize}`
+              : `${Math.max(0, p.owed)} of ${p.packageSize} lessons`}
       </span>
     </button>
   );
@@ -179,57 +179,42 @@ export function PaymentsTab({
   onPaid: (p: Pay) => void;
   loading: boolean;
 }) {
-  const [filter, setFilter] = useState<"NEEDS" | "ALL">("NEEDS");
+  const [filter, setFilter] = useState<"NEEDS" | "ALL">("NEEDS"),
+    [q, setQ] = useState("");
   const groups: { key: Pay["status"]; title: string }[] = [
     { key: "DUE", title: "Payment due" },
     { key: "SOON", title: "Almost due" },
     { key: "OK", title: "In progress" },
     { key: "PREPAID", title: "Prepaid" },
   ];
-  const shown = pays.filter((p) => filter === "ALL" || p.status === "DUE" || p.status === "SOON");
+  const named = pays.filter((p) => !q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = named.filter((p) => filter === "ALL" || p.status === "DUE" || p.status === "SOON");
   return (
-    <section className="at-card">
-      <header className="at-dayhead">
-        <div>
-          <h2>Payments</h2>
-          <p>
-            A payment is due after {pays[0]?.packageSize ?? 10} lessons the student attended (present or late). Mark it
-            paid when the money arrives.
-          </p>
-        </div>
-      </header>
-      {summary && (
-        <div className="pay-stats">
-          <div className={summary.due ? "warn" : ""}>
-            <b>{summary.due}</b>
-            <small>due now</small>
-          </div>
-          <div>
-            <b>{summary.soon}</b>
-            <small>almost due</small>
-          </div>
-          <div>
-            <b>{summary.expected ? money(summary.expected) : "—"}</b>
-            <small>expected</small>
-          </div>
-        </div>
-      )}
-      <div className="at-filters">
-        <div className="chips" role="group">
-          <button className={filter === "NEEDS" ? "on" : ""} onClick={() => setFilter("NEEDS")}>
+    <div className="pay-tab">
+      <div className="pay-tools">
+        <div className="pay-seg" role="group" aria-label="Which students to show">
+          <button type="button" aria-pressed={filter === "NEEDS"} onClick={() => setFilter("NEEDS")}>
             Needs attention <i>{(summary?.due ?? 0) + (summary?.soon ?? 0)}</i>
           </button>
-          <button className={filter === "ALL" ? "on" : ""} onClick={() => setFilter("ALL")}>
+          <button type="button" aria-pressed={filter === "ALL"} onClick={() => setFilter("ALL")}>
             All students <i>{pays.length}</i>
           </button>
         </div>
+        <label className="pay-search">
+          <Icon name="search" size={18} />
+          <input
+            type="search"
+            aria-label="Search students"
+            placeholder="Search students"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+        </label>
       </div>
       {loading && !pays.length && (
-        <ul className="at-roster">
+        <ul className="pay-skel" aria-hidden>
           {Array.from({ length: 3 }, (_, i) => (
-            <li key={i} className="skel">
-              <i />
-            </li>
+            <li key={i} />
           ))}
         </ul>
       )}
@@ -237,14 +222,15 @@ export function PaymentsTab({
         const rows = shown.filter((p) => p.status === g.key);
         if (!rows.length) return null;
         return (
-          <div className="pay-group" key={g.key}>
-            <h3 className={g.key.toLowerCase()}>
+          <section className={`pay-group ${g.key.toLowerCase()}`} key={g.key}>
+            <h3>
+              <Icon name={STATUS_ICON[g.key]} size={16} />
               {g.title} <i>{rows.length}</i>
             </h3>
             <ul className="pay-list">
               {rows.map((p) => (
-                <li key={p.id} className={`pay-row ${p.status.toLowerCase()}`}>
-                  <button className="who" onClick={() => onOpen(p)}>
+                <li key={p.id} className="pay-row">
+                  <button type="button" className="who" onClick={() => onOpen(p)}>
                     <Avatar name={p.name} size={40} />
                     <span>
                       <b>{p.name}</b>
@@ -255,8 +241,8 @@ export function PaymentsTab({
                       </small>
                     </span>
                   </button>
-                  <div className="prog" aria-label={`${p.owed} of ${p.packageSize} lessons`}>
-                    <div className="track">
+                  <div className="prog">
+                    <div className="track" aria-hidden>
                       <i style={{ width: `${Math.max(0, Math.min(100, (p.owed / p.packageSize) * 100))}%` }} />
                     </div>
                     <small>
@@ -267,15 +253,31 @@ export function PaymentsTab({
                           : `${Math.max(0, p.owed)} of ${p.packageSize} lessons`}
                     </small>
                   </div>
+                  <div className="amt">
+                    {p.owed <= 0 ? (
+                      <small>Nothing unpaid</small>
+                    ) : p.price == null ? (
+                      <small>No price set</small>
+                    ) : (
+                      <>
+                        <b>{money(p.owed * p.price, p.currency)}</b>
+                        <small>{p.status === "DUE" ? "due now" : "not yet due"}</small>
+                      </>
+                    )}
+                  </div>
                   <div className="act">
                     {p.status !== "PREPAID" && (
-                      <button className="secondary" onClick={() => onRequest(p)}>
+                      <button type="button" className="secondary" onClick={() => onRequest(p)}>
                         {p.lastRequest && Date.now() - p.lastRequest.at < 864e5 * 3
                           ? "Remind again"
                           : "Request payment"}
                       </button>
                     )}
-                    <button className={p.status === "DUE" ? "primary" : "secondary"} onClick={() => onPaid(p)}>
+                    <button
+                      type="button"
+                      className={p.status === "DUE" ? "primary" : "secondary"}
+                      onClick={() => onPaid(p)}
+                    >
                       Mark paid
                     </button>
                   </div>
@@ -288,18 +290,26 @@ export function PaymentsTab({
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         );
       })}
       {!loading && !shown.length && (
-        <div className="at-empty">
-          <b>{filter === "NEEDS" ? "No payments due" : "No students yet"}</b>
+        <div className="pay-empty">
+          <b>{q.trim() ? "No one matches" : filter === "NEEDS" ? "No payments due" : "No students yet"}</b>
           <span>
-            {filter === "NEEDS" ? "Nobody is close to the next payment." : "Students attached to you appear here."}
+            {q.trim()
+              ? "Try another name, or show all students."
+              : filter === "NEEDS"
+                ? "Nobody is close to the next payment."
+                : "Students attached to you appear here."}
           </span>
         </div>
       )}
-    </section>
+      <p className="pay-rule">
+        A payment is due after the number of attended lessons set for each student (10 unless changed). Mark it paid
+        when the money arrives.
+      </p>
+    </div>
   );
 }
 
@@ -538,7 +548,7 @@ export function PaidModal({
   const initialLessons = p.owed > 0 && p.owed < p.packageSize ? p.packageSize : p.packageSize;
   const [lessons, setLessons] = useState(String(initialLessons)),
     [amount, setAmount] = useState(p.price != null ? String(p.price * initialLessons) : ""),
-    [date, setDate] = useState(new Date().toISOString().slice(0, 10)),
+    [date, setDate] = useState(today()),
     [note, setNote] = useState(""),
     [busy, setBusy] = useState(false),
     [err, setErr] = useState(""),
@@ -584,12 +594,7 @@ export function PaidModal({
       </div>
       <div className="ac-row2">
         <Field label="Date received">
-          <input
-            type="date"
-            value={date}
-            max={new Date().toISOString().slice(0, 10)}
-            onChange={(e) => setDate(e.target.value)}
-          />
+          <input type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} />
         </Field>
         <Field label="Note" hint="Optional">
           <input
@@ -715,7 +720,8 @@ export function RequestModal({
         <div>
           <b>{p.name}</b>
           <small>
-            {p.owed} lessons since the last payment{p.price ? ` · ${money(p.price, p.currency)}` : ""}
+            {p.owed} lessons since the last payment
+            {p.price ? ` · ${money(p.price, p.currency)} per lesson` : ""}
           </small>
         </div>
       </div>
@@ -757,22 +763,24 @@ export function RequestModal({
           <span>
             Transfer to card <small>{cardDigits ? "Included in the message" : "Add a card to include it"}</small>
           </span>
-          {cards.length > 1 && (
+          {cards.filter((c) => c.number).length > 1 && (
             <div className="pay-langs" role="group" aria-label="Choose a saved card">
-              {cards.map((c) => (
-                <button
-                  key={c.userId}
-                  type="button"
-                  className={cardDigits === c.number ? "on" : ""}
-                  onClick={() => {
-                    setCardNum(fmtCard(c.number));
-                    setCardHolder(c.holder);
-                    setSaveCard(false);
-                  }}
-                >
-                  {c.userId === meId ? "My card" : c.name.split(" ")[0]} ·· {c.number.slice(-4)}
-                </button>
-              ))}
+              {cards
+                .filter((c) => c.number)
+                .map((c) => (
+                  <button
+                    key={c.userId}
+                    type="button"
+                    className={cardDigits === c.number ? "on" : ""}
+                    onClick={() => {
+                      setCardNum(fmtCard(c.number));
+                      setCardHolder(c.holder);
+                      setSaveCard(false);
+                    }}
+                  >
+                    {c.userId === meId ? "My card" : c.name.split(" ")[0]} ·· {c.number.slice(-4)}
+                  </button>
+                ))}
             </div>
           )}
           <div className="ac-row2">
@@ -873,6 +881,133 @@ export function RequestModal({
         </button>
       </div>
     </Modal>
+  );
+}
+
+/* ---------- all payment dialogs, one keyboard layer ---------- */
+export type PayOpen = { kind: "pick" | "details" | "request" | "paid" | "contact"; id: number } | null;
+
+function PickModal({ pays, onClose, onPick }: { pays: Pay[]; onClose: () => void; onPick: (id: number) => void }) {
+  const [q, setQ] = useState("");
+  const list = pays.filter((p) => !q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <Modal title="Record a payment" onClose={onClose}>
+      <Field label="Choose the student who paid">
+        <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search students" />
+      </Field>
+      <div className="pay-pick">
+        {list.map((p) => (
+          <button type="button" key={p.id} onClick={() => onPick(p.id)}>
+            <Avatar name={p.name} size={32} />
+            <span>{p.name}</span>
+            <small>
+              {p.owed < 0
+                ? `${-p.owed} lesson${p.owed === -1 ? "" : "s"} prepaid`
+                : `${p.owed} unpaid lesson${p.owed === 1 ? "" : "s"}`}
+            </small>
+          </button>
+        ))}
+        {!list.length && <p className="ac-muted">{pays.length ? "No one matches." : "No students."}</p>}
+      </div>
+    </Modal>
+  );
+}
+
+export function PayDialogs({
+  token,
+  open,
+  setOpen,
+  pays,
+  teacher,
+  cards,
+  meId,
+  onChanged,
+  onSent,
+  onRecorded,
+}: {
+  token: string;
+  open: PayOpen;
+  setOpen: (v: PayOpen) => void;
+  pays: Pay[];
+  teacher: string;
+  cards: Card[];
+  meId: number;
+  onChanged: () => void;
+  onSent: (firstName: string) => void;
+  onRecorded: (paymentId: number, firstName: string) => void;
+}) {
+  const kind = open?.kind,
+    p = open ? pays.find((x) => x.id === open.id) : undefined;
+  // moving from one dialog to the next removes the focused button, so bring focus into the new one
+  useEffect(() => {
+    const dialog = kind && document.querySelector<HTMLElement>(".ac-modal");
+    if (dialog && !dialog.contains(document.activeElement)) {
+      dialog.tabIndex = -1;
+      dialog.focus({ preventScroll: true });
+    }
+  }, [kind]);
+  if (!open || (open.kind !== "pick" && !p)) return null;
+  const close = () => setOpen(null),
+    to = (k: "details" | "request" | "paid" | "contact", id: number) => setOpen({ kind: k, id });
+  return (
+    <Layer>
+      {open.kind === "pick" ? (
+        <PickModal pays={pays} onClose={close} onPick={(id) => to("paid", id)} />
+      ) : !p ? null : open.kind === "details" ? (
+        <PayModal
+          token={token}
+          p={p}
+          onClose={close}
+          onChanged={onChanged}
+          onRequest={() => to("request", p.id)}
+          onPaid={() => to("paid", p.id)}
+          onContact={() => to("contact", p.id)}
+        />
+      ) : open.kind === "request" ? (
+        <RequestModal
+          token={token}
+          p={p}
+          teacher={teacher}
+          cards={cards}
+          meId={meId}
+          onClose={close}
+          onContact={() => to("contact", p.id)}
+          onSent={() => {
+            close();
+            onChanged();
+            onSent(p.name.split(" ")[0]);
+          }}
+        />
+      ) : open.kind === "paid" ? (
+        <PaidModal
+          token={token}
+          p={p}
+          onClose={close}
+          onDone={(pid, name) => {
+            close();
+            onChanged();
+            onRecorded(pid, name.split(" ")[0]);
+          }}
+        />
+      ) : (
+        <ContactModal
+          token={token}
+          studentId={p.id}
+          name={p.name}
+          initial={{
+            guardianName: p.guardianName,
+            guardianPhone: p.guardianPhone,
+            guardianEmail: p.guardianEmail,
+            phone: p.studentPhone,
+          }}
+          onClose={() => to("details", p.id)}
+          onSaved={() => {
+            onChanged();
+            to("details", p.id);
+          }}
+        />
+      )}
+    </Layer>
   );
 }
 

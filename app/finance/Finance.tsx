@@ -1,8 +1,14 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+/* The tables state their roles although they are the native ones: on narrow screens rows are laid out as blocks, and
+   Safari then drops table meaning from a table that does not say what it is. */
+/* eslint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import "./finance.css";
-import { api, Avatar, Err, Modal } from "../account/lib";
-import { ContactModal, PayModal, PaidModal, PaymentsTab, RequestModal, usePayments } from "../attendance/Payments";
+import { api, Avatar } from "../account/lib";
+import { PayDialogs, PaymentsTab, usePayments, type PayOpen } from "../attendance/Payments";
+import { arrowNav } from "../shared/useDialog";
+import { Icon } from "../staff/icons";
+import { today } from "../shared/today";
 
 type Month = {
   month: string;
@@ -76,13 +82,38 @@ const short = (n: number) =>
   n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n);
 const monthLabel = (m: string) =>
   new Date(m + "-01T12:00:00").toLocaleDateString([], { month: "long", year: "numeric" });
-const fdate = (s: string) => new Date(s + "T12:00:00").toLocaleDateString([], { day: "numeric", month: "short" });
+const fdate = (s: string) => {
+  const d = new Date(s + "T12:00:00");
+  return d.toLocaleDateString([], {
+    day: "numeric",
+    month: "short",
+    ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }),
+  });
+};
 const shift = (m: string, d: number) => {
   const dt = new Date(m + "-01T12:00:00");
   dt.setMonth(dt.getMonth() + d);
   return dt.toISOString().slice(0, 7);
 };
 const delta = (cur: number, prev: number) => (prev ? Math.round((100 * (cur - prev)) / prev) : null);
+const many = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const plain = (e: unknown) =>
+  e instanceof TypeError ? "Could not reach the server. Check your connection and try again." : (e as Error).message;
+const TABS = [
+  { k: "collect", label: "To collect" },
+  { k: "month", label: "Monthly income" },
+  { k: "students", label: "By student" },
+] as const;
+
+function Change({ pct, than }: { pct: number | null; than: string }) {
+  if (pct == null) return null;
+  return (
+    <span className={`fin-change ${pct >= 0 ? "up" : "down"}`}>
+      <Icon name={pct >= 0 ? "up" : "fall"} size={15} />
+      {pct >= 0 ? "Up" : "Down"} {Math.abs(pct)}% on {than}
+    </span>
+  );
+}
 
 export default function Finance({
   token,
@@ -95,21 +126,23 @@ export default function Finance({
   auto?: { id?: number } | null;
 }) {
   const admin = user.roles.includes("ADMIN"),
-    thisMonth = new Date().toISOString().slice(0, 7);
+    thisMonth = today().slice(0, 7);
   const [month, setMonth] = useState(thisMonth),
     [teacherId, setTeacherId] = useState(""),
-    [teachers, setTeachers] = useState<{ id: number; name: string }[]>([]);
-  const [s, setS] = useState<Summary | null>(null),
+    [teachers, setTeachers] = useState<{ id: number; name: string }[]>([]),
+    [tab, setTab] = useState<(typeof TABS)[number]["k"]>("collect");
+  const [data, setData] = useState<(Summary & { scope: string }) | null>(null),
+    [loadErr, setLoadErr] = useState(""),
     [err, setErr] = useState(""),
-    [pick, setPick] = useState(false),
+    [open, setOpen] = useState<PayOpen>(null),
     [toast, setToast] = useState<{ text: string; undoId?: number } | null>(null);
+  const seq = useRef(0),
+    toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tq = teacherId ? `&teacherId=${teacherId}` : "";
-  const { pays, summary, cards, meId, reload: reloadPays } = usePayments(token, tq);
-  const [modal, setModal] = useState<{ kind: "details" | "request" | "paid" | "contact"; id: number } | null>(null);
+  const { pays, summary, cards, meId, err: payErr, reload: reloadPays } = usePayments(token, tq);
   useEffect(() => {
-    if (auto?.id && pays.length) setModal({ kind: "details", id: auto.id });
+    if (auto?.id && pays.length) setOpen({ kind: "details", id: auto.id });
   }, [auto, pays.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
-  const payFor = modal ? pays.find((x) => x.id === modal.id) : undefined;
   useEffect(() => {
     if (admin)
       api<{ id: number; name: string }[]>(token, "/att/teachers")
@@ -117,11 +150,14 @@ export default function Finance({
         .catch(() => {});
   }, [token, admin]);
   const load = useCallback(async () => {
+    const mine = ++seq.current;
     try {
-      setS(await api<Summary>(token, `/fin/summary?month=${month}${tq}`));
-      setErr("");
-    } catch (e: any) {
-      setErr(e.message);
+      const r = await api<Summary>(token, `/fin/summary?month=${month}${tq}`);
+      if (mine !== seq.current) return;
+      setData({ ...r, scope: tq });
+      setLoadErr("");
+    } catch (e) {
+      if (mine === seq.current) setLoadErr(plain(e));
     }
   }, [token, month, tq]);
   useEffect(() => {
@@ -133,15 +169,20 @@ export default function Finance({
   };
   const flash = (text: string, undoId?: number) => {
     setToast({ text, undoId });
-    setTimeout(() => setToast(null), 7000);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 7000);
   };
 
+  // "as of today" figures hold for any month; the month figures only once that month has arrived
+  const s = data && data.scope === tq ? data : null;
+  const sm = s && s.month === month ? s : null;
+
   function csv() {
-    if (!s) return;
+    if (!sm) return;
     const q = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const lines = [
       ["Date", "Student", "Lessons", "Amount (AMD)", "Note", "Recorded by"].map(q).join(","),
-      ...s.payments.map((p) => [p.date, p.name, p.lessons, p.amount ?? "", p.note, p.by].map(q).join(",")),
+      ...sm.payments.map((p) => [p.date, p.name, p.lessons, p.amount ?? "", p.note, p.by].map(q).join(",")),
     ];
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], { type: "text/csv" }));
@@ -149,17 +190,21 @@ export default function Finance({
     a.click();
     URL.revokeObjectURL(a.href);
   }
-  const k = s?.kpi,
-    rd = k ? delta(k.received, k.receivedPrev) : null,
-    ld = k ? delta(k.lessonsPaid, k.lessonsPaidPrev) : null;
-  const max = useMemo(() => Math.max(1, ...(s?.months ?? []).map((m) => Math.max(m.received, m.billed))), [s]);
+  const k = sm?.kpi;
+  const max = Math.max(1, ...(sm?.months ?? []).map((m) => Math.max(m.received, m.billed)));
+  const unpriced = pays.filter((p) => p.status === "DUE" && p.price == null).length;
+  const attention = (summary?.due ?? 0) + (summary?.soon ?? 0);
+  const prevName = monthLabel(shift(month, -1)).split(" ")[0];
+  const failed = loadErr || payErr;
+
+  const openRow = (id: number) => pays.some((p) => p.id === id) && setOpen({ kind: "details", id });
 
   return (
     <div className="page fin-page">
-      <div className="page-title">
+      <div className="page-title fin-title">
         <div>
           <h1>Finance</h1>
-          <p>What you received, what lessons were worth, who should pay next and what is coming.</p>
+          <p>What has come in, what is due, and what is expected.</p>
         </div>
         <div className="fin-tools">
           {admin && (
@@ -172,336 +217,440 @@ export default function Finance({
               ))}
             </select>
           )}
-          <button className="primary" onClick={() => setPick(true)}>
-            ＋ Record payment
+          <button type="button" className="primary fin-btn" onClick={() => setOpen({ kind: "pick", id: 0 })}>
+            <Icon name="plus" size={18} />
+            Record payment
           </button>
         </div>
       </div>
-      <Err msg={err} />
-      <div className="fin-month">
-        <button onClick={() => setMonth(shift(month, -1))} aria-label="Previous month">
-          ‹
-        </button>
-        <b>{monthLabel(month)}</b>
-        <button onClick={() => setMonth(shift(month, 1))} disabled={month >= thisMonth} aria-label="Next month">
-          ›
-        </button>
-        {month !== thisMonth && (
-          <button className="fin-now" onClick={() => setMonth(thisMonth)}>
-            This month
+      {err && (
+        <div className="ac-err" role="alert">
+          {err}
+        </div>
+      )}
+      {failed && (
+        <div className="ac-err fin-fail" role="alert">
+          <span>{failed === "Failed to fetch" ? "Could not reach the server. Check your connection." : failed}</span>
+          <button type="button" className="secondary" onClick={refresh}>
+            Try again
           </button>
+        </div>
+      )}
+
+      <div className="fin-summary">
+        <section className="fin-group today" aria-labelledby="fin-today">
+          <header>
+            <h2 id="fin-today">As of today</h2>
+          </header>
+          <dl>
+            <div className={`due ${summary?.due ? "on" : ""}`}>
+              <dt>
+                <Icon name="alert" size={16} />
+                Due now
+              </dt>
+              <dd>{summary ? money(summary.expected) : "—"}</dd>
+              <dd className="note">
+                {summary ? `${many(summary.due, "student")} at the payment point` : "Loading…"}
+                {unpriced > 0 && `. ${unpriced} without a price, not counted`}
+              </dd>
+            </div>
+            <div>
+              <dt>
+                <Icon name="clock" size={16} />
+                All unpaid lessons
+              </dt>
+              <dd>{s ? money(s.kpi.outstandingAmount) : "—"}</dd>
+              <dd className="note">
+                {s ? `${many(s.kpi.outstandingLessons, "lesson")}, including those not yet due` : ""}
+              </dd>
+            </div>
+            <div className="projected">
+              <dt>
+                <Icon name="chart" size={16} />
+                Projected, 30 days
+              </dt>
+              <dd>{s ? money(s.kpi.forecast30) : "—"}</dd>
+              <dd className="note">
+                {s ? `Estimate, includes due now. 60 days: ${money(s.kpi.forecast60)}` : "Estimate"}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className="fin-group month" aria-label={`Figures for ${monthLabel(month)}`}>
+          <header className="fin-month">
+            <button type="button" onClick={() => setMonth(shift(month, -1))} aria-label="Previous month">
+              <Icon name="left" />
+            </button>
+            <h2 aria-live="polite">{monthLabel(month)}</h2>
+            <button
+              type="button"
+              onClick={() => setMonth(shift(month, 1))}
+              disabled={month >= thisMonth}
+              aria-label="Next month"
+            >
+              <Icon name="right" />
+            </button>
+            {month !== thisMonth && (
+              <button type="button" className="fin-now" onClick={() => setMonth(thisMonth)}>
+                This month
+              </button>
+            )}
+          </header>
+          <dl>
+            <div className="received">
+              <dt>
+                <Icon name="check" size={16} />
+                Received
+              </dt>
+              <dd>{k ? money(k.received) : "—"}</dd>
+              {k && (
+                <dd className="note">
+                  {many(k.lessonsPaid, "lesson")} paid · {many(k.payments, "payment")}
+                  <Change pct={delta(k.received, k.receivedPrev)} than={prevName} />
+                </dd>
+              )}
+            </div>
+            <div>
+              <dt>
+                <Icon name="attendance" size={16} />
+                Value of lessons attended
+              </dt>
+              <dd>{k ? money(k.billed) : "—"}</dd>
+              {k && (
+                <dd className="note">
+                  {many(k.attended, "lesson")} attended.{" "}
+                  {k.billed === k.received
+                    ? "Same as received."
+                    : `${money(Math.abs(k.billed - k.received))} ${k.billed > k.received ? "more" : "less"} than received.`}
+                </dd>
+              )}
+            </div>
+          </dl>
+        </section>
+      </div>
+      {s?.kpi.missingPrice && (
+        <p className="fin-note">
+          <Icon name="alert" size={16} />
+          Some students have no price per lesson, so their lessons count as 0 AMD. Set it in the student&apos;s payment
+          details.
+        </p>
+      )}
+
+      <div
+        className="fin-tabs"
+        role="tablist"
+        aria-label="Finance sections"
+        onKeyDown={(e) => arrowNav(e, "[role=tab]")?.click()}
+        tabIndex={-1}
+      >
+        {TABS.map((t) => (
+          <button
+            key={t.k}
+            type="button"
+            role="tab"
+            id={`fin-tab-${t.k}`}
+            aria-controls="fin-panel"
+            aria-selected={tab === t.k}
+            tabIndex={tab === t.k ? 0 : -1}
+            onClick={() => setTab(t.k)}
+          >
+            {t.label}
+            {t.k === "collect" && attention > 0 && <i>{attention}</i>}
+          </button>
+        ))}
+      </div>
+
+      <div id="fin-panel" role="tabpanel" aria-labelledby={`fin-tab-${tab}`}>
+        {tab === "collect" && (
+          <div className="fin-collect">
+            <section className="fin-card flush" aria-label="Payments to collect">
+              <PaymentsTab
+                pays={pays}
+                summary={summary}
+                loading={!summary && !payErr}
+                onOpen={(p) => setOpen({ kind: "details", id: p.id })}
+                onRequest={(p) => setOpen({ kind: "request", id: p.id })}
+                onPaid={(p) => setOpen({ kind: "paid", id: p.id })}
+              />
+            </section>
+            <section className="fin-card" aria-labelledby="fin-up">
+              <header>
+                <div>
+                  <h2 id="fin-up">Upcoming payments</h2>
+                  <p>Estimated from each student&apos;s recent lesson pace.</p>
+                </div>
+              </header>
+              {!s && !loadErr && <p className="ac-muted">Loading…</p>}
+              {s && !s.upcoming.length && (
+                <p className="ac-muted">
+                  Nothing expected soon. Students who have not had lessons recently are left out.
+                </p>
+              )}
+              <ul className="fin-up">
+                {s?.upcoming.slice(0, 10).map((u) => (
+                  <li key={u.id}>
+                    <Avatar name={u.name} size={32} />
+                    <div>
+                      <b>{u.name}</b>
+                      <small>
+                        {many(u.lessonsLeft, "lesson")} left · {u.perWeek}/week
+                      </small>
+                    </div>
+                    <span>
+                      <b>{u.amount == null ? "No price" : money(u.amount)}</b>
+                      <small>{u.daysAway <= 0 ? "now" : `around ${fdate(u.expectedDate)}`}</small>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {!!s && s.upcoming.length > 10 && (
+                <p className="ac-muted">And {s.upcoming.length - 10} more, further ahead.</p>
+              )}
+            </section>
+          </div>
+        )}
+
+        {tab === "month" && (
+          <>
+            <section className="fin-card" aria-labelledby="fin-year">
+              <header>
+                <div>
+                  <h2 id="fin-year">12 months to {monthLabel(month)}</h2>
+                  <p>Choose a month to see its figures and payments.</p>
+                </div>
+                <p className="fin-legend">
+                  <span>
+                    <i className="r" />
+                    Received
+                  </span>
+                  <span>
+                    <i className="v" />
+                    Value of lessons attended
+                  </span>
+                </p>
+              </header>
+              {!sm ? (
+                <div className="fin-wait">{loadErr ? "Not loaded" : "Loading…"}</div>
+              ) : (
+                <>
+                  <div className="fin-chartbox">
+                    <div className="fin-chart" role="group" aria-label="Twelve months, oldest first">
+                      {sm.months.map((m) => (
+                        <button
+                          type="button"
+                          key={m.month}
+                          className="fin-col"
+                          aria-pressed={m.month === month}
+                          aria-label={`${monthLabel(m.month)}: received ${money(m.received)}, lessons attended worth ${money(m.billed)}`}
+                          onClick={() => setMonth(m.month)}
+                          title={`${monthLabel(m.month)}: received ${money(m.received)}, lessons attended worth ${money(m.billed)}`}
+                        >
+                          <b>{m.label}</b>
+                          <span className="fin-bars">
+                            {m.billed > 0 && (
+                              <i className="v" style={{ "--h": `${(100 * m.billed) / max}%` } as CSSProperties} />
+                            )}
+                            {m.received > 0 && (
+                              <i className="r" style={{ "--h": `${(100 * m.received) / max}%` } as CSSProperties} />
+                            )}
+                          </span>
+                          <em>
+                            <span className="rv">{m.received ? short(m.received) : m.billed ? "0" : ""}</span>
+                            <span className="vv">{m.billed ? `of ${short(m.billed)}` : ""}</span>
+                          </em>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <footer>
+                    <span>
+                      Received over these 12 months: <b>{money(sm.yearTotal)}</b>
+                    </span>
+                    <details>
+                      <summary>Show figures as a table</summary>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">Month</th>
+                            <th scope="col">Received</th>
+                            <th scope="col">Lessons attended worth</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {sm.months.map((m) => (
+                            <tr key={m.month}>
+                              <th scope="row">{monthLabel(m.month)}</th>
+                              <td>{money(m.received)}</td>
+                              <td>{money(m.billed)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </details>
+                  </footer>
+                </>
+              )}
+            </section>
+
+            <section className="fin-card flush" aria-labelledby="fin-pays">
+              <header>
+                <div>
+                  <h2 id="fin-pays">Payments in {monthLabel(month)}</h2>
+                  <p>{sm ? `${many(sm.payments.length, "payment")} · ${money(sm.kpi.received)}` : "Loading…"}</p>
+                </div>
+                <button type="button" className="fin-btn secondary" onClick={csv} disabled={!sm?.payments.length}>
+                  <Icon name="download" size={18} />
+                  Export CSV
+                </button>
+              </header>
+              {sm && !sm.payments.length && <p className="fin-empty">No payments recorded this month.</p>}
+              {!!sm?.payments.length && (
+                <table className="fin-table pays" role="table">
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th role="columnheader">Date</th>
+                      <th role="columnheader">Student</th>
+                      <th role="columnheader" className="num">
+                        Lessons
+                      </th>
+                      <th role="columnheader">Note and recorded by</th>
+                      <th role="columnheader" className="num">
+                        Amount
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                    {sm.payments.map((p) => (
+                      <tr key={p.id} role="row">
+                        <td role="cell" className="c-date">
+                          {fdate(p.date)}
+                        </td>
+                        <td role="cell" className="c-name">
+                          {pays.some((x) => x.id === p.studentId) ? (
+                            <button type="button" onClick={() => openRow(p.studentId)}>
+                              {p.name}
+                            </button>
+                          ) : (
+                            <span>{p.name}</span>
+                          )}
+                        </td>
+                        <td role="cell" className="num c-les">
+                          {p.lessons}
+                          <span className="fin-unit">{p.lessons === 1 ? " lesson" : " lessons"}</span>
+                        </td>
+                        <td role="cell" className="c-note">
+                          {[p.note, p.by && `by ${p.by}`].filter(Boolean).join(" · ") || "—"}
+                        </td>
+                        <td role="cell" className="num c-amt">
+                          {money(p.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          </>
+        )}
+
+        {tab === "students" && (
+          <section className="fin-card flush" aria-labelledby="fin-by">
+            <header>
+              <div>
+                <h2 id="fin-by">By student, {monthLabel(month)}</h2>
+                <p>Attended and received are for this month. Unpaid lessons are as of today.</p>
+              </div>
+            </header>
+            {!sm && <p className="fin-empty">{loadErr ? "Not loaded" : "Loading…"}</p>}
+            {sm && !sm.students.length && <p className="fin-empty">No activity this month.</p>}
+            {!!sm?.students.length && (
+              <>
+                <table className="fin-table by" role="table">
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th role="columnheader">Student</th>
+                      <th role="columnheader" className="num">
+                        Attended
+                      </th>
+                      <th role="columnheader" className="num">
+                        Lesson value
+                      </th>
+                      <th role="columnheader" className="num">
+                        Received
+                      </th>
+                      <th role="columnheader" className="num">
+                        Unpaid lessons*
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                    {sm.students.map((r) => (
+                      <tr key={r.id} role="row">
+                        <td role="cell" className="c-name">
+                          <Avatar name={r.name} size={30} />
+                          {pays.some((p) => p.id === r.id) ? (
+                            <button type="button" onClick={() => openRow(r.id)}>
+                              {r.name}
+                            </button>
+                          ) : (
+                            <span>{r.name}</span>
+                          )}
+                          {!r.active && <em>Inactive</em>}
+                        </td>
+                        <td role="cell" className="num" data-label="Attended">
+                          {r.attended}
+                        </td>
+                        <td role="cell" className="num" data-label="Lesson value">
+                          {money(r.billed)}
+                        </td>
+                        <td role="cell" className="num" data-label="Received">
+                          {money(r.received)}
+                        </td>
+                        <td role="cell" className={`num ${r.owedLessons ? "owed" : ""}`} data-label="Unpaid lessons*">
+                          {r.owedLessons
+                            ? `${many(r.owedLessons, "lesson")} · ${r.price == null ? "no price" : money(r.owedAmount)}`
+                            : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="fin-foot">
+                  *Counts lessons marked in the app only. Classes entered as “already attended when added” are not in
+                  this column, although they are in the “As of today” figures.
+                </p>
+              </>
+            )}
+          </section>
         )}
       </div>
 
-      {k && (
-        <div className="fin-kpis">
-          <div className="fin-kpi big">
-            <small>RECEIVED IN {monthLabel(month).toUpperCase()}</small>
-            <strong>{money(k.received)}</strong>
-            <span className={rd == null ? "" : rd >= 0 ? "up" : "down"}>
-              {rd == null
-                ? `${k.payments} payment${k.payments === 1 ? "" : "s"}`
-                : `${rd >= 0 ? "▲" : "▼"} ${Math.abs(rd)}% vs previous month`}
-            </span>
-          </div>
-          <div className="fin-kpi">
-            <small>LESSONS PAID</small>
-            <strong>{k.lessonsPaid}</strong>
-            <span className={ld == null ? "" : ld >= 0 ? "up" : "down"}>
-              {ld == null
-                ? `${k.attended} attended`
-                : `${ld >= 0 ? "▲" : "▼"} ${Math.abs(ld)}% · ${k.attended} attended`}
-            </span>
-          </div>
-          <div className="fin-kpi">
-            <small>LESSONS WORTH</small>
-            <strong>{money(k.billed)}</strong>
-            <span>{k.billed > k.received ? `${money(k.billed - k.received)} not yet received` : "Fully received"}</span>
-          </div>
-          <div className={`fin-kpi ${k.dueCount ? "warn" : ""}`}>
-            <small>TO COLLECT NOW</small>
-            <strong>{money(k.outstandingAmount)}</strong>
-            <span>
-              {k.dueCount} due · {k.outstandingLessons} lessons unpaid
-            </span>
-          </div>
-          <div className="fin-kpi">
-            <small>EXPECTED NEXT 30 / 60 DAYS</small>
-            <strong>{money(k.forecast30)}</strong>
-            <span>{money(k.forecast60)} in 60 days</span>
-          </div>
-        </div>
-      )}
-      {k?.missingPrice && (
-        <div className="fin-note">
-          Some students have no price per lesson yet, so their amounts show as 0. Set it in the payment dialog.
-        </div>
-      )}
-
-      {s && (
-        <section className="fin-card">
-          <header>
-            <div>
-              <h2>Last 12 months</h2>
-              <p>Received money against the value of lessons attended. Click a month to open it.</p>
-            </div>
-            <span className="fin-legend">
-              <i className="r" />
-              Received
-              <i className="b" />
-              Lessons worth
-            </span>
-          </header>
-          <div className="fin-chart" role="img" aria-label="Monthly received and billed">
-            {s.months.map((m) => (
-              <button
-                key={m.month}
-                className={`fin-col ${m.month === month ? "on" : ""}`}
-                onClick={() => setMonth(m.month)}
-                title={`${monthLabel(m.month)}: received ${money(m.received)}, lessons worth ${money(m.billed)}`}
-              >
-                <span className="fin-bars">
-                  <i className="b" style={{ height: `${(100 * m.billed) / max}%` }} />
-                  <i className="r" style={{ height: `${(100 * m.received) / max}%` }} />
-                </span>
-                <em>{m.received ? short(m.received) : ""}</em>
-                <b>{m.label}</b>
-              </button>
-            ))}
-          </div>
-          <footer>
-            12-month total received: <b>{money(s.yearTotal)}</b>
-          </footer>
-        </section>
-      )}
-
-      <section className="fin-card">
-        <header>
-          <div>
-            <h2>To collect</h2>
-            <p>Students whose lessons are ready to be paid. Request payment over WhatsApp, or mark it paid.</p>
-          </div>
-        </header>
-        <PaymentsTab
-          pays={pays}
-          summary={summary}
-          loading={!summary}
-          onOpen={(p) => setModal({ kind: "details", id: p.id })}
-          onRequest={(p) => setModal({ kind: "request", id: p.id })}
-          onPaid={(p) => setModal({ kind: "paid", id: p.id })}
-        />
-      </section>
-
-      {s && (
-        <div className="fin-two">
-          <section className="fin-card">
-            <header>
-              <div>
-                <h2>Upcoming payments</h2>
-                <p>Estimated from each student&apos;s recent lesson pace.</p>
-              </div>
-            </header>
-            {!s.upcoming.length && (
-              <p className="ac-muted">
-                Nothing expected soon. Students who have not had lessons recently are left out.
-              </p>
-            )}
-            <ul className="fin-list">
-              {s.upcoming.slice(0, 10).map((u) => (
-                <li key={u.id}>
-                  <Avatar name={u.name} size={32} />
-                  <div>
-                    <b>{u.name}</b>
-                    <small>
-                      {u.lessonsLeft} lesson{u.lessonsLeft === 1 ? "" : "s"} left · {u.perWeek}/week
-                    </small>
-                  </div>
-                  <span>
-                    <b>{money(u.amount)}</b>
-                    <small>{u.daysAway <= 0 ? "now" : `around ${fdate(u.expectedDate)}`}</small>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="fin-card">
-            <header>
-              <div>
-                <h2>Payments in {monthLabel(month)}</h2>
-                <p>{s.payments.length} recorded</p>
-              </div>
-              <button className="secondary" onClick={csv} disabled={!s.payments.length}>
-                Export CSV
-              </button>
-            </header>
-            {!s.payments.length && <p className="ac-muted">No payments recorded this month.</p>}
-            <ul className="fin-list">
-              {s.payments.map((p) => (
-                <li key={p.id}>
-                  <Avatar name={p.name} size={32} />
-                  <div>
-                    <b>{p.name}</b>
-                    <small>
-                      {fdate(p.date)} · {p.lessons} lesson{p.lessons === 1 ? "" : "s"}
-                      {p.note ? ` · ${p.note}` : ""}
-                    </small>
-                  </div>
-                  <span>
-                    <b>{money(p.amount)}</b>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-      )}
-
-      {s && (
-        <section className="fin-card">
-          <header>
-            <div>
-              <h2>By student · {monthLabel(month)}</h2>
-              <p>Lessons attended this month, money received, and what is still unpaid overall.</p>
-            </div>
-          </header>
-          <div className="fin-table" role="table">
-            <div className="fin-tr head" role="row">
-              <span>STUDENT</span>
-              <span>ATTENDED</span>
-              <span>WORTH</span>
-              <span>RECEIVED</span>
-              <span>UNPAID</span>
-            </div>
-            {s.students.map((r) => (
-              <button
-                className="fin-tr"
-                role="row"
-                key={r.id}
-                onClick={() => pays.some((p) => p.id === r.id) && setModal({ kind: "details", id: r.id })}
-              >
-                <span className="who">
-                  <Avatar name={r.name} size={30} />
-                  <b>{r.name}</b>
-                  {!r.active && <em>inactive</em>}
-                </span>
-                <span>{r.attended}</span>
-                <span>{money(r.billed)}</span>
-                <span>{money(r.received)}</span>
-                <span className={r.owedLessons ? "owed" : ""}>
-                  {r.owedLessons ? `${r.owedLessons} lessons · ${money(r.owedAmount)}` : "—"}
-                </span>
-              </button>
-            ))}
-            {!s.students.length && (
-              <p className="ac-muted" style={{ padding: 14, margin: 0 }}>
-                No activity this month.
-              </p>
-            )}
-          </div>
-        </section>
-      )}
-
-      {pick && (
-        <Modal title="Record a payment" onClose={() => setPick(false)}>
-          <p className="ac-muted" style={{ marginTop: 0 }}>
-            Choose the student who paid.
-          </p>
-          <div className="ac-picker" style={{ background: "#fff", maxHeight: 340 }}>
-            {pays.map((p) => (
-              <button
-                key={p.id}
-                className="ac-pick fin-pick"
-                onClick={() => {
-                  setPick(false);
-                  setModal({ kind: "paid", id: p.id });
-                }}
-              >
-                <Avatar name={p.name} size={30} />
-                <span>{p.name}</span>
-                <small className="ac-muted">
-                  {p.owed < 0
-                    ? `${-p.owed} lesson${p.owed === -1 ? "" : "s"} prepaid`
-                    : `${p.owed} unpaid lesson${p.owed === 1 ? "" : "s"}`}
-                </small>
-              </button>
-            ))}
-            {!pays.length && (
-              <p className="ac-muted" style={{ padding: 10 }}>
-                No students.
-              </p>
-            )}
-          </div>
-        </Modal>
-      )}
-      {payFor && modal?.kind === "details" && (
-        <PayModal
-          token={token}
-          p={payFor}
-          onClose={() => setModal(null)}
-          onChanged={refresh}
-          onRequest={() => setModal({ kind: "request", id: payFor.id })}
-          onPaid={() => setModal({ kind: "paid", id: payFor.id })}
-          onContact={() => setModal({ kind: "contact", id: payFor.id })}
-        />
-      )}
-      {payFor && modal?.kind === "request" && (
-        <RequestModal
-          token={token}
-          p={payFor}
-          teacher={user.name}
-          cards={cards}
-          meId={meId}
-          onClose={() => setModal(null)}
-          onContact={() => setModal({ kind: "contact", id: payFor.id })}
-          onSent={() => {
-            setModal(null);
-            refresh();
-            flash(`WhatsApp opened for ${payFor.name.split(" ")[0]}'s payment request`);
-          }}
-        />
-      )}
-      {payFor && modal?.kind === "paid" && (
-        <PaidModal
-          token={token}
-          p={payFor}
-          onClose={() => setModal(null)}
-          onDone={(pid, name) => {
-            setModal(null);
-            refresh();
-            flash(`Payment recorded for ${name.split(" ")[0]}`, pid);
-          }}
-        />
-      )}
-      {payFor && modal?.kind === "contact" && (
-        <ContactModal
-          token={token}
-          studentId={payFor.id}
-          name={payFor.name}
-          initial={{
-            guardianName: payFor.guardianName,
-            guardianPhone: payFor.guardianPhone,
-            guardianEmail: payFor.guardianEmail,
-            phone: payFor.studentPhone,
-          }}
-          onClose={() => setModal({ kind: "details", id: payFor.id })}
-          onSaved={() => {
-            refresh();
-            setModal({ kind: "details", id: payFor.id });
-          }}
-        />
-      )}
+      <PayDialogs
+        token={token}
+        open={open}
+        setOpen={setOpen}
+        pays={pays}
+        teacher={user.name}
+        cards={cards}
+        meId={meId}
+        onChanged={refresh}
+        onSent={(name) => flash(`WhatsApp opened for ${name}'s payment request`)}
+        onRecorded={(pid, name) => flash(`Payment recorded for ${name}`, pid)}
+      />
       {toast && (
         <div className="at-undo" role="status">
           <span>{toast.text}</span>
           {toast.undoId && (
             <button
+              type="button"
               onClick={async () => {
                 try {
                   await api(token, `/pay/payments/${toast.undoId}`, "DELETE");
                   refresh();
                   setToast(null);
-                } catch (e: any) {
-                  setErr(e.message);
+                } catch (e) {
+                  setErr(plain(e));
                 }
               }}
             >

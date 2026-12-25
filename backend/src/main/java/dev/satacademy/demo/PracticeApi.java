@@ -55,6 +55,11 @@ public class PracticeApi {
     return new ResponseStatusException(HttpStatus.BAD_REQUEST, m);
   }
 
+  /** A time for the screens: null when there is none, never 1 January 1970. */
+  private Long at(Object ts) {
+    return ts == null ? null : ((Timestamp) ts).getTime();
+  }
+
   private long ms(Object ts) {
     return ts == null ? 0 : ((Timestamp) ts).getTime();
   }
@@ -151,8 +156,8 @@ public class PracticeApi {
                         x.put("id", r2.getLong("id"));
                         x.put("mode", r2.getString("mode"));
                         x.put("status", r2.getString("status"));
-                        x.put("startedAt", ms(r2.getTimestamp("started_at")));
-                        x.put("finishedAt", ms(r2.getTimestamp("finished_at")));
+                        x.put("startedAt", at(r2.getTimestamp("started_at")));
+                        x.put("finishedAt", at(r2.getTimestamp("finished_at")));
                         return x;
                       },
                       userId,
@@ -710,30 +715,10 @@ public class PracticeApi {
 
   /** Raw scores per module for an attempt. */
   /**
-   * Estimated 200-800 section score. The College Board does not publish its scoring engine (item
-   * response theory with adaptive routing and per-form equating), so this is an estimate: an
-   * official raw-to-scaled table for the test, when staff have entered one, otherwise a curve on
-   * the share of correct answers (anchored to published Bluebook practice results: about 80%
-   * correct is about 620).
+   * The {low, high} estimate of one section: the official raw-to-scaled table of the test when
+   * staff have entered one, otherwise the planning bands of ScoreModel.
    */
-  private static final double[][] CURVE = {
-    {0, 200},
-    {.1, 250},
-    {.2, 300},
-    {.3, 360},
-    {.4, 420},
-    {.5, 470},
-    {.6, 520},
-    {.7, 570},
-    {.8, 620},
-    {.85, 655},
-    {.9, 700},
-    {.95, 750},
-    {1, 800}
-  };
-
-  int scaled(long testId, String section, int correct, int total) {
-    if (total <= 0) return 200;
+  int[] scaled(long testId, String section, int correct, int total) {
     var t =
         db.queryForList(
             "select scaled from pt_score_tables where test_id=? and section=? and raw=?",
@@ -741,44 +726,72 @@ public class PracticeApi {
             testId,
             section,
             correct);
-    if (!t.isEmpty()) return t.get(0);
-    double f = Math.max(0, Math.min(1, (double) correct / total));
-    for (int i = 1; i < CURVE.length; i++) {
-      if (f <= CURVE[i][0]) {
-        double a = CURVE[i - 1][0], b = CURVE[i][0], y0 = CURVE[i - 1][1], y1 = CURVE[i][1];
-        return (int) (Math.round((y0 + (y1 - y0) * (f - a) / (b - a)) / 10.0) * 10);
-      }
-    }
-    return 800;
+    if (!t.isEmpty()) return new int[] {t.get(0), t.get(0)};
+    return ScoreModel.band(section, correct, total);
+  }
+
+  /** What the score tables and the goal planner on the results screen are drawn from. */
+  @GetMapping("/score-model")
+  Map<String, Object> scoreModel(
+      @RequestHeader(value = "Authorization", required = false) String a) {
+    auth.require(a);
+    return ScoreModel.tables();
   }
 
   /**
-   * Per section totals and the estimated scaled scores of a finished set of module results; total
-   * only when both sections were taken.
+   * Per section totals of a set of module results. A section gets an estimated scaled score only
+   * when it has both of its modules, each submitted with at least one answer; total only when both
+   * sections qualify. With no qualifying section the report says eligible=false and lists raw
+   * counts.
    */
+  private static boolean complete(int[] s) {
+    return s[2] >= 2 && s[3] == s[2];
+  }
+
   Map<String, Object> scoreReport(long testId, List<Map<String, Object>> mods) {
     var secs = new LinkedHashMap<String, int[]>();
     for (var m : mods) {
-      var s = secs.computeIfAbsent(Objects.toString(m.get("section")), k -> new int[2]);
+      var s = secs.computeIfAbsent(Objects.toString(m.get("section")), k -> new int[4]);
       s[0] += (Integer) m.get("correct");
       s[1] += (Integer) m.get("total");
+      s[2]++;
+      if (Boolean.TRUE.equals(m.get("submitted")) && (Integer) m.get("answered") > 0) s[3]++;
     }
+    boolean eligible = secs.values().stream().anyMatch(PracticeApi::complete);
     var out = new LinkedHashMap<String, Object>();
     var list = new ArrayList<Map<String, Object>>();
-    int sum = 0;
+    int sum = 0, low = 0, high = 0, scored = 0;
     for (var e : secs.entrySet()) {
-      int sc = scaled(testId, e.getKey(), e.getValue()[0], e.getValue()[1]);
-      sum += sc;
+      if (eligible && !complete(e.getValue())) continue;
       var x = new LinkedHashMap<String, Object>();
       x.put("section", e.getKey());
       x.put("sectionName", sectionName(e.getKey()));
       x.put("correct", e.getValue()[0]);
       x.put("total", e.getValue()[1]);
-      x.put("scaled", sc);
+      if (eligible) {
+        var b = scaled(testId, e.getKey(), e.getValue()[0], e.getValue()[1]);
+        int mid = ScoreModel.nearestTen((b[0] + b[1]) / 2.0);
+        sum += mid;
+        low += b[0];
+        high += b[1];
+        scored++;
+        x.put("scaled", mid);
+        x.put("low", b[0]);
+        x.put("high", b[1]);
+        x.put("percentileLow", ScoreModel.sectionPercentile(e.getKey(), b[0]));
+        x.put("percentileHigh", ScoreModel.sectionPercentile(e.getKey(), b[1]));
+      }
       list.add(x);
     }
     out.put("sections", list);
-    if (secs.size() == 2) out.put("total", sum);
+    if (scored == 2) {
+      out.put("total", sum);
+      out.put("totalLow", low);
+      out.put("totalHigh", high);
+      out.put("percentileLow", ScoreModel.totalPercentile(low));
+      out.put("percentileHigh", ScoreModel.totalPercentile(high));
+    }
+    out.put("eligible", eligible);
     out.put("estimated", true);
     return out;
   }
@@ -896,8 +909,8 @@ public class PracticeApi {
         db.queryForObject("select name from pt_tests where id=?", String.class, testId));
     res.put("mode", att.get("mode"));
     res.put("status", att.get("status"));
-    res.put("startedAt", ms(att.get("started_at")));
-    res.put("finishedAt", ms(att.get("finished_at")));
+    res.put("startedAt", at(att.get("started_at")));
+    res.put("finishedAt", at(att.get("finished_at")));
     res.put(
         "student",
         db.queryForObject(
@@ -1022,8 +1035,8 @@ public class PracticeApi {
       m.put("test", r.get("test"));
       m.put("mode", r.get("mode"));
       m.put("status", r.get("status"));
-      m.put("startedAt", ms(r.get("started_at")));
-      m.put("finishedAt", ms(r.get("finished_at")));
+      m.put("startedAt", at(r.get("started_at")));
+      m.put("finishedAt", at(r.get("finished_at")));
       m.put("modules", score(id, false));
       out.add(m);
     }

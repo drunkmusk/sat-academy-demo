@@ -25,8 +25,16 @@ public class PaymentsApi {
   private final DemoData demo;
   private final CardVault vault;
 
+  private final AuditLog audit;
+
   public PaymentsApi(
-      JdbcTemplate db, AuthService auth, StaffScope scope, DemoData demo, CardVault vault) {
+      JdbcTemplate db,
+      AuthService auth,
+      StaffScope scope,
+      DemoData demo,
+      CardVault vault,
+      AuditLog audit) {
+    this.audit = audit;
     this.db = db;
     this.auth = auth;
     this.scope = scope;
@@ -265,12 +273,12 @@ public class PaymentsApi {
     try {
       d =
           in.get("paidOn") == null || str(in.get("paidOn")).isEmpty()
-              ? LocalDate.now()
+              ? Academy.today()
               : LocalDate.parse(str(in.get("paidOn")));
     } catch (Exception e) {
       throw bad("Choose a valid payment date");
     }
-    if (d.isAfter(LocalDate.now())) throw bad("The payment date cannot be in the future");
+    if (d.isAfter(Academy.today())) throw bad("The payment date cannot be in the future");
     String note = str(in.get("note"));
     if (note.length() > 300) throw bad("The note is too long");
     String cur =
@@ -298,10 +306,26 @@ public class PaymentsApi {
       @RequestHeader(value = "Authorization", required = false) String a,
       @PathVariable long paymentId) {
     var u = staff(a);
-    var r = db.queryForList("select student_id from att_payments where id=?", paymentId);
+    var r =
+        db.queryForList(
+            "select student_id,paid_on,lessons,amount from att_payments where id=?", paymentId);
     if (r.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     check(u, lng(r.get(0).get("STUDENT_ID")));
     db.update("delete from att_payments where id=?", paymentId);
+    audit.record(
+        "PAYMENT_DELETED",
+        "payment="
+            + paymentId
+            + " student="
+            + r.get(0).get("STUDENT_ID")
+            + " paidOn="
+            + r.get(0).get("PAID_ON")
+            + " lessons="
+            + r.get(0).get("LESSONS")
+            + " amount="
+            + r.get(0).get("AMOUNT")
+            + " by="
+            + StaffScope.uid(u));
     return Map.of("deleted", true);
   }
 
